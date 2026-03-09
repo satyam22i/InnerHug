@@ -1,0 +1,45 @@
+import { NextResponse } from 'next/server';
+import type { NextRequest } from 'next/server';
+import { jwtVerify } from 'jose';
+
+// jose is used instead of jsonwebtoken in edge environments like middleware
+const JWT_SECRET = new TextEncoder().encode(
+  process.env.JWT_SECRET || 'supersecret'
+);
+
+export async function middleware(request: NextRequest) {
+  const token = request.cookies.get('authToken')?.value;
+
+  const { pathname } = request.nextUrl;
+
+  // Protect dashboard and chat routes
+  if (pathname.startsWith('/dashboard') || pathname.startsWith('/chat')) {
+    if (!token) {
+      return NextResponse.redirect(new URL('/login', request.url));
+    }
+
+    try {
+      const { payload } = await jwtVerify(token, JWT_SECRET);
+      
+      // We can pass user info in headers or just let the route handle it
+      const requestHeaders = new Headers(request.headers);
+      requestHeaders.set('x-user-id', payload.userId as string);
+      requestHeaders.set('x-user-email', payload.email as string);
+      requestHeaders.set('x-user-plan', payload.plan as string);
+
+      return NextResponse.next({
+        request: {
+          headers: requestHeaders,
+        },
+      });
+    } catch (error) {
+      return NextResponse.redirect(new URL('/login', request.url));
+    }
+  }
+
+  return NextResponse.next();
+}
+
+export const config = {
+  matcher: ['/dashboard/:path*', '/chat/:path*', '/api/chat/:path*', '/api/chat'],
+};

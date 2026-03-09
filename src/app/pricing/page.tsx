@@ -1,0 +1,237 @@
+'use client';
+
+import { useState } from 'react';
+import Script from 'next/script';
+import { motion } from 'framer-motion';
+import { Check, X, Zap, Crown, Loader2, Globe } from 'lucide-react';
+import Link from 'next/link';
+
+export default function PricingPage() {
+  const [isAnnual, setIsAnnual] = useState(false);
+  const [currency, setCurrency] = useState<'INR' | 'USD'>('INR');
+  const [loading, setLoading] = useState<string | null>(null);
+
+  const handlePayment = async (plan: 'CORE' | 'PRO') => {
+    setLoading(plan);
+    try {
+      const res = await fetch('/api/payment/create-order', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ plan, duration: isAnnual ? 'annual' : 'monthly', currency }),
+      });
+      const data = await res.json();
+      
+      if (!res.ok) throw new Error(data.error);
+
+      const options = {
+        key: process.env.NEXT_PUBLIC_RAZORPAY_KEY_ID || 'rzp_test_placeholder', // Usually fetched from env or API
+        amount: data.order.amount,
+        currency: data.order.currency,
+        name: 'InnerHug',
+        description: `${plan} Plan Subscription`,
+        order_id: data.order.id,
+        handler: async function (response: any) {
+          const verifyRes = await fetch('/api/payment/verify', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({
+              razorpay_order_id: response.razorpay_order_id,
+              razorpay_payment_id: response.razorpay_payment_id,
+              razorpay_signature: response.razorpay_signature,
+              plan: data.plan,
+              duration: data.duration
+            }),
+          });
+          if (verifyRes.ok) {
+            window.location.href = '/dashboard';
+          } else {
+            alert('Payment verification failed. Please contact support.');
+          }
+        },
+        prefill: {
+          name: 'User',
+          email: 'user@example.com',
+        },
+        theme: {
+          color: '#8b5cf6', // purple-500
+        },
+      };
+
+      const rzp = new (window as any).Razorpay(options);
+      rzp.open();
+
+    } catch (error: any) {
+      alert(error.message || 'Payment initiation failed');
+    } finally {
+      setLoading(null);
+    }
+  };
+
+  const calculatePrice = (baseINR: number, baseUSD: number) => {
+    let price = currency === 'INR' ? baseINR : baseUSD;
+    if (isAnnual) price = price * 12 * 0.9; // 10% off
+    return currency === 'INR' ? `₹${price.toFixed(0)}` : `$${price.toFixed(2)}`;
+  };
+
+  return (
+    <div className="min-h-screen bg-[#0a0612] text-white py-12 px-4 sm:px-6 lg:px-8 relative overflow-hidden">
+      <Script src="https://checkout.razorpay.com/v1/checkout.js" strategy="lazyOnload" />
+      
+      {/* Background Gradients */}
+      <div className="absolute top-[-20%] left-[-10%] w-[50%] h-[50%] rounded-full bg-purple-900/20 blur-[120px] pointer-events-none"></div>
+      <div className="absolute bottom-[-20%] right-[-10%] w-[50%] h-[50%] rounded-full bg-indigo-900/20 blur-[120px] pointer-events-none"></div>
+
+      <div className="max-w-7xl mx-auto relative z-10">
+        <div className="text-center mb-16">
+          <Link href="/dashboard" className="text-purple-400 hover:text-white mb-6 inline-block font-medium">
+            &larr; Back to Dashboard
+          </Link>
+          <h1 className="text-4xl md:text-6xl font-extrabold tracking-tight mb-4">
+            Invest in your <span className="bg-clip-text text-transparent bg-gradient-to-r from-purple-400 to-indigo-400">Peace of Mind</span>
+          </h1>
+          <p className="text-xl text-purple-200 max-w-2xl mx-auto border-b border-white/10 pb-8">
+            Choose a plan that fits your needs. Get unconditional support anytime, anywhere.
+          </p>
+
+          <div className="flex flex-col sm:flex-row items-center justify-center gap-6 mt-8">
+            {/* Currency Toggle */}
+            <div className="flex items-center bg-white/5 p-1 rounded-xl border border-white/10">
+              <button 
+                onClick={() => setCurrency('INR')}
+                className={`px-4 py-2 rounded-lg text-sm font-semibold transition-all ${currency === 'INR' ? 'bg-purple-600 text-white shadow-lg' : 'text-gray-400 hover:text-white'}`}
+              >
+                INR (₹)
+              </button>
+              <button 
+                onClick={() => setCurrency('USD')}
+                className={`px-4 py-2 rounded-lg text-sm font-semibold transition-all flex items-center gap-1 ${currency === 'USD' ? 'bg-purple-600 text-white shadow-lg' : 'text-gray-400 hover:text-white'}`}
+              >
+                <Globe className="w-4 h-4" /> USD ($)
+              </button>
+            </div>
+
+            {/* Billing Toggle */}
+            <div className="flex items-center gap-3">
+              <span className={`text-sm font-medium ${!isAnnual ? 'text-white' : 'text-gray-400'}`}>Monthly</span>
+              <button 
+                onClick={() => setIsAnnual(!isAnnual)}
+                className="w-14 h-7 bg-white/10 border border-white/20 rounded-full relative transition-colors focus:outline-none focus:ring-2 focus:ring-purple-500"
+              >
+                <motion.div 
+                  initial={false}
+                  animate={{ x: isAnnual ? 28 : 2 }} // 14 width, handle 26
+                  className="w-6 h-6 bg-purple-500 rounded-full shadow-md"
+                />
+              </button>
+              <span className={`text-sm font-medium flex items-center gap-1 ${isAnnual ? 'text-white' : 'text-gray-400'}`}>
+                Annual <span className="text-[10px] bg-green-500/20 text-green-400 px-1.5 py-0.5 rounded ml-1">SAVE 10%</span>
+              </span>
+            </div>
+          </div>
+        </div>
+
+        <div className="grid grid-cols-1 md:grid-cols-3 gap-8 max-w-6xl mx-auto">
+          {/* Starter Plan */}
+          <div className="bg-white/5 border border-white/10 rounded-3xl p-8 backdrop-blur-sm relative flex flex-col hover:border-white/20 transition-all">
+            <h3 className="text-2xl font-bold text-white mb-2">Starter</h3>
+            <p className="text-gray-400 text-sm mb-6 flex-1">Basic support whenever you need a quick chat.</p>
+            <div className="mb-8">
+              <span className="text-4xl font-extrabold text-white">Free</span>
+              <span className="text-gray-400">/forever</span>
+            </div>
+            <ul className="space-y-4 mb-8 text-sm">
+              <li className="flex items-center gap-3 text-gray-300">
+                <Check className="w-5 h-5 text-green-400 shrink-0" />
+                <span>Access to <strong>Buddy</strong> persona</span>
+              </li>
+              <li className="flex items-center gap-3 text-gray-300">
+                <Check className="w-5 h-5 text-green-400 shrink-0" />
+                <span><strong>9 mins</strong> of chat time per day</span>
+              </li>
+              <li className="flex items-center gap-3 text-gray-300">
+                <Check className="w-5 h-5 text-green-400 shrink-0" />
+                <span>Daily mood tracking checkups</span>
+              </li>
+              <li className="flex items-center gap-3 text-gray-500 line-through">
+                <X className="w-5 h-5 shrink-0" />
+                <span>Access to Sage & Mother personas</span>
+              </li>
+            </ul>
+            <button disabled className="w-full py-4 rounded-xl font-bold text-gray-400 bg-white/5 cursor-not-allowed">
+              Current Plan
+            </button>
+          </div>
+
+          {/* Core Plan */}
+          <div className="bg-gradient-to-b from-purple-900/40 to-indigo-900/20 border border-purple-500/50 rounded-3xl p-8 backdrop-blur-md relative flex flex-col transform md:-translate-y-4 shadow-2xl shadow-purple-500/20">
+            <div className="absolute top-0 left-1/2 -translate-x-1/2 -translate-y-1/2 bg-gradient-to-r from-purple-500 to-indigo-500 text-white text-xs font-bold px-4 py-1.5 rounded-full uppercase tracking-wider flex items-center gap-1">
+              <Zap className="w-3 h-3" /> Most Popular
+            </div>
+            <h3 className="text-2xl font-bold text-white mb-2">Core</h3>
+            <p className="text-purple-200 text-sm mb-6 flex-1">For those who need varied perspectives and more time.</p>
+            <div className="mb-8">
+              <span className="text-4xl font-extrabold text-white">{calculatePrice(199, 5.99)}</span>
+              <span className="text-purple-300">/{isAnnual ? 'yr' : 'mo'}</span>
+            </div>
+            <ul className="space-y-4 mb-8 text-sm">
+              <li className="flex items-center gap-3 text-white">
+                <Check className="w-5 h-5 text-purple-400 shrink-0" />
+                <span>Access to <strong>All 3 Personas</strong> (Buddy, Sage, Mother)</span>
+              </li>
+              <li className="flex items-center gap-3 text-white">
+                <Check className="w-5 h-5 text-purple-400 shrink-0" />
+                <span>Up to <strong>3 hours</strong> of chat time per day</span>
+              </li>
+              <li className="flex items-center gap-3 text-white">
+                <Check className="w-5 h-5 text-purple-400 shrink-0" />
+                <span>Full mood history & tracking</span>
+              </li>
+            </ul>
+            <button 
+              onClick={() => handlePayment('CORE')}
+              disabled={loading === 'CORE'}
+              className="w-full py-4 rounded-xl font-bold text-white bg-purple-600 hover:bg-purple-500 transition-colors shadow-lg shadow-purple-500/30 flex items-center justify-center gap-2"
+            >
+              {loading === 'CORE' && <Loader2 className="w-5 h-5 animate-spin" />}
+              Upgrade to Core
+            </button>
+          </div>
+
+          {/* Pro Plan */}
+          <div className="bg-white/5 border border-white/10 rounded-3xl p-8 backdrop-blur-sm relative flex flex-col hover:border-indigo-500/30 transition-all">
+            <h3 className="text-2xl font-bold text-white mb-2">Pro</h3>
+            <p className="text-gray-400 text-sm mb-6 flex-1">Unlimited access for unrestricted peace of mind.</p>
+            <div className="mb-8">
+              <span className="text-4xl font-extrabold text-white">{calculatePrice(399, 9.99)}</span>
+              <span className="text-gray-400">/{isAnnual ? 'yr' : 'mo'}</span>
+            </div>
+            <ul className="space-y-4 mb-8 text-sm">
+              <li className="flex items-center gap-3 text-gray-200">
+                <Crown className="w-5 h-5 text-yellow-500 shrink-0" />
+                <span><strong>Unlimited</strong> chat time per day</span>
+              </li>
+              <li className="flex items-center gap-3 text-gray-200">
+                <Check className="w-5 h-5 text-green-400 shrink-0" />
+                <span>Access to <strong>All 3 Personas</strong></span>
+              </li>
+              <li className="flex items-center gap-3 text-gray-200">
+                <Check className="w-5 h-5 text-green-400 shrink-0" />
+                <span>Priority response times</span>
+              </li>
+            </ul>
+            <button 
+              onClick={() => handlePayment('PRO')}
+              disabled={loading === 'PRO'}
+              className="w-full py-4 rounded-xl font-bold text-white bg-white/10 hover:bg-white/20 transition-colors flex items-center justify-center gap-2"
+            >
+              {loading === 'PRO' && <Loader2 className="w-5 h-5 animate-spin" />}
+              Upgrade to Pro
+            </button>
+          </div>
+        </div>
+      </div>
+    </div>
+  );
+}
+
+
