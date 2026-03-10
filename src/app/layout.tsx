@@ -11,6 +11,8 @@ export const metadata: Metadata = {
   description: 'An AI-powered peaceful companion platform offering empathetic, non-judgmental support from Buddy, Sage, and Mother.',
 };
 
+import Footer from '@/components/Footer';
+
 export default function RootLayout({
   children,
 }: Readonly<{
@@ -18,8 +20,11 @@ export default function RootLayout({
 }>) {
   return (
     <html lang="en">
-      <body className={`${inter.variable} ${playfair.variable} ${caveat.variable} font-sans bg-[#0a0710] text-gray-100 antialiased selection:bg-purple-500/30`}>
-        {children}
+      <body className={`${inter.variable} ${playfair.variable} ${caveat.variable} font-sans bg-[#0a0710] text-gray-100 antialiased selection:bg-purple-500/30 min-h-screen flex flex-col`}>
+        <main className="flex-grow">
+          {children}
+        </main>
+        <Footer />
       </body>
     </html>
   );

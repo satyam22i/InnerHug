@@ -131,7 +131,7 @@ export default function ProfileHeader() {
             animate={{ opacity: 1, y: 0, scale: 1 }}
             exit={{ opacity: 0, y: 10, scale: 0.95 }}
             transition={{ duration: 0.2 }}
-            className="absolute right-0 mt-3 w-56 bg-[#0a0710]/95 backdrop-blur-2xl border border-white/10 rounded-2xl shadow-2xl py-2 px-2"
+            className="absolute right-0 mt-3 w-56 bg-[#0a0710]/95 backdrop-blur-2xl border border-white/10 rounded-2xl shadow-2xl py-2 px-2 z-[100]"
           >
             <div className="px-3 py-3 border-b border-white/10 mb-2">
               <p className="text-white text-sm font-semibold truncate">{user.name}</p>
@@ -160,26 +160,27 @@ export default function ProfileHeader() {
       {/* Settings Modal */}
       <AnimatePresence>
         {showModal && (
-          <div className="fixed inset-0 z-[100] flex items-center justify-center p-4">
-            <motion.div 
-              initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }}
-              className="absolute inset-0 bg-black/60 backdrop-blur-sm"
-              onClick={() => setShowModal(false)}
-            />
-            <motion.div 
-              initial={{ opacity: 0, scale: 0.95, y: 20 }}
-              animate={{ opacity: 1, scale: 1, y: 0 }}
-              exit={{ opacity: 0, scale: 0.95, y: 20 }}
-              className="relative w-full max-w-md bg-[#0a0710] border border-white/10 rounded-3xl shadow-2xl overflow-hidden"
-            >
-              {/* Header */}
-              <div className="bg-gradient-to-r from-purple-900/40 to-indigo-900/40 p-6 border-b border-white/5">
-                <h2 className="text-xl font-medium text-white">Profile Settings</h2>
-                <p className="text-sm text-white/50 mt-1">Update your personal details</p>
-              </div>
+          <div className="fixed inset-0 z-[100] overflow-y-auto custom-scrollbar">
+            <div className="flex min-h-full items-center justify-center p-4">
+              <motion.div 
+                initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }}
+                className="fixed inset-0 bg-black/60 backdrop-blur-sm"
+                onClick={() => setShowModal(false)}
+              />
+              <motion.div 
+                initial={{ opacity: 0, scale: 0.95, y: 20 }}
+                animate={{ opacity: 1, scale: 1, y: 0 }}
+                exit={{ opacity: 0, scale: 0.95, y: 20 }}
+                className="relative w-full max-w-md bg-[#0a0710] border border-white/10 rounded-3xl shadow-2xl overflow-hidden my-8"
+              >
+                {/* Header */}
+                <div className="bg-gradient-to-r from-purple-900/40 to-indigo-900/40 p-6 border-b border-white/5">
+                  <h2 className="text-xl font-medium text-white">Profile Settings</h2>
+                  <p className="text-sm text-white/50 mt-1">Update your personal details</p>
+                </div>
 
-              {/* Form */}
-              <form onSubmit={handleSaveSettings} className="p-6 space-y-5">
+                {/* Form */}
+                <form onSubmit={handleSaveSettings} className="p-6 space-y-5">
                 
                 <div className="flex justify-center mb-6">
                    <div className="relative group">
@@ -251,6 +252,7 @@ export default function ProfileHeader() {
                 </div>
               </form>
             </motion.div>
+            </div>
           </div>
         )}
       </AnimatePresence>

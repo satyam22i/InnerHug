@@ -22,7 +22,7 @@ export async function GET(req: Request) {
   }
 
   try {
-    const redirectUri = `${NEXT_PUBLIC_APP_URL}/api/auth/google/callback`;
+    const redirectUri = `${NEXT_PUBLIC_APP_URL}/api/auth/callback/google`;
 
     // 1. Exchange access code for access token
     const tokenRes = await fetch('https://oauth2.googleapis.com/token', {
