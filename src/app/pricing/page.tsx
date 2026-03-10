@@ -2,107 +2,17 @@
 
 import { useState, useEffect } from 'react';
 import Script from 'next/script';
-import { motion, AnimatePresence } from 'framer-motion';
-import { Check, X, Zap, Crown, Loader2, Sparkles, Bell } from 'lucide-react';
+import { motion } from 'framer-motion';
+import { Check, X, Zap, Crown, Loader2 } from 'lucide-react';
 import Link from 'next/link';
 
-// ─────────────────────────────────────────────────────────────
-//  Coming‑Soon Modal
-// ─────────────────────────────────────────────────────────────
-function ComingSoonModal({ onClose }: { onClose: () => void }) {
-  return (
-    <AnimatePresence>
-      <motion.div
-        className="fixed inset-0 z-50 flex items-center justify-center p-4"
-        initial={{ opacity: 0 }}
-        animate={{ opacity: 1 }}
-        exit={{ opacity: 0 }}
-      >
-        {/* Backdrop */}
-        <motion.div
-          className="absolute inset-0 bg-black/70 backdrop-blur-sm"
-          onClick={onClose}
-          initial={{ opacity: 0 }}
-          animate={{ opacity: 1 }}
-        />
-
-        {/* Card */}
-        <motion.div
-          className="relative bg-[#13092a] border border-purple-500/40 rounded-3xl p-10 max-w-md w-full text-center shadow-2xl shadow-purple-900/50 overflow-hidden"
-          initial={{ scale: 0.85, opacity: 0, y: 30 }}
-          animate={{ scale: 1, opacity: 1, y: 0 }}
-          exit={{ scale: 0.85, opacity: 0, y: 30 }}
-          transition={{ type: 'spring', stiffness: 300, damping: 25 }}
-        >
-          {/* Glow blobs */}
-          <div className="absolute -top-16 -left-16 w-48 h-48 bg-purple-600/20 rounded-full blur-3xl pointer-events-none" />
-          <div className="absolute -bottom-16 -right-16 w-48 h-48 bg-indigo-600/20 rounded-full blur-3xl pointer-events-none" />
-
-          {/* Close button */}
-          <button
-            onClick={onClose}
-            className="absolute top-4 right-4 text-gray-500 hover:text-white transition-colors"
-            aria-label="Close"
-          >
-            <X className="w-5 h-5" />
-          </button>
-
-          {/* Icon */}
-          <div className="flex items-center justify-center mb-6">
-            <div className="relative">
-              <div className="w-20 h-20 rounded-full bg-gradient-to-br from-purple-500/30 to-indigo-500/30 border border-purple-400/30 flex items-center justify-center">
-                <Sparkles className="w-9 h-9 text-purple-300" />
-              </div>
-              {/* Orbiting dot */}
-              <motion.div
-                className="absolute top-1 right-1 w-3 h-3 rounded-full bg-purple-400"
-                animate={{ rotate: 360 }}
-                transition={{ duration: 3, repeat: Infinity, ease: 'linear' }}
-                style={{ transformOrigin: '-26px 26px' }}
-              />
-            </div>
-          </div>
-
-          <h2 className="text-2xl font-extrabold text-white mb-2 tracking-tight">
-            Plans Coming Soon 🚀
-          </h2>
-          <p className="text-purple-200/80 text-sm leading-relaxed mb-8">
-            We're putting the finishing touches on our subscription plans. Paid access will be available very soon — stay tuned for something special!
-          </p>
-
-          {/* Divider */}
-          <div className="border-t border-white/10 mb-6" />
-
-          <div className="flex items-center justify-center gap-2 text-sm text-purple-300 mb-6">
-            <Bell className="w-4 h-4" />
-            <span>We'll notify you the moment it's ready.</span>
-          </div>
-
-          <button
-            onClick={onClose}
-            className="w-full py-3.5 rounded-xl font-bold text-white bg-gradient-to-r from-purple-600 to-indigo-600 hover:from-purple-500 hover:to-indigo-500 transition-all shadow-lg shadow-purple-500/30"
-          >
-            Got it, I'll wait!
-          </button>
-        </motion.div>
-      </motion.div>
-    </AnimatePresence>
-  );
-}
-
-// ─────────────────────────────────────────────────────────────
-//  Main Pricing Page
-// ─────────────────────────────────────────────────────────────
 export default function PricingPage() {
   const [isAnnual, setIsAnnual] = useState(false);
   const [currency, setCurrency] = useState<'INR' | 'USD'>('INR');
   const [loading, setLoading] = useState<string | null>(null);
-  const [showComingSoon, setShowComingSoon] = useState(false);
-
-  // Set to "true" in your .env once Razorpay credentials are ready:
-  //   NEXT_PUBLIC_RAZORPAY_ENABLED=true
-  const razorpayEnabled =
-    process.env.NEXT_PUBLIC_RAZORPAY_ENABLED === 'true';
+  const [userId, setUserId] = useState<string | null>(null);         // ← NEW
+  const [userEmail, setUserEmail] = useState<string>('user@example.com'); // ← NEW
+  const [userName, setUserName] = useState<string>('User');          // ← NEW
 
   useEffect(() => {
     const fetchProfile = async () => {
@@ -111,10 +21,13 @@ export default function PricingPage() {
         if (res.ok) {
           const data = await res.json();
           setCurrency(data.country === 'India' ? 'INR' : 'USD');
+          setUserId(data._id || data.userId || data.id || null);     // ← NEW
+          setUserEmail(data.email || 'user@example.com');            // ← NEW
+          setUserName(data.name || 'User');                          // ← NEW
         } else {
           setCurrency('USD');
         }
-      } catch {
+      } catch (err) {
         setCurrency('USD');
       }
     };
@@ -122,9 +35,8 @@ export default function PricingPage() {
   }, []);
 
   const handlePayment = async (plan: 'CORE' | 'PRO') => {
-    // ── Guard: show coming‑soon modal if Razorpay isn't configured yet ──
-    if (!razorpayEnabled) {
-      setShowComingSoon(true);
+    if (!userId) {
+      alert('Please log in to upgrade your plan.');
       return;
     }
 
@@ -132,7 +44,10 @@ export default function PricingPage() {
     try {
       const res = await fetch('/api/payment/create-order', {
         method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
+        headers: {
+          'Content-Type': 'application/json',
+          'x-user-id': userId,                                       // ← NEW
+        },
         body: JSON.stringify({ plan, duration: isAnnual ? 'annual' : 'monthly', currency }),
       });
       const data = await res.json();
@@ -148,7 +63,10 @@ export default function PricingPage() {
         handler: async function (response: any) {
           const verifyRes = await fetch('/api/payment/verify', {
             method: 'POST',
-            headers: { 'Content-Type': 'application/json' },
+            headers: {
+              'Content-Type': 'application/json',
+              'x-user-id': userId,                                   // ← NEW
+            },
             body: JSON.stringify({
               razorpay_order_id: response.razorpay_order_id,
               razorpay_payment_id: response.razorpay_payment_id,
@@ -163,7 +81,10 @@ export default function PricingPage() {
             alert('Payment verification failed. Please contact support.');
           }
         },
-        prefill: { name: 'User', email: 'user@example.com' },
+        prefill: {
+          name: userName,                                            // ← NEW
+          email: userEmail,                                          // ← NEW
+        },
         theme: { color: '#8b5cf6' },
       };
 
@@ -184,16 +105,11 @@ export default function PricingPage() {
 
   return (
     <div className="min-h-screen bg-[#0a0612] text-white py-12 px-4 sm:px-6 lg:px-8 relative overflow-hidden">
-      {razorpayEnabled && (
-        <Script src="https://checkout.razorpay.com/v1/checkout.js" strategy="lazyOnload" />
-      )}
-
-      {/* Coming‑Soon Modal */}
-      {showComingSoon && <ComingSoonModal onClose={() => setShowComingSoon(false)} />}
+      <Script src="https://checkout.razorpay.com/v1/checkout.js" strategy="lazyOnload" />
 
       {/* Background Gradients */}
-      <div className="absolute top-[-20%] left-[-10%] w-[50%] h-[50%] rounded-full bg-purple-900/20 blur-[120px] pointer-events-none" />
-      <div className="absolute bottom-[-20%] right-[-10%] w-[50%] h-[50%] rounded-full bg-indigo-900/20 blur-[120px] pointer-events-none" />
+      <div className="absolute top-[-20%] left-[-10%] w-[50%] h-[50%] rounded-full bg-purple-900/20 blur-[120px] pointer-events-none"></div>
+      <div className="absolute bottom-[-20%] right-[-10%] w-[50%] h-[50%] rounded-full bg-indigo-900/20 blur-[120px] pointer-events-none"></div>
 
       <div className="max-w-7xl mx-auto relative z-10">
         <div className="text-center mb-16">
@@ -234,7 +150,7 @@ export default function PricingPage() {
         </div>
 
         <div className="grid grid-cols-1 md:grid-cols-3 gap-8 max-w-6xl mx-auto">
-          {/* Starter */}
+          {/* Starter Plan */}
           <div className="bg-white/5 border border-white/10 rounded-3xl p-8 backdrop-blur-sm relative flex flex-col hover:border-white/20 transition-all">
             <h3 className="text-2xl font-bold text-white mb-2">Starter</h3>
             <p className="text-gray-400 text-sm mb-6 flex-1">Basic support whenever you need a quick chat.</p>
@@ -265,7 +181,7 @@ export default function PricingPage() {
             </button>
           </div>
 
-          {/* Core */}
+          {/* Core Plan */}
           <div className="bg-gradient-to-b from-purple-900/40 to-indigo-900/20 border border-purple-500/50 rounded-3xl p-8 backdrop-blur-md relative flex flex-col transform md:-translate-y-4 shadow-2xl shadow-purple-500/20">
             <div className="absolute top-0 left-1/2 -translate-x-1/2 -translate-y-1/2 bg-gradient-to-r from-purple-500 to-indigo-500 text-white text-xs font-bold px-4 py-1.5 rounded-full uppercase tracking-wider flex items-center gap-1">
               <Zap className="w-3 h-3" /> Most Popular
@@ -300,7 +216,7 @@ export default function PricingPage() {
             </button>
           </div>
 
-          {/* Pro */}
+          {/* Pro Plan */}
           <div className="bg-white/5 border border-white/10 rounded-3xl p-8 backdrop-blur-sm relative flex flex-col hover:border-indigo-500/30 transition-all">
             <h3 className="text-2xl font-bold text-white mb-2">Pro</h3>
             <p className="text-gray-400 text-sm mb-6 flex-1">Unlimited access for unrestricted peace of mind.</p>

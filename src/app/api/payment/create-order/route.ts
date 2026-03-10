@@ -15,15 +15,13 @@ export async function POST(req: Request) {
       return NextResponse.json({ error: 'Unauthorized' }, { status: 401 });
     }
 
-    const { plan, duration, currency } = await req.json(); // plan: 'CORE' | 'PRO', duration: 'monthly' | 'annual', currency: 'INR' | 'USD'
+    const { plan, duration, currency } = await req.json();
 
     if (!['CORE', 'PRO'].includes(plan)) {
       return NextResponse.json({ error: 'Invalid plan' }, { status: 400 });
     }
 
-    // Pricing Logic
     let amount = 0;
-
     if (currency === 'INR') {
       if (plan === 'CORE') amount = 199;
       if (plan === 'PRO') amount = 399;
@@ -33,19 +31,16 @@ export async function POST(req: Request) {
     }
 
     if (duration === 'annual') {
-      amount = amount * 12 * 0.9; // 10% discount for annual
+      amount = amount * 12 * 0.9;
     }
 
-    // Razorpay amount is in paise/cents
     const finalAmount = Math.round(amount * 100);
 
-    const options = {
+    const order = await razorpay.orders.create({
       amount: finalAmount,
       currency: currency === 'INR' ? 'INR' : 'USD',
-      receipt: `receipt_${userId}_${Date.now()}`,
-    };
-
-    const order = await razorpay.orders.create(options);
+      receipt: `rcpt_${Date.now()}`.slice(0, 40), // ✅ FIXED: max 40 chars
+    });
 
     return NextResponse.json({ order, plan, duration }, { status: 200 });
 
@@ -54,4 +49,3 @@ export async function POST(req: Request) {
     return NextResponse.json({ error: 'Internal Server Error' }, { status: 500 });
   }
 }
-
