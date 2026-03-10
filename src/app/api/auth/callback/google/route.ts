@@ -11,18 +11,18 @@ export async function GET(req: Request) {
 
   const GOOGLE_CLIENT_ID = process.env.GOOGLE_CLIENT_ID;
   const GOOGLE_CLIENT_SECRET = process.env.GOOGLE_CLIENT_SECRET;
-  const NEXT_PUBLIC_APP_URL = process.env.NEXT_PUBLIC_APP_URL || 'http://localhost:3000';
+  const origin = url.origin;
 
   if (error) {
-    return NextResponse.redirect(`${NEXT_PUBLIC_APP_URL}/login?error=Google_Auth_Failed`);
+    return NextResponse.redirect(`${origin}/login?error=Google_Auth_Failed`);
   }
 
   if (!code) {
-    return NextResponse.redirect(`${NEXT_PUBLIC_APP_URL}/login`);
+    return NextResponse.redirect(`${origin}/login`);
   }
 
   try {
-    const redirectUri = `${NEXT_PUBLIC_APP_URL}/api/auth/callback/google`;
+    const redirectUri = `${origin}/api/auth/callback/google`;
 
     // 1. Exchange access code for access token
     const tokenRes = await fetch('https://oauth2.googleapis.com/token', {
@@ -86,12 +86,12 @@ export async function GET(req: Request) {
     });
 
     if (needsProfileCompletion) {
-      return NextResponse.redirect(`${NEXT_PUBLIC_APP_URL}/login?step=complete_profile`);
+      return NextResponse.redirect(`${origin}/login?step=complete_profile`);
     }
 
-    return NextResponse.redirect(`${NEXT_PUBLIC_APP_URL}/dashboard`);
+    return NextResponse.redirect(`${origin}/dashboard`);
   } catch (err) {
     console.error('Google callback error:', err);
-    return NextResponse.redirect(`${NEXT_PUBLIC_APP_URL}/login?error=OAuth_Error`);
+    return NextResponse.redirect(`${origin}/login?error=OAuth_Error`);
   }
 }
