@@ -1,11 +1,17 @@
 'use client';
 
 import Link from 'next/link';
+import { usePathname } from 'next/navigation';
 import { motion } from 'framer-motion';
 import { Feather, Mail, Instagram, Facebook, Twitter, Linkedin } from 'lucide-react';
 
 export default function Footer() {
+    const pathname = usePathname();
     const currentYear = new Date().getFullYear();
+
+    if (pathname === '/chat') {
+        return null;
+    }
 
     return (
         <footer className="relative z-20 w-full border-t border-white/10 bg-[#06040a]/80 backdrop-blur-2xl">
@@ -19,7 +25,7 @@ export default function Footer() {
                 </div>
 
                 <div className="flex flex-col items-center justify-center space-y-6">
-                    
+
 
                     <div className="flex items-center gap-4">
                         <motion.a whileHover={{ scale: 1.1, translateY: -2 }} href="#" className="p-3 bg-white/10 rounded-full hover:bg-purple-500/40 text-purple-100 hover:text-white transition-all border border-white/10 hover:border-purple-400/60 shadow-md">
