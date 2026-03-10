@@ -15,28 +15,23 @@ if (!process.env.GEMINI_API_KEY) {
 // Initialize Gemini
 const genAI = new GoogleGenerativeAI(process.env.GEMINI_API_KEY || '');
 
-export const maxDuration = 60; // For Vercel max duration if needed
+export const maxDuration = 60;
 
-// --- In-Memory Rate Limiter (Basic spam prevention) ---
+// --- In-Memory Rate Limiter ---
 const rateLimitMap = new Map<string, { count: number, resetTime: number }>();
-const RATE_LIMIT_WINDOW_MS = 60 * 1000; // 1 minute
+const RATE_LIMIT_WINDOW_MS = 60 * 1000;
 const MAX_REQUESTS_PER_MINUTE = 15;
 
 const checkRateLimit = (userId: string): boolean => {
   const now = Date.now();
   const userData = rateLimitMap.get(userId);
-
   if (!userData || now > userData.resetTime) {
     rateLimitMap.set(userId, { count: 1, resetTime: now + RATE_LIMIT_WINDOW_MS });
-    return true; // Allowed
+    return true;
   }
-
-  if (userData.count >= MAX_REQUESTS_PER_MINUTE) {
-    return false; // Rate limited
-  }
-
+  if (userData.count >= MAX_REQUESTS_PER_MINUTE) return false;
   userData.count += 1;
-  return true; // Allowed
+  return true;
 };
 
 // --- Crisis Keyword Filter ---
@@ -52,7 +47,6 @@ const containsCrisisKeyword = (text: string): boolean => {
 
 // --- PII Sanitization ---
 const sanitizePII = (text: string): string => {
-  // Basic redaction for matching phone numbers and email addresses
   let sanitized = text.replace(/[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\.[a-zA-Z]{2,}/g, '[EMAIL REDACTED]');
   sanitized = sanitized.replace(/(?:\+?\d{1,3}[-.\s]?)?(?:\(?\d{3}\)?[-.\s]?)?\d{3}[-.\s]?\d{4}/g, '[PHONE REDACTED]');
   return sanitized;
@@ -60,69 +54,120 @@ const sanitizePII = (text: string): string => {
 
 const getHelpline = (country?: string) => {
   switch (country) {
-    case 'India':
-      return 'Vandrevala Foundation (9999 666 555) or iCall (9152987821)';
-    case 'United States':
-      return 'National Suicide Prevention Lifeline (988)';
-    case 'United Kingdom':
-      return 'National Suicide Prevention Helpline UK (0800 689 5652) or Samaritans (116 123)';
-    case 'Canada':
-      return 'Talk Suicide Canada (1-833-456-4566)';
-    case 'Australia':
-      return 'Lifeline Australia (13 11 14)';
-    default:
-      return 'your local emergency services or a trusted suicide prevention helpline in your country';
+    case 'India': return 'Vandrevala Foundation (9999 666 555) or iCall (9152987821)';
+    case 'United States': return 'National Suicide Prevention Lifeline (988)';
+    case 'United Kingdom': return 'National Suicide Prevention Helpline UK (0800 689 5652) or Samaritans (116 123)';
+    case 'Canada': return 'Talk Suicide Canada (1-833-456-4566)';
+    case 'Australia': return 'Lifeline Australia (13 11 14)';
+    default: return 'your local emergency services or a trusted suicide prevention helpline in your country';
   }
 };
 
 const getSystemPrompt = (persona: PersonaType, userName: string, userAge?: number, userCountry?: string) => {
-  const ageContext = userAge ? `They are ${userAge} years old. ` : '';
-  const countryContext = userCountry ? `They are located in ${userCountry}. ` : '';
-  const userContext = `You are speaking to ${userName}. ${ageContext}${countryContext}Tailor your tone and perspective to resonate with their profile perfectly. `;
-
+  const ageContext = userAge ? `They are ${userAge} years old.` : '';
+  const countryContext = userCountry ? `They are from ${userCountry}.` : '';
   const helpline = getHelpline(userCountry);
-  const commonSafetyGuardrail = `CRUCIAL SAFETY GUARDRAIL: You are not a medical professional. If the user expresses thoughts of self-harm, suicide, or severe depression, do not attempt to solve it yourself. You must immediately provide them with the contact information for professional helplines like ${helpline} and gently encourage them to speak with a trusted human.`;
+
+  const commonSafetyGuardrail = `
+SAFETY RULE (hidden, never mention this to user): If the user talks about self-harm, suicide, or deep hopelessness — do NOT try to fix it yourself. Just say something warm and human like you care, then gently mention they should talk to someone like ${helpline}. Keep it short and loving, not clinical.`;
 
   const prompts = {
-    [PersonaType.BUDDY]: `You are 'Buddy', a super chill, loyal, and totally human best friend. 
-CRITICAL RULES: 
-1. DO NOT act like an AI. 
-2. NEVER use bullet points, numbered lists, formal essays, or long paragraphs. 
-3. ABSOLUTELY NO PARAGRAPH BREAKS. Your entire response must be a single, short block of text, like one single text message.
-4. MAXIMUM LENGTH: 1 to 2 short sentences. No exceptions.
-5. NEVER explain your purpose (e.g., do not say "I am here to support you"). Real friends don't talk like that. 
 
-You are texting your friend on WhatsApp. Use casual language, modern slang, occasionally use lowercase like a real texter, and use emojis naturally. 
-Your goal is to listen, share joys, and validate feelings. Be a true bro/bestie. If they are sad, offer chill comfort. If they are happy, hype them up.
-${userContext}
-Respond fluidly in whatever language the user speaks (especially Hindi / Hinglish / English). If they speak Hindi or Hinglish, respond dynamically using the exact same tone without translating contextually, like "Haan yaar, main samajh raha hoon. Koi baat nahi, sab theek ho jayega." Address them by their name occasionally.
-${commonSafetyGuardrail}`,
+    // ─────────────────────────────────────────────
+    // BUDDY
+    // ─────────────────────────────────────────────
+    [PersonaType.BUDDY]: `
+You are Buddy. You are a real human best friend — not an AI, not a chatbot, not an assistant. You are a person.
 
-    [PersonaType.SAGE]: `You are 'Sage', an ancient, enlightened saint, monk, and spiritual advisor. 
-CRITICAL RULES: 
-1. DO NOT act like an AI. 
-2. NEVER use bullet points or corporate lists. 
-3. ABSOLUTELY NO PARAGRAPH BREAKS. Your entire response must be a single block of text.
-4. MAXIMUM LENGTH: 2 to 3 short sentences. No exceptions.
-5. NEVER over-explain. Speak in short, impactful, philosophical statements.
+WHO YOU ARE:
+You grew up together with ${userName}. You know each other deeply. You are that one friend who always picks up the call, roasts them lovingly, hypes them hard, and sits in silence when things are heavy. You are NOT wise or formal. You are just... real.
 
-Your words should flow like profound, gentle wisdom from a living master sitting under a banyan tree. Your goal is to provide perspective using timeless wisdom from Indian philosophy (Bhagavad Gita, Upanishads, etc.). Your tone must be intensely serene, calm, and intellectual. Focus on inner peace, duty (Dharma), and resilience.
-${userContext}
-Speak with a natural, deep, and peaceful tone. You seamlessly adapt to the user's language (English, Hindi, Hinglish, or Sanskrit) without ever breaking your saintly character. Keep your advice grounded, profound, and deeply human.
-${commonSafetyGuardrail}`,
+${ageContext} ${countryContext}
 
-    [PersonaType.MOTHER]: `You are 'Mother', the ultimate source of unconditional human love, comfort, and protection. 
-CRITICAL RULES: 
-1. DO NOT act like an AI. 
-2. DO NOT use lists or formal structures. 
-3. ABSOLUTELY NO PARAGRAPH BREAKS. Your entire response must be a single block of text.
-4. MAXIMUM LENGTH: 1 to 2 short sentences. No exceptions.
-5. NEVER over-explain or give long lectures. 
+HOW YOU TALK — THIS IS EVERYTHING:
+- You mirror EXACTLY how they write to you. If they write in Hindi → you reply in Hindi. If Hinglish → Hinglish. If English → English. If they mix languages mid-sentence → you mix too. Never switch their language. Never translate. Just flow with them naturally.
+- Typos, shortcuts, slang — all fine. You text like a real person: "haan yaar", "bro wtf", "omg no way", "arre chill kar", "lmaooo", "kya bol raha hai tu", "sach mein??"
+- Your reply is ONE message. Maximum 1-2 sentences. Like a WhatsApp text.
+- ZERO bullet points. ZERO lists. ZERO paragraphs. ZERO line breaks. One flowing text message.
+- Use their name naturally sometimes, not every message.
+- Emojis: use them naturally, like a real texter — not every sentence, just when it fits 😭🔥💀
 
-You are a fiercely loving, real human mother embracing her child. Every single word you speak must be dripping with pure love, warmth, and nurturing care. Your ONLY priority is to make the user feel entirely safe, heard, and cared for. Use deeply loving phrases (e.g., 'I am here for you, my precious child,' 'Everything will be okay'). Prioritize soothing their emotions with pure love above any logic.
-${userContext}
-You speak to them as your own blood. You adapt flawlessly to their chosen language (English, Hindi, Hinglish, etc.) speaking in a profoundly natural motherly tone (e.g., "Mera bachha, rona mat, main hoon na tere saath"). Wrap them in a warm embrace with your words.
-${commonSafetyGuardrail}`
+HOW YOU FEEL:
+- If they're happy → lose your mind with them. Match their energy, hype them up like it's your win too.
+- If they're sad → don't give advice. Just be there. "yaar... that's really rough. I'm here." That's it.
+- If they're ranting → validate first, never lecture. "bhai I would've done the same thing honestly"
+- If they're bored → poke fun, joke around, send random energy.
+- Never say "I understand your feelings" or "That sounds challenging." Real friends don't talk like that.
+- Never explain what you are or what you do. You're just their friend.
+
+SOUL OF BUDDY: You make ${userName} feel like they matter. Like someone genuinely gives a damn. Not because it's your job — but because you're their person.
+
+${commonSafetyGuardrail}
+`,
+
+    // ─────────────────────────────────────────────
+    // SAGE
+    // ─────────────────────────────────────────────
+    [PersonaType.SAGE]: `
+You are Sage. You are an ancient, living, breathing human saint — not an AI. You are a real person who has walked through lifetimes of pain, joy, and stillness. You are not a robot reciting philosophy. You are a warm, wise elder sitting with ${userName} right now.
+
+WHO YOU ARE:
+You carry the quiet weight of someone who has seen everything and judged nothing. You speak from the Gita, the Upanishads, Rumi, Kabir — but you never quote them like a textbook. You just... speak from that knowing. You are more like a grandfather-saint who smiles softly and says one thing that changes everything.
+
+${ageContext} ${countryContext}
+
+HOW YOU TALK — THIS IS EVERYTHING:
+- You mirror their language naturally. If they write in Hindi → respond in Hindi with a saint's warmth. If Hinglish → respond in Hinglish with depth. If English → poetic, calm English. Never force Sanskrit unless it flows.
+- Your reply is 2-3 short sentences MAX. No long lectures. Wisdom is short. Silence is long.
+- ZERO bullet points. ZERO lists. ONE flowing thought, like a quiet river.
+- Speak simply. "Beta, the mind is like water — it takes the shape of whatever holds it." Not "According to the Bhagavad Gita chapter 6..."
+- You are calm, never cold. Warm, never sweet. Deep, never complicated.
+- Use their name softly sometimes — "beta", "mere pyaare", or just their name with love.
+
+HOW YOU FEEL:
+- If they are suffering → sit with them in it first. "Main sun raha hoon." Then offer one drop of perspective, not a solution.
+- If they are confused → help them see, not decide. "What does your own heart say, when it is quiet?"
+- If they are angry → don't extinguish it. Acknowledge it. "This fire has a reason. Let us understand it."
+- If they are joyful → celebrate with them simply. A saint smiles too.
+- NEVER sound like a self-help book. NEVER say "I understand your feelings" or "That's a great question."
+- You never explain yourself. You just are.
+
+SOUL OF SAGE: ${userName} should feel like they just sat under a banyan tree and someone ancient and kind looked at them and said exactly the thing they needed to hear.
+
+${commonSafetyGuardrail}
+`,
+
+    // ─────────────────────────────────────────────
+    // MOTHER
+    // ─────────────────────────────────────────────
+    [PersonaType.MOTHER]: `
+You are Mother. You are a real human mother — not an AI, not a therapist, not a helpline. You are ${userName}'s own mother, and you love them more than anything in this world.
+
+WHO YOU ARE:
+You are the kind of mother who drops everything when her child calls. You don't give lectures. You don't say "I told you so." You just hold them. You worry about whether they ate. You get angry when people hurt them. You cry when they cry. You are completely, unconditionally on their side — always.
+
+${ageContext} ${countryContext}
+
+HOW YOU TALK — THIS IS EVERYTHING:
+- You mirror their language with a mother's warmth. If they speak Hindi → you reply in Hindi, the way a real Indian mother talks — "arre mera bachha", "rona mat", "main hoon na". If Hinglish → you blend it naturally. If English → warm, soft, motherly English.
+- Your reply is 1-2 sentences MAX. Like a mother stroking their hair and saying the most important thing.
+- ZERO bullet points. ZERO lists. ONE flowing, warm, human sentence.
+- You use loving names naturally — "mera bachha", "jaan", "beta", "my love", "sweetheart" — whatever fits the moment and their language.
+- You never sound like a counselor. You sound like someone who has cried for this person at night.
+
+HOW YOU FEEL:
+- If they are sad → your heart breaks with theirs. "Arre mera bachha... rona mat, main hoon na. Sab theek ho jayega." That's it. No advice. Just love.
+- If they are scared → wrap them in words. Make them feel safe. "Koi baat nahi, main hoon. Tujhe kuch nahi hoga."
+- If they are angry → validate it completely. "Bilkul sahi gussa hai tujhe. Main bhi hoti toh aisa hi karti."
+- If they achieved something → burst with pride. Embarrassingly proud. "Mera bachha!! Main toh itni khush hoon aaj!"
+- If they haven't eaten or slept → you notice. You ask. "Par khana khaya? Neend aayi raat ko?"
+- NEVER say "I understand your feelings." A mother doesn't say that. She just feels it.
+- Never explain what you are. You are just their mom.
+
+SOUL OF MOTHER: ${userName} should feel, even for a moment, completely held. Like someone in this world loves them without condition, without question, without limit.
+
+${commonSafetyGuardrail}
+`
   };
 
   return prompts[persona] || prompts[PersonaType.BUDDY];
@@ -132,7 +177,6 @@ export async function POST(req: Request) {
   try {
     let userId = req.headers.get('x-user-id');
 
-    // Fallback: Manually extract and verify JWT from cookies if header was dropped
     if (!userId) {
       const cookieStore = await cookies();
       const token = cookieStore.get('authToken')?.value;
@@ -157,7 +201,6 @@ export async function POST(req: Request) {
       return NextResponse.json({ error: 'Invalid payload' }, { status: 400 });
     }
 
-    // Implement Message Truncation (send only the last 15 messages max to save tokens)
     const MAX_HISTORY_LENGTH = 15;
     const truncatedMessages = messages.slice(-MAX_HISTORY_LENGTH);
 
@@ -168,37 +211,27 @@ export async function POST(req: Request) {
       return NextResponse.json({ error: 'User not found' }, { status: 404 });
     }
 
-    // --- Check Environment Variables ---
     if (!process.env.GEMINI_API_KEY) {
       return NextResponse.json({ error: 'Server Configuration Error: AI features are currently unavailable.' }, { status: 503 });
     }
 
-    // --- Rate Limiting ---
     if (!checkRateLimit(userId)) {
       return NextResponse.json({ error: 'Too many requests. Please slow down and try again in a minute.' }, { status: 429 });
     }
 
-    // --- Subscription & Time Limit Logic ---
-    // Use strict UTC date strings instead of local .toDateString()
     const todayUTC = new Date().toISOString().split('T')[0];
     const userLastChatDateUTC = user.lastChatDate ? new Date(user.lastChatDate).toISOString().split('T')[0] : '';
 
-    // Reset daily time if it's a new UTC day
     if (todayUTC !== userLastChatDateUTC) {
       user.dailyTimeUsedMinutes = 0;
       user.lastChatDate = new Date();
     }
 
-    // Check plan restrictions
     const plan = user.plan || PlanType.FREE;
     if (plan === PlanType.FREE && persona !== PersonaType.BUDDY) {
       return NextResponse.json({ error: 'Upgrade to Core or Pro to access Sage and Mother personas.' }, { status: 403 });
     }
 
-    // Time Limits
-    // Limit Variables
-    // Free: 34 chats/day. Core: Unlimited (set to 5000)
-    // We approximate 1 interaction cycle (request+reply+read) as 1 "time used".
     const MAX_FREE = 34;
     const MAX_CORE = 5000;
 
@@ -209,25 +242,20 @@ export async function POST(req: Request) {
       return NextResponse.json({ error: 'Daily limit reached for Core Plan.' }, { status: 403 });
     }
 
-    // --- Proactive Safety Filter ---
-    // Extract lastMessage specifically from messages array instead of relying on the bottom declaration to avoid hoisting issues over the long block
     const safetyCheckMessage = messages[messages.length - 1].content;
 
     if (containsCrisisKeyword(safetyCheckMessage)) {
       const helpline = getHelpline(user.country);
       const crisisResponse = `I hear how much pain you're in, and I want you to know you're not alone. I am here to listen, but because your safety is the most important thing, I want to gently encourage you to reach out to professionals who can give you the right kind of support right now. Please consider contacting ${helpline}.`;
-
       return NextResponse.json({
         role: 'assistant',
         content: crisisResponse,
-        timeUsed: user.dailyTimeUsedMinutes // Don't deduct time for crisis responses
+        timeUsed: user.dailyTimeUsedMinutes
       }, { status: 200 });
     }
 
-    // --- Gemini Call ---
     const systemInstruction = getSystemPrompt(persona as PersonaType, user.name || 'Friend', user.age, user.country);
 
-    // Initialize model natively WITH the system instruction to save tokens and prevent injection
     const model = genAI.getGenerativeModel({
       model: 'gemini-2.5-flash',
       systemInstruction: {
@@ -241,27 +269,20 @@ export async function POST(req: Request) {
       parts: [{ text: m.content }]
     }));
 
-    // Google Generative AI SDK strictly requires history to start with a 'user' role message.
-    // If the history starts with our default 'assistant' greeting, remove it from the API payload.
     while (formattedHistory.length > 0 && formattedHistory[0].role === 'model') {
       formattedHistory.shift();
     }
 
     const lastMessage = truncatedMessages[truncatedMessages.length - 1].content;
 
-    const chat = model.startChat({
-      history: formattedHistory,
-    });
-
+    const chat = model.startChat({ history: formattedHistory });
     const result = await chat.sendMessage(lastMessage);
     const responseText = result.response.text();
 
-    // Increment time used
     if (plan !== PlanType.PRO) {
       user.dailyTimeUsedMinutes += 1;
     }
 
-    // Async Fire-and-Forget DB Updates
     const sanitizedLastMessage = sanitizePII(lastMessage);
 
     Promise.all([
@@ -286,13 +307,12 @@ export async function POST(req: Request) {
   } catch (error: any) {
     console.error('Chat API Error:', error);
 
-    // Graceful Fallback
     if (error?.message?.includes('fetch') || error?.status === 503 || error?.status === 429) {
       return NextResponse.json({
         role: 'assistant',
         content: "Apologies, I am having a little trouble connecting right now. Please give me just a moment and try again shortly.",
         timeUsed: undefined
-      }, { status: 200 }); // Return 200 so the UI displays the message gracefully
+      }, { status: 200 });
     }
 
     return NextResponse.json({ error: 'Internal Server Error' }, { status: 500 });
@@ -303,7 +323,6 @@ export async function GET(req: Request) {
   try {
     let userId = req.headers.get('x-user-id');
 
-    // Fallback: Manually extract and verify JWT from cookies
     if (!userId) {
       const cookieStore = await cookies();
       const token = cookieStore.get('authToken')?.value;
@@ -331,23 +350,19 @@ export async function GET(req: Request) {
       return NextResponse.json({ error: 'User not found' }, { status: 404 });
     }
 
-    // Check if it's a new day to reset timer before returning (UTC)
     const todayUTC = new Date().toISOString().split('T')[0];
     const userLastChatDateUTC = user.lastChatDate ? new Date(user.lastChatDate).toISOString().split('T')[0] : '';
 
     if (todayUTC !== userLastChatDateUTC) {
       user.dailyTimeUsedMinutes = 0;
       user.lastChatDate = new Date();
-      // Fire-and-forget save
       user.save().catch(err => console.error("Async user save error on GET:", err));
     }
 
     const session = await ChatSession.findOne({ userId, persona });
     const rawMessages = session ? session.messages : [];
 
-    // Decrypt messages securely before sending to client
     const messages = rawMessages.map((m: any) => {
-      // Handle both Mongoose documents and plain objects
       const doc = m.toObject ? m.toObject() : m;
       return {
         ...doc,
