@@ -1,6 +1,6 @@
 'use client';
 
-import { useState } from 'react';
+import { useState, useEffect } from 'react';
 import Script from 'next/script';
 import { motion } from 'framer-motion';
 import { Check, X, Zap, Crown, Loader2, Globe } from 'lucide-react';
@@ -11,6 +11,28 @@ export default function PricingPage() {
   const [currency, setCurrency] = useState<'INR' | 'USD'>('INR');
   const [loading, setLoading] = useState<string | null>(null);
 
+  useEffect(() => {
+    const fetchProfile = async () => {
+      try {
+        const res = await fetch('/api/user/profile');
+        if (res.ok) {
+          const data = await res.json();
+          if (data.country === 'India') {
+            setCurrency('INR');
+          } else {
+            setCurrency('USD');
+          }
+        } else {
+          // If not logged in, default to USD or leave as INR. Let's default to USD for international users
+          setCurrency('USD');
+        }
+      } catch (err) {
+        setCurrency('USD');
+      }
+    };
+    fetchProfile();
+  }, []);
+
   const handlePayment = async (plan: 'CORE' | 'PRO') => {
     setLoading(plan);
     try {
@@ -20,7 +42,7 @@ export default function PricingPage() {
         body: JSON.stringify({ plan, duration: isAnnual ? 'annual' : 'monthly', currency }),
       });
       const data = await res.json();
-      
+
       if (!res.ok) throw new Error(data.error);
 
       const options = {
@@ -76,7 +98,7 @@ export default function PricingPage() {
   return (
     <div className="min-h-screen bg-[#0a0612] text-white py-12 px-4 sm:px-6 lg:px-8 relative overflow-hidden">
       <Script src="https://checkout.razorpay.com/v1/checkout.js" strategy="lazyOnload" />
-      
+
       {/* Background Gradients */}
       <div className="absolute top-[-20%] left-[-10%] w-[50%] h-[50%] rounded-full bg-purple-900/20 blur-[120px] pointer-events-none"></div>
       <div className="absolute bottom-[-20%] right-[-10%] w-[50%] h-[50%] rounded-full bg-indigo-900/20 blur-[120px] pointer-events-none"></div>
@@ -94,30 +116,16 @@ export default function PricingPage() {
           </p>
 
           <div className="flex flex-col sm:flex-row items-center justify-center gap-6 mt-8">
-            {/* Currency Toggle */}
-            <div className="flex items-center bg-white/5 p-1 rounded-xl border border-white/10">
-              <button 
-                onClick={() => setCurrency('INR')}
-                className={`px-4 py-2 rounded-lg text-sm font-semibold transition-all ${currency === 'INR' ? 'bg-purple-600 text-white shadow-lg' : 'text-gray-400 hover:text-white'}`}
-              >
-                INR (₹)
-              </button>
-              <button 
-                onClick={() => setCurrency('USD')}
-                className={`px-4 py-2 rounded-lg text-sm font-semibold transition-all flex items-center gap-1 ${currency === 'USD' ? 'bg-purple-600 text-white shadow-lg' : 'text-gray-400 hover:text-white'}`}
-              >
-                <Globe className="w-4 h-4" /> USD ($)
-              </button>
-            </div>
+            {/* Currency Auto-Selected by Country */}
 
             {/* Billing Toggle */}
             <div className="flex items-center gap-3">
               <span className={`text-sm font-medium ${!isAnnual ? 'text-white' : 'text-gray-400'}`}>Monthly</span>
-              <button 
+              <button
                 onClick={() => setIsAnnual(!isAnnual)}
                 className="w-14 h-7 bg-white/10 border border-white/20 rounded-full relative transition-colors focus:outline-none focus:ring-2 focus:ring-purple-500"
               >
-                <motion.div 
+                <motion.div
                   initial={false}
                   animate={{ x: isAnnual ? 28 : 2 }} // 14 width, handle 26
                   className="w-6 h-6 bg-purple-500 rounded-full shadow-md"
@@ -187,7 +195,7 @@ export default function PricingPage() {
                 <span>Full mood history & tracking</span>
               </li>
             </ul>
-            <button 
+            <button
               onClick={() => handlePayment('CORE')}
               disabled={loading === 'CORE'}
               className="w-full py-4 rounded-xl font-bold text-white bg-purple-600 hover:bg-purple-500 transition-colors shadow-lg shadow-purple-500/30 flex items-center justify-center gap-2"
@@ -219,7 +227,7 @@ export default function PricingPage() {
                 <span>Priority response times</span>
               </li>
             </ul>
-            <button 
+            <button
               onClick={() => handlePayment('PRO')}
               disabled={loading === 'PRO'}
               className="w-full py-4 rounded-xl font-bold text-white bg-white/10 hover:bg-white/20 transition-colors flex items-center justify-center gap-2"

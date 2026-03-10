@@ -7,14 +7,14 @@ import { sendOTPEmail } from '@/lib/mailer';
 
 export async function POST(req: Request) {
   try {
-    const { name, email, age, password } = await req.json();
+    const { name, email, age, country, password } = await req.json();
 
     if (!email) {
       return NextResponse.json({ error: 'Email is required' }, { status: 400 });
     }
 
     await dbConnect();
-    
+
     let user = await User.findOne({ email });
 
     // If the user already exists AND is verified, they should just login.
@@ -37,6 +37,7 @@ export async function POST(req: Request) {
         name: name || email.split('@')[0],
         email,
         age,
+        country,
         password: hashedPassword,
         otp,
         otpExpiry,
@@ -45,6 +46,7 @@ export async function POST(req: Request) {
     } else {
       if (name) user.name = name;
       if (age) user.age = age;
+      if (country) user.country = country;
       if (hashedPassword) user.password = hashedPassword;
       user.otp = otp;
       user.otpExpiry = otpExpiry;

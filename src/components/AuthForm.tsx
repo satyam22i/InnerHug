@@ -2,20 +2,23 @@
 
 import { useState, useEffect } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
-import { Mail, KeyRound, Loader2, User, Calendar, Lock, ArrowRight, ArrowLeft } from 'lucide-react';
+import { Mail, KeyRound, Loader2, User, Calendar, Lock, ArrowRight, ArrowLeft, Globe } from 'lucide-react';
 import { useSearchParams } from 'next/navigation';
+import Link from 'next/link';
 
-type AuthStep = 'email' | 'login' | 'signup' | 'otp' | 'forgot' | 'reset_otp' | 'new_password';
+type AuthStep = 'email' | 'login' | 'signup' | 'otp' | 'forgot' | 'reset_otp' | 'new_password' | 'complete_profile';
 
 export default function AuthForm() {
   const searchParams = useSearchParams();
   const [step, setStep] = useState<AuthStep>('email');
-  
+
   // Form Data
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
   const [name, setName] = useState('');
   const [age, setAge] = useState('');
+  const [country, setCountry] = useState('');
+  const [termsAccepted, setTermsAccepted] = useState(false);
   const [otp, setOtp] = useState('');
   const [newPassword, setNewPassword] = useState('');
 
@@ -25,12 +28,19 @@ export default function AuthForm() {
 
   useEffect(() => {
     const urlError = searchParams.get('error');
+    const urlStep = searchParams.get('step');
+
     if (urlError) {
       if (urlError === 'OAuth_Error') {
         setError('Google Authentication Failed. Please try again.');
       } else {
         setError(urlError.replace(/_/g, ' '));
       }
+    }
+
+    if (urlStep === 'complete_profile') {
+      setStep('complete_profile');
+      setSuccessMsg('Google login successful! Please complete your profile.');
     }
   }, [searchParams]);
 
@@ -45,7 +55,7 @@ export default function AuthForm() {
         body: JSON.stringify({ email }),
       });
       const data = await res.json();
-      
+
       if (!res.ok) throw new Error(data.error);
 
       if (data.exists) {
@@ -91,7 +101,7 @@ export default function AuthForm() {
       const res = await fetch('/api/auth/send-otp', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ email, name, age: Number(age), password }),
+        body: JSON.stringify({ email, name, age: Number(age), country, password }),
       });
       const data = await res.json();
       if (!res.ok) throw new Error(data.error);
@@ -148,7 +158,7 @@ export default function AuthForm() {
 
   const handleResetOTP = (e: React.FormEvent) => {
     e.preventDefault();
-    if(otp.length === 6) {
+    if (otp.length === 6) {
       setStep('new_password');
       setSuccessMsg('OTP Confirmed. Create a new password.');
       setError('');
@@ -180,13 +190,34 @@ export default function AuthForm() {
     }
   };
 
+  const handleCompleteProfile = async (e: React.FormEvent) => {
+    e.preventDefault();
+    setLoading(true); setError('');
+
+    try {
+      const res = await fetch('/api/user/profile', {
+        method: 'PUT',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ country }),
+      });
+      const data = await res.json();
+      if (!res.ok) throw new Error(data.error);
+
+      window.location.href = '/dashboard';
+    } catch (err: any) {
+      setError(err.message || 'Failed to complete profile.');
+    } finally {
+      setLoading(false);
+    }
+  };
+
   const handleGoogleLogin = () => {
     window.location.href = '/api/auth/google';
   };
 
   const renderBackButton = (target: AuthStep) => (
-    <button 
-      type="button" 
+    <button
+      type="button"
       onClick={() => { setStep(target); setError(''); setSuccessMsg(''); }}
       className="text-xs text-white/50 hover:text-white flex items-center gap-1 transition-colors group mb-4"
     >
@@ -196,24 +227,24 @@ export default function AuthForm() {
 
   return (
     <div className="w-full relative overflow-hidden">
-      
+
       {error && (
-        <motion.div initial={{ opacity: 0, y:-10 }} animate={{ opacity:1, y:0 }} className="bg-rose-500/20 text-rose-200 border border-rose-500/30 p-3 rounded-lg mb-6 text-sm text-center shadow-lg backdrop-blur-sm">
+        <motion.div initial={{ opacity: 0, y: -10 }} animate={{ opacity: 1, y: 0 }} className="bg-rose-500/20 text-rose-200 border border-rose-500/30 p-3 rounded-lg mb-6 text-sm text-center shadow-lg backdrop-blur-sm">
           {error}
         </motion.div>
       )}
-      
+
       {successMsg && (
-        <motion.div initial={{ opacity: 0, y:-10 }} animate={{ opacity:1, y:0 }} className="bg-emerald-500/20 text-emerald-200 border border-emerald-500/30 p-3 rounded-lg mb-6 text-sm text-center shadow-lg backdrop-blur-sm">
+        <motion.div initial={{ opacity: 0, y: -10 }} animate={{ opacity: 1, y: 0 }} className="bg-emerald-500/20 text-emerald-200 border border-emerald-500/30 p-3 rounded-lg mb-6 text-sm text-center shadow-lg backdrop-blur-sm">
           {successMsg}
         </motion.div>
       )}
 
       <AnimatePresence mode="wait">
-        
+
         {/* STEP 1: ENTER EMAIL */}
         {step === 'email' && (
-          <motion.form key="email" initial={{ opacity:0, x:-20 }} animate={{ opacity:1, x:0 }} exit={{ opacity:0, x:20 }} onSubmit={handleCheckEmail} className="space-y-4">
+          <motion.form key="email" initial={{ opacity: 0, x: -20 }} animate={{ opacity: 1, x: 0 }} exit={{ opacity: 0, x: 20 }} onSubmit={handleCheckEmail} className="space-y-4">
             <div>
               <label className="block text-sm font-medium text-white/80 mb-1">Email Address</label>
               <div className="relative">
@@ -231,7 +262,7 @@ export default function AuthForm() {
 
         {/* STEP 2A: LOGIN */}
         {step === 'login' && (
-          <motion.form key="login" initial={{ opacity:0, x:-20 }} animate={{ opacity:1, x:0 }} exit={{ opacity:0, x:20 }} onSubmit={handleLogin} className="space-y-4">
+          <motion.form key="login" initial={{ opacity: 0, x: -20 }} animate={{ opacity: 1, x: 0 }} exit={{ opacity: 0, x: 20 }} onSubmit={handleLogin} className="space-y-4">
             {renderBackButton('email')}
             <div>
               <label className="block text-sm font-medium text-white/80 mb-1">Password</label>
@@ -242,7 +273,7 @@ export default function AuthForm() {
                   placeholder="Enter your password" />
               </div>
               <div className="mt-4 text-right">
-                 <button type="button" onClick={handleForgotPassword} className="text-sm font-semibold text-purple-400 hover:text-purple-300 transition-colors hover:underline">Forgot Password?</button>
+                <button type="button" onClick={handleForgotPassword} className="text-sm font-semibold text-purple-400 hover:text-purple-300 transition-colors hover:underline">Forgot Password?</button>
               </div>
             </div>
             <button type="submit" disabled={loading} className="w-full bg-white text-[#0a0710] hover:bg-gray-200 font-bold py-3 rounded-xl transition-all shadow-xl shadow-white/10 flex items-center justify-center gap-2">
@@ -253,10 +284,10 @@ export default function AuthForm() {
 
         {/* STEP 2B: SIGNUP */}
         {step === 'signup' && (
-          <motion.form key="signup" initial={{ opacity:0, x:-20 }} animate={{ opacity:1, x:0 }} exit={{ opacity:0, x:20 }} onSubmit={handleSignup} className="space-y-4">
+          <motion.form key="signup" initial={{ opacity: 0, x: -20 }} animate={{ opacity: 1, x: 0 }} exit={{ opacity: 0, x: 20 }} onSubmit={handleSignup} className="space-y-4">
             {renderBackButton('email')}
             <div className="grid grid-cols-2 gap-4">
-               <div>
+              <div>
                 <label className="block text-sm font-medium text-white/80 mb-1">First Name</label>
                 <div className="relative">
                   <User className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-white/40" />
@@ -284,15 +315,51 @@ export default function AuthForm() {
                   placeholder="Minimum 6 characters" minLength={6} />
               </div>
             </div>
-            <button type="submit" disabled={loading} className="w-full bg-white text-[#0a0710] hover:bg-gray-200 font-bold py-3 rounded-xl transition-all shadow-xl shadow-white/10 flex items-center justify-center gap-2">
-              {loading ? <Loader2 className="w-5 h-5 animate-spin" /> : <ArrowRight className="w-5 h-5"/>} Create Account
+            <div>
+              <label className="block text-sm font-medium text-white/80 mb-1">Country</label>
+              <div className="relative">
+                <Globe className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-white/40" />
+                <select required value={country} onChange={(e) => setCountry(e.target.value)}
+                  className="w-full bg-white/5 border border-white/10 rounded-xl py-3 pl-9 pr-3 text-white appearance-none focus:outline-none focus:ring-2 focus:ring-purple-500/50 transition-all font-sans"
+                >
+                  <option value="" disabled className="bg-gray-900">Select Country</option>
+                  <option value="India" className="bg-gray-900">India</option>
+                  <option value="United States" className="bg-gray-900">United States</option>
+                  <option value="United Kingdom" className="bg-gray-900">United Kingdom</option>
+                  <option value="Canada" className="bg-gray-900">Canada</option>
+                  <option value="Australia" className="bg-gray-900">Australia</option>
+                  <option value="Other" className="bg-gray-900">Other</option>
+                </select>
+              </div>
+            </div>
+
+            <div className="flex items-start mt-4 mb-4">
+              <div className="flex items-center h-5">
+                <input
+                  id="terms"
+                  type="checkbox"
+                  required
+                  checked={termsAccepted}
+                  onChange={(e) => setTermsAccepted(e.target.checked)}
+                  className="w-4 h-4 rounded border-white/20 bg-white/5 text-purple-500 focus:ring-purple-500 focus:ring-2 focus:ring-offset-gray-900"
+                />
+              </div>
+              <div className="ml-3 text-sm">
+                <label htmlFor="terms" className="text-white/80">
+                  I agree to the <Link href="/terms-conditions" className="text-purple-400 hover:text-purple-300 underline">Terms and Conditions</Link> and <Link href="/privacy-policy" className="text-purple-400 hover:text-purple-300 underline">Privacy Policy</Link>.
+                </label>
+              </div>
+            </div>
+
+            <button type="submit" disabled={loading || !termsAccepted} className="w-full bg-white text-[#0a0710] hover:bg-gray-200 font-bold py-3 rounded-xl transition-all shadow-xl shadow-white/10 flex items-center justify-center gap-2 disabled:opacity-50 disabled:cursor-not-allowed">
+              {loading ? <Loader2 className="w-5 h-5 animate-spin" /> : <ArrowRight className="w-5 h-5" />} Create Account
             </button>
           </motion.form>
         )}
 
         {/* STEP 3A/3B: OTP VERIFICATION (Signup or Reset) */}
         {(step === 'otp' || step === 'reset_otp') && (
-          <motion.form key="otp" initial={{ opacity:0, x:-20 }} animate={{ opacity:1, x:0 }} exit={{ opacity:0, x:20 }} onSubmit={step === 'otp' ? handleVerifySignupOTP : handleResetOTP} className="space-y-4">
+          <motion.form key="otp" initial={{ opacity: 0, x: -20 }} animate={{ opacity: 1, x: 0 }} exit={{ opacity: 0, x: 20 }} onSubmit={step === 'otp' ? handleVerifySignupOTP : handleResetOTP} className="space-y-4">
             {renderBackButton(step === 'otp' ? 'signup' : 'login')}
             <div>
               <label className="block text-sm font-medium text-white/80 mb-1">Confirm OTP</label>
@@ -312,8 +379,8 @@ export default function AuthForm() {
 
         {/* STEP 4: CREATE NEW PASSWORD */}
         {step === 'new_password' && (
-          <motion.form key="new_password" initial={{ opacity:0, x:-20 }} animate={{ opacity:1, x:0 }} exit={{ opacity:0, x:20 }} onSubmit={handleNewPassword} className="space-y-4">
-             <div>
+          <motion.form key="new_password" initial={{ opacity: 0, x: -20 }} animate={{ opacity: 1, x: 0 }} exit={{ opacity: 0, x: 20 }} onSubmit={handleNewPassword} className="space-y-4">
+            <div>
               <label className="block text-sm font-medium text-white/80 mb-1">New Password</label>
               <div className="relative">
                 <Lock className="absolute left-3 top-1/2 -translate-y-1/2 w-5 h-5 text-white/40" />
@@ -324,6 +391,51 @@ export default function AuthForm() {
             </div>
             <button type="submit" disabled={loading} className="w-full bg-emerald-500 text-white hover:bg-emerald-600 font-bold py-3 rounded-xl transition-all shadow-xl shadow-emerald-500/20 flex items-center justify-center gap-2">
               {loading && <Loader2 className="w-5 h-5 animate-spin" />} Save Password
+            </button>
+          </motion.form>
+        )}
+
+        {/* STEP 5: COMPLETE PROFILE (Google Auth) */}
+        {step === 'complete_profile' && (
+          <motion.form key="complete_profile" initial={{ opacity: 0, x: -20 }} animate={{ opacity: 1, x: 0 }} exit={{ opacity: 0, x: 20 }} onSubmit={handleCompleteProfile} className="space-y-4">
+            <div>
+              <label className="block text-sm font-medium text-white/80 mb-1">Country</label>
+              <div className="relative">
+                <Globe className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-white/40" />
+                <select required value={country} onChange={(e) => setCountry(e.target.value)}
+                  className="w-full bg-white/5 border border-white/10 rounded-xl py-3 pl-9 pr-3 text-white appearance-none focus:outline-none focus:ring-2 focus:ring-purple-500/50 transition-all font-sans"
+                >
+                  <option value="" disabled className="bg-gray-900">Select Country</option>
+                  <option value="India" className="bg-gray-900">India</option>
+                  <option value="United States" className="bg-gray-900">United States</option>
+                  <option value="United Kingdom" className="bg-gray-900">United Kingdom</option>
+                  <option value="Canada" className="bg-gray-900">Canada</option>
+                  <option value="Australia" className="bg-gray-900">Australia</option>
+                  <option value="Other" className="bg-gray-900">Other</option>
+                </select>
+              </div>
+            </div>
+
+            <div className="flex items-start mt-4 mb-4">
+              <div className="flex items-center h-5">
+                <input
+                  id="terms_google"
+                  type="checkbox"
+                  required
+                  checked={termsAccepted}
+                  onChange={(e) => setTermsAccepted(e.target.checked)}
+                  className="w-4 h-4 rounded border-white/20 bg-white/5 text-purple-500 focus:ring-purple-500 focus:ring-2 focus:ring-offset-gray-900"
+                />
+              </div>
+              <div className="ml-3 text-sm">
+                <label htmlFor="terms_google" className="text-white/80">
+                  I agree to the <Link href="/terms-conditions" className="text-purple-400 hover:text-purple-300 underline">Terms and Conditions</Link> and <Link href="/privacy-policy" className="text-purple-400 hover:text-purple-300 underline">Privacy Policy</Link>.
+                </label>
+              </div>
+            </div>
+
+            <button type="submit" disabled={loading || !termsAccepted} className="w-full bg-white text-[#0a0710] hover:bg-gray-200 font-bold py-3 rounded-xl transition-all shadow-xl shadow-white/10 flex items-center justify-center gap-2 disabled:opacity-50 disabled:cursor-not-allowed">
+              {loading ? <Loader2 className="w-5 h-5 animate-spin" /> : <ArrowRight className="w-5 h-5" />} Complete Setup
             </button>
           </motion.form>
         )}

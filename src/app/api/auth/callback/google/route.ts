@@ -44,7 +44,7 @@ export async function GET(req: Request) {
     const userRes = await fetch('https://www.googleapis.com/oauth2/v2/userinfo', {
       headers: { Authorization: `Bearer ${tokenData.access_token}` },
     });
-    
+
     const userData = await userRes.json();
     if (!userRes.ok) throw new Error('Failed to fetch user data');
 
@@ -66,6 +66,8 @@ export async function GET(req: Request) {
       await user.save();
     }
 
+    const needsProfileCompletion = !user.country;
+
     // 4. Issue JWT
     const token = signToken({
       userId: user._id.toString(),
@@ -82,6 +84,10 @@ export async function GET(req: Request) {
       maxAge: 30 * 24 * 60 * 60, // 30 days
       path: '/',
     });
+
+    if (needsProfileCompletion) {
+      return NextResponse.redirect(`${NEXT_PUBLIC_APP_URL}/login?step=complete_profile`);
+    }
 
     return NextResponse.redirect(`${NEXT_PUBLIC_APP_URL}/dashboard`);
   } catch (err) {

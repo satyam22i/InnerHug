@@ -14,7 +14,7 @@ export default function PrivacyPolicy() {
                         When you use InnerHug, we may collect the following types of information:
                     </p>
                     <ul className="list-disc pl-5 mt-2 space-y-2">
-                        <li><strong>Personal Information:</strong> Name, email address, and payment information when you subscribe to our services.</li>
+                        <li><strong>Personal Information:</strong> Name, email address, age, country and payment information when you subscribe to our services.</li>
                         <li><strong>Usage Data:</strong> Information about how you interact with our AI companions (Buddy, Sage, Mother), including chat logs, timestamps, and preferences. This data is handled with strict confidentiality to improve our services and ensure your safety.</li>
                         <li><strong>Device Information:</strong> Browser type, operating system, and IP address for security and analytics purposes.</li>
                     </ul>

@@ -31,7 +31,7 @@ export async function GET(req: Request) {
     }
 
     await dbConnect();
-    const user = await User.findById(userId).select('name email age avatar plan dailyTimeUsedMinutes maxChats');
+    const user = await User.findById(userId).select('name email age country avatar plan dailyTimeUsedMinutes maxChats');
 
     if (!user) {
       return NextResponse.json({ error: 'User not found' }, { status: 404 });
@@ -51,7 +51,7 @@ export async function PUT(req: Request) {
       return NextResponse.json({ error: 'Unauthorized' }, { status: 401 });
     }
 
-    const { name, age, avatar } = await req.json();
+    const { name, age, avatar, country } = await req.json();
 
     await dbConnect();
     const user = await User.findById(userId);
@@ -62,6 +62,7 @@ export async function PUT(req: Request) {
 
     if (name) user.name = name;
     if (age) user.age = Number(age);
+    if (country) user.country = country;
     if (avatar !== undefined) user.avatar = avatar; // Allow clearing avatar
 
     await user.save();
