@@ -23,17 +23,7 @@ export default function ContactUs() {
                     </div>
 
 
-                    <div>
-                        <h3 className="text-lg font-medium text-purple-300 mb-4">Company Details</h3>
-                        <address className="not-italic text-sm text-gray-400 space-y-1">
-                            <p className="font-medium text-gray-300">Innerhug</p>
-                            <p>[YOUR STREET ADDRESS]</p>
-                            <p>[CITY, STATE, ZIP/PIN CODE]</p>
-                            <p>[COUNTRY]</p>
-                            <p className="mt-2 text-gray-300">Phone: <span className="text-gray-400">[YOUR COMPANY PHONE NUMBER]</span></p>
-                            <p className="text-xs text-red-400/80 mt-1 italic">*Required for Razorpay compliance</p>
-                        </address>
-                    </div>
+                    
                 </div>
             </div>
         </div>
