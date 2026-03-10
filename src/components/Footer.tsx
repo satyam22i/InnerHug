@@ -48,7 +48,7 @@ export default function Footer() {
             </motion.a>
             <motion.a
               whileHover={{ scale: 1.1, translateY: -2 }}
-              href="#" target="blank"
+              href="https://www.facebook.com/share/1J8WW1ZcTb/" target="blank"
               className="p-3 bg-white/10 rounded-full hover:bg-blue-500/40 text-purple-100 hover:text-white transition-all border border-white/10 hover:border-blue-400/60 shadow-md"
             >
               <Facebook className="w-5 h-5" />
@@ -64,7 +64,7 @@ export default function Footer() {
             </motion.a>
             <motion.a
               whileHover={{ scale: 1.1, translateY: -2 }}
-              href="#" target="blank"
+              href="https://www.linkedin.com/company/innerhug-in" target="blank"
               className="p-3 bg-white/10 rounded-full hover:bg-blue-600/40 text-purple-100 hover:text-white transition-all border border-white/10 hover:border-blue-500/60 shadow-md"
             >
               <Linkedin className="w-5 h-5" />
