@@ -5,6 +5,7 @@ import { User, PlanType } from '@/models/User';
 import { ChatSession, PersonaType } from '@/models/ChatSession';
 import { cookies } from 'next/headers';
 import { jwtVerify } from 'jose';
+import { encrypt, decrypt } from '@/lib/encryption';
 
 // Ensure API Key exists at runtime
 if (!process.env.GEMINI_API_KEY) {
@@ -270,8 +271,8 @@ export async function POST(req: Request) {
         if (!session) {
           session = new ChatSession({ userId, persona, messages: [] });
         }
-        session.messages.push({ role: 'user', content: sanitizedLastMessage });
-        session.messages.push({ role: 'assistant', content: responseText });
+        session.messages.push({ role: 'user', content: encrypt(sanitizedLastMessage) });
+        session.messages.push({ role: 'assistant', content: encrypt(responseText) });
         await session.save();
       })()
     ]).catch(err => console.error("Async DB save error:", err));
@@ -342,7 +343,17 @@ export async function GET(req: Request) {
     }
 
     const session = await ChatSession.findOne({ userId, persona });
-    const messages = session ? session.messages : [];
+    const rawMessages = session ? session.messages : [];
+
+    // Decrypt messages securely before sending to client
+    const messages = rawMessages.map((m: any) => {
+      // Handle both Mongoose documents and plain objects
+      const doc = m.toObject ? m.toObject() : m;
+      return {
+        ...doc,
+        content: decrypt(doc.content)
+      };
+    });
 
     return NextResponse.json({
       messages,
