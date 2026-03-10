@@ -21,7 +21,7 @@ export default function RootLayout({
   return (
     <html lang="en">
       <body className={`${inter.variable} ${playfair.variable} ${caveat.variable} font-sans bg-[#0a0710] text-gray-100 antialiased selection:bg-purple-500/30 min-h-screen flex flex-col`}>
-        <main className="flex-grow">
+        <main className="flex-grow flex flex-col w-full relative">
           {children}
         </main>
         <Footer />

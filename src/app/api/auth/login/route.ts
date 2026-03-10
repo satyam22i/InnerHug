@@ -50,11 +50,11 @@ export async function POST(req: Request) {
       httpOnly: true,
       secure: process.env.NODE_ENV === 'production',
       sameSite: 'strict',
-      maxAge: 30 * 24 * 60 * 60, // 30 days
+      maxAge: 7 * 24 * 60 * 60, // 7 days
       path: '/',
     });
 
-    return NextResponse.json({ 
+    return NextResponse.json({
       message: 'Logged in successfully',
       user: {
         id: user._id,

@@ -244,17 +244,17 @@ export default function AuthForm() {
 
         {/* STEP 1: ENTER EMAIL */}
         {step === 'email' && (
-          <motion.form key="email" initial={{ opacity: 0, x: -20 }} animate={{ opacity: 1, x: 0 }} exit={{ opacity: 0, x: 20 }} onSubmit={handleCheckEmail} className="space-y-4">
+          <motion.form key="email" initial={{ opacity: 0, x: -20 }} animate={{ opacity: 1, x: 0 }} exit={{ opacity: 0, x: 20 }} onSubmit={handleCheckEmail} className="space-y-3">
             <div>
               <label className="block text-sm font-medium text-white/80 mb-1">Email Address</label>
               <div className="relative">
                 <Mail className="absolute left-3 top-1/2 -translate-y-1/2 w-5 h-5 text-white/40" />
                 <input type="email" required value={email} onChange={(e) => setEmail(e.target.value)}
-                  className="w-full bg-white/5 border border-white/10 rounded-xl py-3 pl-10 pr-4 text-white placeholder-white/30 focus:outline-none focus:ring-2 focus:ring-purple-500/50 transition-all font-sans"
+                  className="w-full bg-white/5 border border-white/10 rounded-xl py-2.5 pl-10 pr-4 text-white placeholder-white/30 focus:outline-none focus:ring-2 focus:ring-purple-500/50 transition-all font-sans"
                   placeholder="name@example.com" />
               </div>
             </div>
-            <button type="submit" disabled={loading} className="w-full bg-white text-[#0a0710] hover:bg-gray-200 font-bold py-3 rounded-xl transition-all shadow-xl shadow-white/10 flex items-center justify-center gap-2">
+            <button type="submit" disabled={loading} className="w-full bg-white text-[#0a0710] hover:bg-gray-200 font-bold py-2.5 rounded-xl transition-all shadow-xl shadow-white/10 flex items-center justify-center gap-2">
               {loading ? <Loader2 className="w-5 h-5 animate-spin" /> : <ArrowRight className="w-5 h-5" />} Continue
             </button>
           </motion.form>
@@ -262,21 +262,21 @@ export default function AuthForm() {
 
         {/* STEP 2A: LOGIN */}
         {step === 'login' && (
-          <motion.form key="login" initial={{ opacity: 0, x: -20 }} animate={{ opacity: 1, x: 0 }} exit={{ opacity: 0, x: 20 }} onSubmit={handleLogin} className="space-y-4">
+          <motion.form key="login" initial={{ opacity: 0, x: -20 }} animate={{ opacity: 1, x: 0 }} exit={{ opacity: 0, x: 20 }} onSubmit={handleLogin} className="space-y-3">
             {renderBackButton('email')}
             <div>
               <label className="block text-sm font-medium text-white/80 mb-1">Password</label>
               <div className="relative">
                 <Lock className="absolute left-3 top-1/2 -translate-y-1/2 w-5 h-5 text-white/40" />
                 <input type="password" required value={password} onChange={(e) => setPassword(e.target.value)}
-                  className="w-full bg-white/5 border border-white/10 rounded-xl py-3 pl-10 pr-4 text-white placeholder-white/30 focus:outline-none focus:ring-2 focus:ring-purple-500/50 transition-all font-sans"
+                  className="w-full bg-white/5 border border-white/10 rounded-xl py-2.5 pl-10 pr-4 text-white placeholder-white/30 focus:outline-none focus:ring-2 focus:ring-purple-500/50 transition-all font-sans"
                   placeholder="Enter your password" />
               </div>
               <div className="mt-4 text-right">
                 <button type="button" onClick={handleForgotPassword} className="text-sm font-semibold text-purple-400 hover:text-purple-300 transition-colors hover:underline">Forgot Password?</button>
               </div>
             </div>
-            <button type="submit" disabled={loading} className="w-full bg-white text-[#0a0710] hover:bg-gray-200 font-bold py-3 rounded-xl transition-all shadow-xl shadow-white/10 flex items-center justify-center gap-2">
+            <button type="submit" disabled={loading} className="w-full bg-white text-[#0a0710] hover:bg-gray-200 font-bold py-2.5 rounded-xl transition-all shadow-xl shadow-white/10 flex items-center justify-center gap-2">
               {loading && <Loader2 className="w-5 h-5 animate-spin" />} Sign In
             </button>
           </motion.form>
@@ -284,7 +284,7 @@ export default function AuthForm() {
 
         {/* STEP 2B: SIGNUP */}
         {step === 'signup' && (
-          <motion.form key="signup" initial={{ opacity: 0, x: -20 }} animate={{ opacity: 1, x: 0 }} exit={{ opacity: 0, x: 20 }} onSubmit={handleSignup} className="space-y-4">
+          <motion.form key="signup" initial={{ opacity: 0, x: -20 }} animate={{ opacity: 1, x: 0 }} exit={{ opacity: 0, x: 20 }} onSubmit={handleSignup} className="space-y-3">
             {renderBackButton('email')}
             <div className="grid grid-cols-2 gap-4">
               <div>
@@ -292,7 +292,7 @@ export default function AuthForm() {
                 <div className="relative">
                   <User className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-white/40" />
                   <input type="text" required value={name} onChange={(e) => setName(e.target.value)}
-                    className="w-full bg-white/5 border border-white/10 rounded-xl py-3 pl-9 pr-3 text-white placeholder-white/30 focus:outline-none focus:ring-2 focus:ring-purple-500/50 transition-all font-sans"
+                    className="w-full bg-white/5 border border-white/10 rounded-xl py-2.5 pl-9 pr-3 text-white placeholder-white/30 focus:outline-none focus:ring-2 focus:ring-purple-500/50 transition-all font-sans"
                     placeholder="Alex" />
                 </div>
               </div>
@@ -301,7 +301,7 @@ export default function AuthForm() {
                 <div className="relative">
                   <Calendar className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-white/40" />
                   <input type="number" min="13" max="120" required value={age} onChange={(e) => setAge(e.target.value)}
-                    className="w-full bg-white/5 border border-white/10 rounded-xl py-3 pl-9 pr-3 text-white placeholder-white/30 focus:outline-none focus:ring-2 focus:ring-purple-500/50 transition-all font-sans"
+                    className="w-full bg-white/5 border border-white/10 rounded-xl py-2.5 pl-9 pr-3 text-white placeholder-white/30 focus:outline-none focus:ring-2 focus:ring-purple-500/50 transition-all font-sans"
                     placeholder="25" />
                 </div>
               </div>
@@ -311,7 +311,7 @@ export default function AuthForm() {
               <div className="relative">
                 <Lock className="absolute left-3 top-1/2 -translate-y-1/2 w-5 h-5 text-white/40" />
                 <input type="password" required value={password} onChange={(e) => setPassword(e.target.value)}
-                  className="w-full bg-white/5 border border-white/10 rounded-xl py-3 pl-10 pr-4 text-white placeholder-white/30 focus:outline-none focus:ring-2 focus:ring-purple-500/50 transition-all font-sans"
+                  className="w-full bg-white/5 border border-white/10 rounded-xl py-2.5 pl-10 pr-4 text-white placeholder-white/30 focus:outline-none focus:ring-2 focus:ring-purple-500/50 transition-all font-sans"
                   placeholder="Minimum 6 characters" minLength={6} />
               </div>
             </div>
@@ -320,7 +320,7 @@ export default function AuthForm() {
               <div className="relative">
                 <Globe className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-white/40" />
                 <select required value={country} onChange={(e) => setCountry(e.target.value)}
-                  className="w-full bg-white/5 border border-white/10 rounded-xl py-3 pl-9 pr-3 text-white appearance-none focus:outline-none focus:ring-2 focus:ring-purple-500/50 transition-all font-sans"
+                  className="w-full bg-white/5 border border-white/10 rounded-xl py-2.5 pl-9 pr-3 text-white appearance-none focus:outline-none focus:ring-2 focus:ring-purple-500/50 transition-all font-sans"
                 >
                   <option value="" disabled className="bg-gray-900">Select Country</option>
                   <option value="India" className="bg-gray-900">India</option>
@@ -333,7 +333,7 @@ export default function AuthForm() {
               </div>
             </div>
 
-            <div className="flex items-start mt-4 mb-4">
+            <div className="flex items-start mt-2 mb-3">
               <div className="flex items-center h-5">
                 <input
                   id="terms"
@@ -345,13 +345,13 @@ export default function AuthForm() {
                 />
               </div>
               <div className="ml-3 text-sm">
-                <label htmlFor="terms" className="text-white/80">
+                <label htmlFor="terms" className="text-white/80 leading-snug">
                   I agree to the <Link href="/terms-conditions" className="text-purple-400 hover:text-purple-300 underline">Terms and Conditions</Link> and <Link href="/privacy-policy" className="text-purple-400 hover:text-purple-300 underline">Privacy Policy</Link>.
                 </label>
               </div>
             </div>
 
-            <button type="submit" disabled={loading || !termsAccepted} className="w-full bg-white text-[#0a0710] hover:bg-gray-200 font-bold py-3 rounded-xl transition-all shadow-xl shadow-white/10 flex items-center justify-center gap-2 disabled:opacity-50 disabled:cursor-not-allowed">
+            <button type="submit" disabled={loading || !termsAccepted} className="w-full bg-white text-[#0a0710] hover:bg-gray-200 font-bold py-2.5 rounded-xl transition-all shadow-xl shadow-white/10 flex items-center justify-center gap-2 disabled:opacity-50 disabled:cursor-not-allowed">
               {loading ? <Loader2 className="w-5 h-5 animate-spin" /> : <ArrowRight className="w-5 h-5" />} Create Account
             </button>
           </motion.form>
@@ -359,7 +359,7 @@ export default function AuthForm() {
 
         {/* STEP 3A/3B: OTP VERIFICATION (Signup or Reset) */}
         {(step === 'otp' || step === 'reset_otp') && (
-          <motion.form key="otp" initial={{ opacity: 0, x: -20 }} animate={{ opacity: 1, x: 0 }} exit={{ opacity: 0, x: 20 }} onSubmit={step === 'otp' ? handleVerifySignupOTP : handleResetOTP} className="space-y-4">
+          <motion.form key="otp" initial={{ opacity: 0, x: -20 }} animate={{ opacity: 1, x: 0 }} exit={{ opacity: 0, x: 20 }} onSubmit={step === 'otp' ? handleVerifySignupOTP : handleResetOTP} className="space-y-3">
             {renderBackButton(step === 'otp' ? 'signup' : 'login')}
             <div>
               <label className="block text-sm font-medium text-white/80 mb-1">Confirm OTP</label>
@@ -367,7 +367,7 @@ export default function AuthForm() {
               <div className="relative">
                 <KeyRound className="absolute left-3 top-1/2 -translate-y-1/2 w-5 h-5 text-white/40" />
                 <input type="text" required maxLength={6} value={otp} onChange={(e) => setOtp(e.target.value)}
-                  className="w-full bg-white/5 border border-white/10 rounded-xl py-3 pl-10 pr-4 text-white placeholder-white/30 focus:outline-none focus:ring-2 focus:ring-purple-500/50 transition-all text-center tracking-widest text-lg font-sans shadow-inner"
+                  className="w-full bg-white/5 border border-white/10 rounded-xl py-2.5 pl-10 pr-4 text-white placeholder-white/30 focus:outline-none focus:ring-2 focus:ring-purple-500/50 transition-all text-center tracking-widest text-lg font-sans shadow-inner"
                   placeholder="000000" />
               </div>
             </div>
