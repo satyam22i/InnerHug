@@ -4,6 +4,7 @@ import dbConnect from '@/lib/mongodb';
 import { User, PlanType } from '@/models/User';
 import { cookies } from 'next/headers';
 import { signToken } from '@/lib/auth';
+import { sendSubscriptionSuccessEmail } from '@/lib/mailer';
 
 export async function POST(req: Request) {
   try {
@@ -43,6 +44,9 @@ export async function POST(req: Request) {
     user.subscriptionEndsAt = endDate;
 
     await user.save();
+
+    // Trigger Welcome Email async (fire-and-forget)
+    sendSubscriptionSuccessEmail(user.email, user.plan, duration).catch(console.error);
 
     // Re-issue JWT with new plan
     const token = signToken({
