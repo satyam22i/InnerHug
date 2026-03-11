@@ -125,21 +125,28 @@ export default function Dashboard() {
                 </h3>
               </div>
             </div>
-            <div className="w-full bg-black/40 rounded-full h-2 mt-2 overflow-hidden shadow-inner flex mb-1">
-              <div
-                className="bg-gradient-to-r from-purple-500 to-indigo-500 h-2 rounded-full shadow-[0_0_10px_rgba(168,85,247,0.5)] transition-all duration-500"
-                style={{ width: `${userPlan === 'PRO' ? 100 : Math.min(((userPlan === 'CORE' ? dailyTimeUsed : dailyMessages) / (userPlan === 'CORE' ? 180 : 34)) * 100, 100)}%` }}
-              ></div>
-            </div>
-            <p className="text-xs text-purple-200/60 mt-3 font-medium tracking-wide">
-              {userPlan === 'PRO' ? (
-                <span>Unlimited</span>
-              ) : userPlan === 'CORE' ? (
-                <span>{dailyTimeUsed} of 180 mins used</span>
-              ) : (
-                <span>{dailyMessages} of 34 msgs used</span>
-              )}
-            </p>
+            {userPlan !== 'FREE' ? (
+              <>
+                <div className="w-full bg-black/40 rounded-full h-2 mt-2 overflow-hidden shadow-inner flex mb-1">
+                  <div
+                    className="bg-gradient-to-r from-purple-500 to-indigo-500 h-2 rounded-full shadow-[0_0_10px_rgba(168,85,247,0.5)] transition-all duration-500"
+                    style={{ width: `${userPlan === 'PRO' ? 100 : Math.min((dailyTimeUsed / 180) * 100, 100)}%` }}
+                  ></div>
+                </div>
+                <p className="text-xs text-purple-200/60 mt-3 font-medium tracking-wide">
+                  {userPlan === 'PRO' ? (
+                    <span>Unlimited Usage</span>
+                  ) : (
+                    <span>{dailyTimeUsed} of 180 mins used</span>
+                  )}
+                </p>
+              </>
+            ) : (
+              <div className="mt-4 bg-white/[0.02] rounded-xl p-3 border border-white/5">
+                <p className="text-xs text-purple-300/80 font-medium tracking-wide">Free Plan Limits Apply</p>
+                <p className="text-[10px] text-gray-500 mt-1">Chat length is limited each day.</p>
+              </div>
+            )}
           </motion.div>
 
           {/* Mood History */}

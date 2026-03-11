@@ -233,14 +233,14 @@ export async function POST(req: Request) {
       return NextResponse.json({ error: 'Upgrade to Core or Pro to access Sage and Mother personas.' }, { status: 403 });
     }
 
-    const MAX_FREE = 34;
+    const MAX_FREE = 18;
     const MAX_CORE = 180; // 3 hours = 180 mins
 
     if (plan === PlanType.FREE) {
       // Legacy transition mapping for free users where dailyTimeUsedMinutes held message counts
       const effectiveMessageCount = user.dailyMessagesCount || user.dailyTimeUsedMinutes || 0;
       if (effectiveMessageCount >= MAX_FREE) {
-        return NextResponse.json({ error: 'Daily limit of 34 chats reached for Starter Plan.' }, { status: 403 });
+        return NextResponse.json({ error: 'Your free limit for today is end.' }, { status: 403 });
       }
     }
 
@@ -305,7 +305,7 @@ export async function POST(req: Request) {
         session.messages.push({ role: 'assistant', content: encrypt(responseText) });
         await session.save();
       })()
-    ]).catch(err => console.error("Async DB save error:", err));
+    ]).catch((err: any) => console.error("Async DB save error:", err));
 
     return NextResponse.json({
       role: 'assistant',
@@ -367,7 +367,7 @@ export async function GET(req: Request) {
       user.dailyTimeUsedMinutes = 0;
       user.dailyMessagesCount = 0;
       user.lastChatDate = new Date();
-      user.save().catch(err => console.error("Async user save error on GET:", err));
+      user.save().catch((err: any) => console.error("Async user save error on GET:", err));
     }
 
     const session = await ChatSession.findOne({ userId, persona });

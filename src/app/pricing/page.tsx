@@ -15,9 +15,16 @@ export default function PricingPage() {
   const [userEmail, setUserEmail] = useState<string>('user@example.com');
   const [userName, setUserName] = useState<string>('User');
   const [userPlan, setUserPlan] = useState<string | null>(null);
+  const [coupon, setCoupon] = useState<{ code: string, discountPercentage: number } | null>(null);
+  const [couponInput, setCouponInput] = useState('');
+  const [couponError, setCouponError] = useState('');
+  const [isApplyingCoupon, setIsApplyingCoupon] = useState(false);
+  const [showCouponInputFor, setShowCouponInputFor] = useState<'CORE' | 'PRO' | null>(null);
+  const [isMounted, setIsMounted] = useState(false);
   const router = useRouter();
 
   useEffect(() => {
+    setIsMounted(true);
     const fetchProfile = async () => {
       try {
         const res = await fetch('/api/user/profile');
@@ -37,6 +44,37 @@ export default function PricingPage() {
     };
     fetchProfile();
   }, []);
+
+  const applyCoupon = async () => {
+    if (!couponInput.trim()) return;
+    setIsApplyingCoupon(true);
+    setCouponError('');
+    try {
+      const res = await fetch('/api/coupon', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ code: couponInput }),
+      });
+      const data = await res.json();
+      if (res.ok && data.coupon) {
+        setCoupon(data.coupon);
+        setCouponInput('');
+      } else {
+        setCouponError(data.error || 'Invalid coupon');
+        setCoupon(null);
+      }
+    } catch (err) {
+      setCouponError('Failed to apply coupon');
+      setCoupon(null);
+    } finally {
+      setIsApplyingCoupon(false);
+    }
+  };
+
+  const removeCoupon = () => {
+    setCoupon(null);
+    setCouponError('');
+  };
 
   useEffect(() => {
     if (userPlan === 'PRO') {
@@ -58,7 +96,7 @@ export default function PricingPage() {
           'Content-Type': 'application/json',
           'x-user-id': userId,                                       // ← NEW
         },
-        body: JSON.stringify({ plan, duration: isAnnual ? 'annual' : 'monthly', currency }),
+        body: JSON.stringify({ plan, duration: isAnnual ? 'annual' : 'monthly', currency, couponCode: coupon?.code }),
       });
       const data = await res.json();
       if (!res.ok) throw new Error(data.error);
@@ -107,9 +145,12 @@ export default function PricingPage() {
     }
   };
 
-  const calculatePrice = (baseINR: number, baseUSD: number) => {
+  const calculatePrice = (baseINR: number, baseUSD: number, plan: 'CORE' | 'PRO') => {
     let price = currency === 'INR' ? baseINR : baseUSD;
     if (isAnnual) price = price * 12 * 0.9;
+    if (coupon && showCouponInputFor === plan) {
+      price = price * (1 - coupon.discountPercentage / 100);
+    }
     return currency === 'INR' ? `₹${price.toFixed(0)}` : `$${price.toFixed(2)}`;
   };
 
@@ -201,9 +242,47 @@ export default function PricingPage() {
               </div>
               <h3 className="text-2xl font-bold text-white mb-2">Core</h3>
               <p className="text-purple-200 text-sm mb-6 flex-1">For those who need varied perspectives and more time.</p>
-              <div className="mb-8">
-                <span className="text-4xl font-extrabold text-white">{calculatePrice(199, 5.99)}</span>
+              <div className="mb-8 relative">
+                <span className="text-4xl font-extrabold text-white">{calculatePrice(199, 5.99, 'CORE')}</span>
                 <span className="text-purple-300">/{isAnnual ? 'yr' : 'mo'}</span>
+                
+                {/* Coupon Section */}
+                {isMounted && (
+                  <div className="mt-3">
+                    {!coupon && showCouponInputFor !== 'CORE' && (
+                      <button onClick={() => { setShowCouponInputFor('CORE'); setCouponError(''); }} className="text-sm font-medium text-purple-400 hover:text-purple-300 transition-colors border-b border-purple-500/30 border-dashed pb-0.5">
+                        + Add coupon
+                      </button>
+                    )}
+                    
+                    {!coupon && showCouponInputFor === 'CORE' && (
+                      <div className="mt-2 text-sm flex flex-col gap-2">
+                        <div className="flex items-center gap-2">
+                          <input
+                            type="text"
+                            placeholder="Enter code"
+                            value={couponInput}
+                            onChange={(e) => setCouponInput(e.target.value)}
+                            className="bg-black/20 border border-purple-500/30 rounded-lg px-3 py-1.5 text-white placeholder-purple-300/50 focus:outline-none focus:border-purple-400 w-full uppercase"
+                          />
+                          <button onClick={applyCoupon} disabled={isApplyingCoupon || !couponInput.trim()} className="bg-purple-600 hover:bg-purple-500 disabled:opacity-50 text-white px-3 py-1.5 rounded-lg font-medium transition-colors">
+                            {isApplyingCoupon ? <Loader2 className="w-4 h-4 animate-spin" /> : 'Apply'}
+                          </button>
+                        </div>
+                        {couponError && <p className="text-red-400 text-xs">{couponError}</p>}
+                      </div>
+                    )}
+
+                    {coupon && showCouponInputFor === 'CORE' && (
+                      <div className="mt-2 text-xs font-medium text-green-400 flex items-center justify-between bg-green-500/10 border border-green-500/20 px-3 py-2 rounded-lg backdrop-blur-sm relative">
+                        <span>Coupon <span className="font-mono bg-green-500/20 px-1 rounded mx-0.5 text-white">{coupon.code}</span> applied: {coupon.discountPercentage}% OFF</span>
+                        <button onClick={removeCoupon} className="text-gray-400 hover:text-white p-0.5 ml-1 transition-colors z-20" title="Remove coupon">
+                          <X className="w-3 h-3" />
+                        </button>
+                      </div>
+                    )}
+                  </div>
+                )}
               </div>
               <ul className="space-y-4 mb-8 text-sm">
                 <li className="flex items-center gap-3 text-white">
@@ -234,9 +313,47 @@ export default function PricingPage() {
           <div className="bg-white/5 border border-white/10 rounded-3xl p-8 backdrop-blur-sm relative flex flex-col hover:border-indigo-500/30 transition-all">
             <h3 className="text-2xl font-bold text-white mb-2">Pro</h3>
             <p className="text-gray-400 text-sm mb-6 flex-1">Unlimited access for unrestricted peace of mind.</p>
-            <div className="mb-8">
-              <span className="text-4xl font-extrabold text-white">{calculatePrice(399, 9.99)}</span>
+            <div className="mb-8 relative">
+              <span className="text-4xl font-extrabold text-white">{calculatePrice(399, 9.99, 'PRO')}</span>
               <span className="text-gray-400">/{isAnnual ? 'yr' : 'mo'}</span>
+              
+              {/* Coupon Section */}
+              {isMounted && (
+                <div className="mt-3">
+                  {!coupon && showCouponInputFor !== 'PRO' && (
+                    <button onClick={() => { setShowCouponInputFor('PRO'); setCouponError(''); }} className="text-sm font-medium text-indigo-400 hover:text-indigo-300 transition-colors border-b border-indigo-500/30 border-dashed pb-0.5">
+                      + Add coupon
+                    </button>
+                  )}
+                  
+                  {!coupon && showCouponInputFor === 'PRO' && (
+                    <div className="mt-2 text-sm flex flex-col gap-2">
+                      <div className="flex items-center gap-2">
+                        <input
+                          type="text"
+                          placeholder="Enter code"
+                          value={couponInput}
+                          onChange={(e) => setCouponInput(e.target.value)}
+                          className="bg-black/20 border border-indigo-500/30 rounded-lg px-3 py-1.5 text-white placeholder-indigo-300/50 focus:outline-none focus:border-indigo-400 w-full uppercase"
+                        />
+                        <button onClick={applyCoupon} disabled={isApplyingCoupon || !couponInput.trim()} className="bg-white/10 hover:bg-white/20 disabled:opacity-50 text-white px-3 py-1.5 rounded-lg font-medium transition-colors border border-white/10">
+                          {isApplyingCoupon ? <Loader2 className="w-4 h-4 animate-spin" /> : 'Apply'}
+                        </button>
+                      </div>
+                      {couponError && <p className="text-red-400 text-xs">{couponError}</p>}
+                    </div>
+                  )}
+
+                  {coupon && showCouponInputFor === 'PRO' && (
+                    <div className="mt-2 text-xs font-medium text-green-400 flex items-center justify-between bg-green-500/10 border border-green-500/20 px-3 py-2 rounded-lg backdrop-blur-sm relative">
+                      <span>Coupon <span className="font-mono bg-green-500/20 px-1 rounded mx-0.5 text-white">{coupon.code}</span> applied: {coupon.discountPercentage}% OFF</span>
+                      <button onClick={removeCoupon} className="text-gray-400 hover:text-white p-0.5 ml-1 transition-colors z-20" title="Remove coupon">
+                        <X className="w-3 h-3" />
+                      </button>
+                    </div>
+                  )}
+                </div>
+              )}
             </div>
             <ul className="space-y-4 mb-8 text-sm">
               <li className="flex items-center gap-3 text-gray-200">

@@ -227,23 +227,30 @@ export default function ChatPage() {
         </div>
 
         <div className="bg-gradient-to-t from-black/20 to-transparent p-4 rounded-2xl border border-white/5">
-          <p className="text-xs text-purple-200/70 mb-2 font-medium tracking-wide">Daily Usage</p>
-          <div className="w-full bg-black/40 rounded-full h-1.5 mb-2 overflow-hidden flex">
-            <motion.div
-              initial={{ width: 0 }}
-              animate={{ width: `${userPlan === 'PRO' ? 100 : Math.min(((userPlan === 'CORE' ? timeUsed : messagesUsed) / (userPlan === 'CORE' ? 180 : 34)) * 100, 100)}%` }}
-              className="bg-gradient-to-r from-purple-500 to-indigo-500 h-1.5 rounded-full shadow-[0_0_10px_rgba(168,85,247,0.5)] transition-all duration-500"
-            />
-          </div>
-          <p className="text-[11px] text-gray-400">
-            {userPlan === 'PRO' ? (
-              <span>Unlimited Time</span>
-            ) : userPlan === 'CORE' ? (
-              <span>{timeUsed} of 180 mins</span>
-            ) : (
-              <span>{messagesUsed} of 34 msgs</span>
-            )}
-          </p>
+          {userPlan !== 'FREE' ? (
+            <>
+              <p className="text-xs text-purple-200/70 mb-2 font-medium tracking-wide">Daily Usage</p>
+              <div className="w-full bg-black/40 rounded-full h-1.5 mb-2 overflow-hidden flex">
+                <motion.div
+                  initial={{ width: 0 }}
+                  animate={{ width: `${userPlan === 'PRO' ? 100 : Math.min((timeUsed / 180) * 100, 100)}%` }}
+                  className="bg-gradient-to-r from-purple-500 to-indigo-500 h-1.5 rounded-full shadow-[0_0_10px_rgba(168,85,247,0.5)] transition-all duration-500"
+                />
+              </div>
+              <p className="text-[11px] text-gray-400">
+                {userPlan === 'PRO' ? (
+                  <span>Unlimited Time</span>
+                ) : (
+                  <span>{timeUsed} of 180 mins</span>
+                )}
+              </p>
+            </>
+          ) : (
+            <div className="mb-2">
+              <p className="text-xs text-purple-200/70 font-medium tracking-wide">Starter Plan</p>
+              <p className="text-[10px] text-gray-400 mt-1">Daily limits apply.</p>
+            </div>
+          )}
           {userPlan !== 'PRO' && (
             <Link href="/pricing" className="text-xs text-indigo-400/80 hover:text-indigo-300 block mt-3 font-medium transition-colors">Upgrade limits &rarr;</Link>
           )}

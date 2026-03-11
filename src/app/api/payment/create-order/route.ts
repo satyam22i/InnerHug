@@ -2,6 +2,7 @@ import { NextResponse } from 'next/server';
 import Razorpay from 'razorpay';
 import dbConnect from '@/lib/mongodb';
 import { User } from '@/models/User';
+import { Coupon } from '@/models/Coupon';
 
 const razorpay = new Razorpay({
   key_id: process.env.RAZORPAY_KEY_ID || '',
@@ -15,7 +16,7 @@ export async function POST(req: Request) {
       return NextResponse.json({ error: 'Unauthorized' }, { status: 401 });
     }
 
-    const { plan, duration, currency } = await req.json();
+    const { plan, duration, currency, couponCode } = await req.json();
 
     if (!['CORE', 'PRO'].includes(plan)) {
       return NextResponse.json({ error: 'Invalid plan' }, { status: 400 });
@@ -32,6 +33,17 @@ export async function POST(req: Request) {
 
     if (duration === 'annual') {
       amount = amount * 12 * 0.9;
+    }
+
+    if (couponCode) {
+      await dbConnect();
+      const activeCoupon = await Coupon.findOne({ 
+        code: couponCode.toUpperCase(), 
+        isActive: true 
+      });
+      if (activeCoupon) {
+        amount = amount * (1 - activeCoupon.discountPercentage / 100);
+      }
     }
 
     const finalAmount = Math.round(amount * 100);
