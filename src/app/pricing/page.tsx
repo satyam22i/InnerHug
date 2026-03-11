@@ -202,7 +202,7 @@ export default function PricingPage() {
               <h3 className="text-2xl font-bold text-white mb-2">Core</h3>
               <p className="text-purple-200 text-sm mb-6 flex-1">For those who need varied perspectives and more time.</p>
               <div className="mb-8">
-                <span className="text-4xl font-extrabold text-white">{calculatePrice(10, 5.99)}</span>
+                <span className="text-4xl font-extrabold text-white">{calculatePrice(199, 5.99)}</span>
                 <span className="text-purple-300">/{isAnnual ? 'yr' : 'mo'}</span>
               </div>
               <ul className="space-y-4 mb-8 text-sm">
