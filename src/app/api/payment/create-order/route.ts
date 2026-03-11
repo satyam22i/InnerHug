@@ -23,7 +23,7 @@ export async function POST(req: Request) {
 
     let amount = 0;
     if (currency === 'INR') {
-      if (plan === 'CORE') amount = 199;
+      if (plan === 'CORE') amount = 10;
       if (plan === 'PRO') amount = 399;
     } else {
       if (plan === 'CORE') amount = 5.99;

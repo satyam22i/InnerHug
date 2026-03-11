@@ -31,7 +31,7 @@ export async function GET(req: Request) {
     }
 
     await dbConnect();
-    const user = await User.findById(userId).select('name email age country avatar plan dailyTimeUsedMinutes maxChats');
+    const user = await User.findById(userId).select('name email age country avatar plan dailyTimeUsedMinutes dailyMessagesCount maxChats');
 
     if (!user) {
       return NextResponse.json({ error: 'User not found' }, { status: 404 });

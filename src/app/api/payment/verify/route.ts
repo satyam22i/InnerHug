@@ -32,13 +32,13 @@ export async function POST(req: Request) {
 
     // Update Plan
     user.plan = plan as PlanType;
-    
+
     // Set expiry
     const endDate = new Date();
     if (duration === 'annual') {
-      endDate.setFullYear(endDate.getFullYear() + 1);
+      endDate.setDate(endDate.getDate() + 365);
     } else {
-      endDate.setMonth(endDate.getMonth() + 1);
+      endDate.setDate(endDate.getDate() + 30);
     }
     user.subscriptionEndsAt = endDate;
 

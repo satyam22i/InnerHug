@@ -28,6 +28,8 @@ export default function ChatPage() {
   const [isClearing, setIsClearing] = useState(false);
   const [error, setError] = useState('');
   const [timeUsed, setTimeUsed] = useState(0);
+  const [messagesUsed, setMessagesUsed] = useState(0);
+  const [userPlan, setUserPlan] = useState<string>('FREE');
 
   const messagesEndRef = useRef<HTMLDivElement>(null);
 
@@ -56,6 +58,9 @@ export default function ChatPage() {
       if (data.timeUsed !== undefined) {
         setTimeUsed(data.timeUsed);
       }
+      if (data.messagesUsed !== undefined) {
+        setMessagesUsed(data.messagesUsed);
+      }
     } catch (err) {
       console.error(err);
     } finally {
@@ -65,7 +70,38 @@ export default function ChatPage() {
 
   useEffect(() => {
     fetchChatData(activePersona);
+
+    fetch('/api/user/profile')
+      .then(res => res.json())
+      .then(data => {
+        if (data.plan) {
+          setUserPlan(data.plan);
+        }
+      })
+      .catch(console.error);
   }, [activePersona]);
+
+  // Heartbeat tracking for CORE plan time limit
+  useEffect(() => {
+    if (userPlan !== 'CORE') return;
+
+    const interval = setInterval(() => {
+      if (document.hasFocus()) {
+        fetch('/api/chat/track-time', { method: 'POST' })
+          .then(res => res.json())
+          .then(data => {
+            if (data.timeUsed !== undefined) setTimeUsed(data.timeUsed);
+            if (data.messagesUsed !== undefined) setMessagesUsed(data.messagesUsed);
+            if (data.limitReached && data.timeUsed >= 180) {
+              setError("Daily limit of 3 hours reached for Core Plan. Upgrade to Pro for unlimited.");
+            }
+          })
+          .catch(console.error);
+      }
+    }, 60000);
+
+    return () => clearInterval(interval);
+  }, [userPlan]);
 
   const scrollToBottom = () => {
     messagesEndRef.current?.scrollIntoView({ behavior: 'smooth' });
@@ -112,6 +148,9 @@ export default function ChatPage() {
       setMessages(prev => [...prev, { role: 'assistant', content: data.content }]);
       if (data.timeUsed !== undefined) {
         setTimeUsed(data.timeUsed);
+      }
+      if (data.messagesUsed !== undefined) {
+        setMessagesUsed(data.messagesUsed);
       }
     } catch (err: any) {
       setError(err.message);
@@ -189,15 +228,25 @@ export default function ChatPage() {
 
         <div className="bg-gradient-to-t from-black/20 to-transparent p-4 rounded-2xl border border-white/5">
           <p className="text-xs text-purple-200/70 mb-2 font-medium tracking-wide">Daily Usage</p>
-          <div className="w-full bg-black/40 rounded-full h-1.5 mb-2 overflow-hidden">
+          <div className="w-full bg-black/40 rounded-full h-1.5 mb-2 overflow-hidden flex">
             <motion.div
               initial={{ width: 0 }}
-              animate={{ width: `${Math.min((timeUsed / 34) * 100, 100)}%` }}
-              className="bg-gradient-to-r from-purple-500 to-indigo-500 h-1.5 rounded-full shadow-[0_0_10px_rgba(168,85,247,0.5)]"
+              animate={{ width: `${userPlan === 'PRO' ? 100 : Math.min(((userPlan === 'CORE' ? timeUsed : messagesUsed) / (userPlan === 'CORE' ? 180 : 34)) * 100, 100)}%` }}
+              className="bg-gradient-to-r from-purple-500 to-indigo-500 h-1.5 rounded-full shadow-[0_0_10px_rgba(168,85,247,0.5)] transition-all duration-500"
             />
           </div>
-          <p className="text-[11px] text-gray-400">{timeUsed} of 34 chats</p>
-          <Link href="/pricing" className="text-xs text-indigo-400/80 hover:text-indigo-300 block mt-3 font-medium transition-colors">Upgrade limits &rarr;</Link>
+          <p className="text-[11px] text-gray-400">
+            {userPlan === 'PRO' ? (
+              <span>Unlimited Time</span>
+            ) : userPlan === 'CORE' ? (
+              <span>{timeUsed} of 180 mins</span>
+            ) : (
+              <span>{messagesUsed} of 34 msgs</span>
+            )}
+          </p>
+          {userPlan !== 'PRO' && (
+            <Link href="/pricing" className="text-xs text-indigo-400/80 hover:text-indigo-300 block mt-3 font-medium transition-colors">Upgrade limits &rarr;</Link>
+          )}
         </div>
       </div>
 

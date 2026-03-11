@@ -3,16 +3,19 @@
 import { useState, useEffect } from 'react';
 import Script from 'next/script';
 import { motion } from 'framer-motion';
-import { Check, X, Zap, Crown, Loader2 } from 'lucide-react';
+import { Crown, Check, Zap, X, Loader2 } from 'lucide-react';
+import { useRouter } from 'next/navigation';
 import Link from 'next/link';
 
 export default function PricingPage() {
   const [isAnnual, setIsAnnual] = useState(false);
   const [currency, setCurrency] = useState<'INR' | 'USD'>('INR');
   const [loading, setLoading] = useState<string | null>(null);
-  const [userId, setUserId] = useState<string | null>(null);         // ← NEW
-  const [userEmail, setUserEmail] = useState<string>('user@example.com'); // ← NEW
-  const [userName, setUserName] = useState<string>('User');          // ← NEW
+  const [userId, setUserId] = useState<string | null>(null);
+  const [userEmail, setUserEmail] = useState<string>('user@example.com');
+  const [userName, setUserName] = useState<string>('User');
+  const [userPlan, setUserPlan] = useState<string | null>(null);
+  const router = useRouter();
 
   useEffect(() => {
     const fetchProfile = async () => {
@@ -21,9 +24,10 @@ export default function PricingPage() {
         if (res.ok) {
           const data = await res.json();
           setCurrency(data.country === 'India' ? 'INR' : 'USD');
-          setUserId(data._id || data.userId || data.id || null);     // ← NEW
-          setUserEmail(data.email || 'user@example.com');            // ← NEW
-          setUserName(data.name || 'User');                          // ← NEW
+          setUserId(data._id || data.userId || data.id || null);
+          setUserEmail(data.email || 'user@example.com');
+          setUserName(data.name || 'User');
+          setUserPlan(data.plan || 'FREE');
         } else {
           setCurrency('USD');
         }
@@ -33,6 +37,12 @@ export default function PricingPage() {
     };
     fetchProfile();
   }, []);
+
+  useEffect(() => {
+    if (userPlan === 'PRO') {
+      router.push('/dashboard');
+    }
+  }, [userPlan, router]);
 
   const handlePayment = async (plan: 'CORE' | 'PRO') => {
     if (!userId) {
@@ -151,70 +161,74 @@ export default function PricingPage() {
 
         <div className="grid grid-cols-1 md:grid-cols-3 gap-8 max-w-6xl mx-auto">
           {/* Starter Plan */}
-          <div className="bg-white/5 border border-white/10 rounded-3xl p-8 backdrop-blur-sm relative flex flex-col hover:border-white/20 transition-all">
-            <h3 className="text-2xl font-bold text-white mb-2">Starter</h3>
-            <p className="text-gray-400 text-sm mb-6 flex-1">Basic support whenever you need a quick chat.</p>
-            <div className="mb-8">
-              <span className="text-4xl font-extrabold text-white">Free</span>
-              <span className="text-gray-400">/forever</span>
+          {userPlan !== 'CORE' && userPlan !== 'PRO' && (
+            <div className="bg-white/5 border border-white/10 rounded-3xl p-8 backdrop-blur-sm relative flex flex-col hover:border-white/20 transition-all">
+              <h3 className="text-2xl font-bold text-white mb-2">Starter</h3>
+              <p className="text-gray-400 text-sm mb-6 flex-1">Basic support whenever you need a quick chat.</p>
+              <div className="mb-8">
+                <span className="text-4xl font-extrabold text-white">Free</span>
+                <span className="text-gray-400">/forever</span>
+              </div>
+              <ul className="space-y-4 mb-8 text-sm">
+                <li className="flex items-center gap-3 text-gray-300">
+                  <Check className="w-5 h-5 text-green-400 shrink-0" />
+                  <span>Access to <strong>Buddy</strong> persona</span>
+                </li>
+                <li className="flex items-center gap-3 text-gray-300">
+                  <Check className="w-5 h-5 text-green-400 shrink-0" />
+                  <span><strong>9 mins</strong> of chat time per day</span>
+                </li>
+                <li className="flex items-center gap-3 text-gray-300">
+                  <Check className="w-5 h-5 text-green-400 shrink-0" />
+                  <span>Daily mood tracking checkups</span>
+                </li>
+                <li className="flex items-center gap-3 text-gray-500 line-through">
+                  <X className="w-5 h-5 shrink-0" />
+                  <span>Access to Sage & Mother personas</span>
+                </li>
+              </ul>
+              <button disabled className="w-full py-4 rounded-xl font-bold text-gray-400 bg-white/5 cursor-not-allowed">
+                Current Plan
+              </button>
             </div>
-            <ul className="space-y-4 mb-8 text-sm">
-              <li className="flex items-center gap-3 text-gray-300">
-                <Check className="w-5 h-5 text-green-400 shrink-0" />
-                <span>Access to <strong>Buddy</strong> persona</span>
-              </li>
-              <li className="flex items-center gap-3 text-gray-300">
-                <Check className="w-5 h-5 text-green-400 shrink-0" />
-                <span><strong>9 mins</strong> of chat time per day</span>
-              </li>
-              <li className="flex items-center gap-3 text-gray-300">
-                <Check className="w-5 h-5 text-green-400 shrink-0" />
-                <span>Daily mood tracking checkups</span>
-              </li>
-              <li className="flex items-center gap-3 text-gray-500 line-through">
-                <X className="w-5 h-5 shrink-0" />
-                <span>Access to Sage & Mother personas</span>
-              </li>
-            </ul>
-            <button disabled className="w-full py-4 rounded-xl font-bold text-gray-400 bg-white/5 cursor-not-allowed">
-              Current Plan
-            </button>
-          </div>
+          )}
 
           {/* Core Plan */}
-          <div className="bg-gradient-to-b from-purple-900/40 to-indigo-900/20 border border-purple-500/50 rounded-3xl p-8 backdrop-blur-md relative flex flex-col transform md:-translate-y-4 shadow-2xl shadow-purple-500/20">
-            <div className="absolute top-0 left-1/2 -translate-x-1/2 -translate-y-1/2 bg-gradient-to-r from-purple-500 to-indigo-500 text-white text-xs font-bold px-4 py-1.5 rounded-full uppercase tracking-wider flex items-center gap-1">
-              <Zap className="w-3 h-3" /> Most Popular
+          {userPlan !== 'CORE' && userPlan !== 'PRO' && (
+            <div className="bg-gradient-to-b from-purple-900/40 to-indigo-900/20 border border-purple-500/50 rounded-3xl p-8 backdrop-blur-md relative flex flex-col transform md:-translate-y-4 shadow-2xl shadow-purple-500/20">
+              <div className="absolute top-0 left-1/2 -translate-x-1/2 -translate-y-1/2 bg-gradient-to-r from-purple-500 to-indigo-500 text-white text-xs font-bold px-4 py-1.5 rounded-full uppercase tracking-wider flex items-center gap-1">
+                <Zap className="w-3 h-3" /> Most Popular
+              </div>
+              <h3 className="text-2xl font-bold text-white mb-2">Core</h3>
+              <p className="text-purple-200 text-sm mb-6 flex-1">For those who need varied perspectives and more time.</p>
+              <div className="mb-8">
+                <span className="text-4xl font-extrabold text-white">{calculatePrice(10, 5.99)}</span>
+                <span className="text-purple-300">/{isAnnual ? 'yr' : 'mo'}</span>
+              </div>
+              <ul className="space-y-4 mb-8 text-sm">
+                <li className="flex items-center gap-3 text-white">
+                  <Check className="w-5 h-5 text-purple-400 shrink-0" />
+                  <span>Access to <strong>All 3 Personas</strong> (Buddy, Sage, Mother)</span>
+                </li>
+                <li className="flex items-center gap-3 text-white">
+                  <Check className="w-5 h-5 text-purple-400 shrink-0" />
+                  <span>Up to <strong>3 hours</strong> of chat time per day</span>
+                </li>
+                <li className="flex items-center gap-3 text-white">
+                  <Check className="w-5 h-5 text-purple-400 shrink-0" />
+                  <span>Full mood history & tracking</span>
+                </li>
+              </ul>
+              <button
+                onClick={() => handlePayment('CORE')}
+                disabled={loading === 'CORE'}
+                className="w-full py-4 rounded-xl font-bold text-white bg-purple-600 hover:bg-purple-500 transition-colors shadow-lg shadow-purple-500/30 flex items-center justify-center gap-2"
+              >
+                {loading === 'CORE' && <Loader2 className="w-5 h-5 animate-spin" />}
+                Upgrade to Core
+              </button>
             </div>
-            <h3 className="text-2xl font-bold text-white mb-2">Core</h3>
-            <p className="text-purple-200 text-sm mb-6 flex-1">For those who need varied perspectives and more time.</p>
-            <div className="mb-8">
-              <span className="text-4xl font-extrabold text-white">{calculatePrice(199, 5.99)}</span>
-              <span className="text-purple-300">/{isAnnual ? 'yr' : 'mo'}</span>
-            </div>
-            <ul className="space-y-4 mb-8 text-sm">
-              <li className="flex items-center gap-3 text-white">
-                <Check className="w-5 h-5 text-purple-400 shrink-0" />
-                <span>Access to <strong>All 3 Personas</strong> (Buddy, Sage, Mother)</span>
-              </li>
-              <li className="flex items-center gap-3 text-white">
-                <Check className="w-5 h-5 text-purple-400 shrink-0" />
-                <span>Up to <strong>3 hours</strong> of chat time per day</span>
-              </li>
-              <li className="flex items-center gap-3 text-white">
-                <Check className="w-5 h-5 text-purple-400 shrink-0" />
-                <span>Full mood history & tracking</span>
-              </li>
-            </ul>
-            <button
-              onClick={() => handlePayment('CORE')}
-              disabled={loading === 'CORE'}
-              className="w-full py-4 rounded-xl font-bold text-white bg-purple-600 hover:bg-purple-500 transition-colors shadow-lg shadow-purple-500/30 flex items-center justify-center gap-2"
-            >
-              {loading === 'CORE' && <Loader2 className="w-5 h-5 animate-spin" />}
-              Upgrade to Core
-            </button>
-          </div>
+          )}
 
           {/* Pro Plan */}
           <div className="bg-white/5 border border-white/10 rounded-3xl p-8 backdrop-blur-sm relative flex flex-col hover:border-indigo-500/30 transition-all">

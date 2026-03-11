@@ -22,6 +22,7 @@ export interface IUser extends Document {
   plan: PlanType;
   subscriptionEndsAt?: Date;
   dailyTimeUsedMinutes: number;
+  dailyMessagesCount: number;
   lastChatDate?: Date;
   createdAt: Date;
   updatedAt: Date;
@@ -44,6 +45,7 @@ const userSchema = new Schema<IUser>(
     plan: { type: String, enum: Object.values(PlanType), default: PlanType.FREE },
     subscriptionEndsAt: { type: Date },
     dailyTimeUsedMinutes: { type: Number, default: 0 },
+    dailyMessagesCount: { type: Number, default: 0 },
     lastChatDate: { type: Date, default: Date.now },
   },
   { timestamps: true }

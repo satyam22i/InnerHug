@@ -224,6 +224,7 @@ export async function POST(req: Request) {
 
     if (todayUTC !== userLastChatDateUTC) {
       user.dailyTimeUsedMinutes = 0;
+      user.dailyMessagesCount = 0;
       user.lastChatDate = new Date();
     }
 
@@ -233,13 +234,18 @@ export async function POST(req: Request) {
     }
 
     const MAX_FREE = 34;
-    const MAX_CORE = 5000;
+    const MAX_CORE = 180; // 3 hours = 180 mins
 
-    if (plan === PlanType.FREE && user.dailyTimeUsedMinutes >= MAX_FREE) {
-      return NextResponse.json({ error: 'Daily limit of 34 chats reached for Free Plan.' }, { status: 403 });
+    if (plan === PlanType.FREE) {
+      // Legacy transition mapping for free users where dailyTimeUsedMinutes held message counts
+      const effectiveMessageCount = user.dailyMessagesCount || user.dailyTimeUsedMinutes || 0;
+      if (effectiveMessageCount >= MAX_FREE) {
+        return NextResponse.json({ error: 'Daily limit of 34 chats reached for Starter Plan.' }, { status: 403 });
+      }
     }
+
     if (plan === PlanType.CORE && user.dailyTimeUsedMinutes >= MAX_CORE) {
-      return NextResponse.json({ error: 'Daily limit reached for Core Plan.' }, { status: 403 });
+      return NextResponse.json({ error: 'Daily limit of 3 hours reached for Core Plan. Upgrade to Pro for unlimited.' }, { status: 403 });
     }
 
     const safetyCheckMessage = messages[messages.length - 1].content;
@@ -279,8 +285,11 @@ export async function POST(req: Request) {
     const result = await chat.sendMessage(lastMessage);
     const responseText = result.response.text();
 
-    if (plan !== PlanType.PRO) {
-      user.dailyTimeUsedMinutes += 1;
+    if (plan === PlanType.FREE) {
+      if (!user.dailyMessagesCount && user.dailyTimeUsedMinutes > 0) {
+        user.dailyMessagesCount = user.dailyTimeUsedMinutes;
+      }
+      user.dailyMessagesCount = (user.dailyMessagesCount || 0) + 1;
     }
 
     const sanitizedLastMessage = sanitizePII(lastMessage);
@@ -301,7 +310,8 @@ export async function POST(req: Request) {
     return NextResponse.json({
       role: 'assistant',
       content: responseText,
-      timeUsed: user.dailyTimeUsedMinutes
+      timeUsed: user.dailyTimeUsedMinutes,
+      messagesUsed: user.dailyMessagesCount
     }, { status: 200 });
 
   } catch (error: any) {
@@ -355,6 +365,7 @@ export async function GET(req: Request) {
 
     if (todayUTC !== userLastChatDateUTC) {
       user.dailyTimeUsedMinutes = 0;
+      user.dailyMessagesCount = 0;
       user.lastChatDate = new Date();
       user.save().catch(err => console.error("Async user save error on GET:", err));
     }
@@ -370,9 +381,12 @@ export async function GET(req: Request) {
       };
     });
 
+    const effectiveMessagesCount = user.dailyMessagesCount || (user.plan === PlanType.FREE ? user.dailyTimeUsedMinutes : 0);
+
     return NextResponse.json({
       messages,
-      timeUsed: user.dailyTimeUsedMinutes
+      timeUsed: user.dailyTimeUsedMinutes,
+      messagesUsed: effectiveMessagesCount
     }, { status: 200 });
 
   } catch (error) {

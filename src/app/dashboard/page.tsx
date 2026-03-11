@@ -11,9 +11,27 @@ import ProfileHeader from '@/components/ProfileHeader';
 export default function Dashboard() {
   const [showOnboarding, setShowOnboarding] = useState(false);
   const [moods, setMoods] = useState<any[]>([]);
+  const [userPlan, setUserPlan] = useState<string>('FREE');
+  const [dailyTimeUsed, setDailyTimeUsed] = useState<number>(0);
+  const [dailyMessages, setDailyMessages] = useState<number>(0);
   const router = useRouter();
 
   useEffect(() => {
+    fetch('/api/user/profile')
+      .then(res => res.json())
+      .then(data => {
+        if (data.plan) {
+          setUserPlan(data.plan);
+        }
+        if (data.dailyTimeUsedMinutes !== undefined) {
+          setDailyTimeUsed(data.dailyTimeUsedMinutes);
+        }
+        if (data.dailyMessagesCount !== undefined) {
+          setDailyMessages(data.dailyMessagesCount);
+        }
+      })
+      .catch(console.error);
+
     fetch('/api/mood')
       .then(res => res.json())
       .then(data => {
@@ -34,15 +52,15 @@ export default function Dashboard() {
 
   return (
     <div className="min-h-screen bg-[#0a0710] text-[#f3f4f6] font-sans selection:bg-purple-500/30 overflow-x-hidden">
-      
+
       {/* Soft Ambient Background */}
       <div className="fixed inset-0 z-0 overflow-hidden pointer-events-none">
-        <motion.div 
+        <motion.div
           animate={{ scale: [1, 1.05, 1], opacity: [0.15, 0.25, 0.15] }}
           transition={{ duration: 15, repeat: Infinity, ease: 'easeInOut' }}
           className="absolute top-[-20%] left-[-10%] w-[60%] h-[60%] rounded-full bg-purple-600/20 blur-[150px]"
         />
-        <motion.div 
+        <motion.div
           animate={{ scale: [1, 1.02, 1], opacity: [0.1, 0.2, 0.1] }}
           transition={{ duration: 12, repeat: Infinity, ease: 'easeInOut', delay: 2 }}
           className="absolute bottom-[-20%] right-[-10%] w-[50%] h-[50%] rounded-full bg-indigo-600/20 blur-[150px]"
@@ -59,9 +77,11 @@ export default function Dashboard() {
             <span className="text-2xl font-serif font-bold tracking-wide text-white/90">InnerHug</span>
           </Link>
           <nav className="flex items-center gap-8">
-            <Link href="/pricing" className="text-sm font-medium text-purple-200/80 hover:text-white transition-colors relative after:absolute after:bottom-[-4px] after:left-0 after:w-0 after:h-px after:bg-white after:transition-all hover:after:w-full">
-              Upgrade
-            </Link>
+            {userPlan !== 'PRO' && (
+              <Link href="/pricing" className="text-sm font-medium text-purple-200/80 hover:text-white transition-colors relative after:absolute after:bottom-[-4px] after:left-0 after:w-0 after:h-px after:bg-white after:transition-all hover:after:w-full">
+                Upgrade
+              </Link>
+            )}
             <ProfileHeader />
           </nav>
         </div>
@@ -69,7 +89,7 @@ export default function Dashboard() {
 
       {/* Main Content */}
       <main className="relative z-10 max-w-7xl mx-auto px-6 lg:px-8 py-12 md:py-20">
-        
+
         {/* Welcome Section */}
         <div className="flex flex-col md:flex-row justify-between items-start md:items-center gap-8 mb-16">
           <motion.div initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.6 }}>
@@ -77,7 +97,7 @@ export default function Dashboard() {
             <p className="text-purple-200/80 text-lg md:text-xl font-light tracking-wide">Your peaceful space is ready for you.</p>
           </motion.div>
           <motion.div initial={{ opacity: 0, scale: 0.95 }} animate={{ opacity: 1, scale: 1 }} transition={{ duration: 0.6, delay: 0.2 }}>
-            <Link 
+            <Link
               href="/chat"
               className="px-8 py-4 rounded-2xl bg-gradient-to-r from-purple-600 to-indigo-600 text-white font-bold tracking-wide shadow-[0_0_30px_rgba(147,51,234,0.3)] hover:shadow-[0_0_40px_rgba(147,51,234,0.5)] transition-all flex items-center gap-3 group"
             >
@@ -89,8 +109,8 @@ export default function Dashboard() {
 
         {/* Stats Grid */}
         <div className="grid grid-cols-1 md:grid-cols-3 gap-6 mb-16">
-          
-          <motion.div 
+
+          <motion.div
             initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.5, delay: 0.1 }}
             className="bg-white/[0.03] border border-white/[0.05] rounded-[2rem] p-8 backdrop-blur-xl shadow-lg hover:bg-white/[0.04] transition-colors"
           >
@@ -100,17 +120,30 @@ export default function Dashboard() {
               </div>
               <div>
                 <p className="text-sm font-medium text-purple-200/60 uppercase tracking-widest">Plan</p>
-                <h3 className="text-2xl font-serif font-bold text-white/90 tracking-wide mt-0.5">Starter <span className="text-sm font-sans font-normal text-purple-300">(Free)</span></h3>
+                <h3 className="text-2xl font-serif font-bold text-white/90 tracking-wide mt-0.5 whitespace-nowrap overflow-hidden text-ellipsis">
+                  {userPlan === 'PRO' ? 'Pro' : userPlan === 'CORE' ? 'Core' : 'Starter'} <span className="text-sm font-sans font-normal text-purple-300">({userPlan === 'PRO' ? 'Premium' : userPlan === 'CORE' ? 'Standard' : 'Free'})</span>
+                </h3>
               </div>
             </div>
-            <div className="w-full bg-black/40 rounded-full h-2 mt-2 overflow-hidden shadow-inner">
-              <div className="bg-gradient-to-r from-purple-500 to-indigo-500 h-2 rounded-full shadow-[0_0_10px_rgba(168,85,247,0.5)]" style={{ width: '9%' }}></div>
+            <div className="w-full bg-black/40 rounded-full h-2 mt-2 overflow-hidden shadow-inner flex mb-1">
+              <div
+                className="bg-gradient-to-r from-purple-500 to-indigo-500 h-2 rounded-full shadow-[0_0_10px_rgba(168,85,247,0.5)] transition-all duration-500"
+                style={{ width: `${userPlan === 'PRO' ? 100 : Math.min(((userPlan === 'CORE' ? dailyTimeUsed : dailyMessages) / (userPlan === 'CORE' ? 180 : 34)) * 100, 100)}%` }}
+              ></div>
             </div>
-            <p className="text-xs text-purple-200/60 mt-3 font-medium tracking-wide">3 of 34 chats used</p>
+            <p className="text-xs text-purple-200/60 mt-3 font-medium tracking-wide">
+              {userPlan === 'PRO' ? (
+                <span>Unlimited</span>
+              ) : userPlan === 'CORE' ? (
+                <span>{dailyTimeUsed} of 180 mins used</span>
+              ) : (
+                <span>{dailyMessages} of 34 msgs used</span>
+              )}
+            </p>
           </motion.div>
 
           {/* Mood History */}
-          <motion.div 
+          <motion.div
             initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.5, delay: 0.2 }}
             className="bg-white/[0.03] border border-white/[0.05] rounded-[2rem] p-8 backdrop-blur-xl shadow-lg md:col-span-2 hover:bg-white/[0.04] transition-colors"
           >
@@ -123,11 +156,11 @@ export default function Dashboard() {
                 <h3 className="text-2xl font-serif font-bold text-white/90 tracking-wide mt-0.5">Last 7 Days</h3>
               </div>
             </div>
-            
+
             <div className="h-28 flex items-end justify-between gap-3 mt-4 px-2">
               {[...moods].reverse().map((mood, i) => (
                 <div key={i} className="flex-1 flex flex-col items-center gap-3 group relative h-full justify-end">
-                  <div 
+                  <div
                     className="w-full max-w-[48px] rounded-t-xl bg-gradient-to-t from-purple-900/40 to-purple-500/50 border-t border-purple-400/30 transition-all duration-300 group-hover:to-purple-400/80 group-hover:shadow-[0_0_15px_rgba(168,85,247,0.4)]"
                     style={{ height: `${Math.max((mood.moodLevel / 10) * 100, 15)}%` }}
                   ></div>
@@ -149,9 +182,9 @@ export default function Dashboard() {
         <motion.div initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.5, delay: 0.3 }}>
           <h2 className="text-3xl font-serif font-bold mb-8 text-white/90">Your Companions</h2>
           <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
-            
+
             {/* Buddy */}
-            <div className="bg-gradient-to-b from-white/[0.05] to-transparent border border-white/10 rounded-[2rem] p-8 relative overflow-hidden group hover:border-emerald-500/30 transition-all duration-500 shadow-xl">
+            <Link href="/chat?persona=BUDDY" className="block bg-gradient-to-b from-white/[0.05] to-transparent border border-white/10 rounded-[2rem] p-8 relative overflow-hidden group hover:border-emerald-500/30 transition-all duration-500 shadow-xl cursor-pointer">
               <div className="absolute -top-10 -right-10 p-4 opacity-5 group-hover:opacity-10 transition-opacity duration-500 text-emerald-400">
                 <Sparkles className="w-40 h-40" />
               </div>
@@ -163,45 +196,77 @@ export default function Dashboard() {
               <span className="inline-flex items-center gap-2 px-4 py-1.5 rounded-full bg-emerald-500/10 text-emerald-300 text-xs font-bold uppercase tracking-widest border border-emerald-500/20">
                 <span className="w-1.5 h-1.5 rounded-full bg-emerald-400 animate-pulse"></span> Available
               </span>
-            </div>
+            </Link>
 
             {/* Sage */}
-            <div className="bg-gradient-to-b from-white/[0.02] to-transparent border border-white/5 rounded-[2rem] p-8 relative overflow-hidden group hover:border-orange-500/30 transition-all duration-500 shadow-xl">
-              <div className="absolute inset-0 bg-[#0a0710]/60 backdrop-blur-[4px] z-10 flex flex-col items-center justify-center opacity-0 group-hover:opacity-100 transition-all duration-500 rounded-[2rem]">
-                <Link href="/pricing" className="px-6 py-3 bg-white text-black text-sm font-bold rounded-xl mb-3 hover:bg-gray-200 transition-colors shadow-xl">Unlock Core</Link>
-                <span className="text-xs text-orange-200/70 font-medium tracking-wide">Experience wisdom</span>
+            {userPlan === 'FREE' ? (
+              <div className="bg-gradient-to-b from-white/[0.02] to-transparent border border-white/5 rounded-[2rem] p-8 relative overflow-hidden group hover:border-orange-500/30 transition-all duration-500 shadow-xl">
+                <div className="absolute inset-0 bg-[#0a0710]/60 backdrop-blur-[4px] z-10 flex flex-col items-center justify-center opacity-0 group-hover:opacity-100 transition-all duration-500 rounded-[2rem]">
+                  <Link href="/pricing" className="px-6 py-3 bg-white text-black text-sm font-bold rounded-xl mb-3 hover:bg-gray-200 transition-colors shadow-xl">Unlock Core</Link>
+                  <span className="text-xs text-orange-200/70 font-medium tracking-wide">Experience wisdom</span>
+                </div>
+                <div className="absolute -top-10 -right-10 p-4 opacity-5 text-orange-400">
+                  <Zap className="w-40 h-40" />
+                </div>
+                <div className="w-14 h-14 rounded-2xl bg-gradient-to-br from-orange-400/10 to-yellow-600/10 border border-orange-500/10 flex items-center justify-center font-serif text-2xl font-bold text-orange-300/50 mb-6 group-hover:scale-95 transition-transform">
+                  S
+                </div>
+                <h3 className="text-2xl font-serif font-bold text-gray-500 mb-3 tracking-wide">Sage</h3>
+                <p className="text-gray-600 text-[15px] font-light leading-relaxed mb-6 line-clamp-3">Profound guidance drawing from the timeless wisdom of the Bhagavad Gita and ancient philosophies.</p>
+                <span className="inline-flex items-center gap-2 px-4 py-1.5 rounded-full bg-white/5 text-gray-500 text-xs font-bold uppercase tracking-widest border border-white/10">
+                  Core Plan Required
+                </span>
               </div>
-              <div className="absolute -top-10 -right-10 p-4 opacity-5 text-orange-400">
-                <Zap className="w-40 h-40" />
-              </div>
-              <div className="w-14 h-14 rounded-2xl bg-gradient-to-br from-orange-400/10 to-yellow-600/10 border border-orange-500/10 flex items-center justify-center font-serif text-2xl font-bold text-orange-300/50 mb-6 group-hover:scale-95 transition-transform">
-                S
-              </div>
-              <h3 className="text-2xl font-serif font-bold text-gray-500 mb-3 tracking-wide">Sage</h3>
-              <p className="text-gray-600 text-[15px] font-light leading-relaxed mb-6 line-clamp-3">Profound guidance drawing from the timeless wisdom of the Bhagavad Gita and ancient philosophies.</p>
-              <span className="inline-flex items-center gap-2 px-4 py-1.5 rounded-full bg-white/5 text-gray-500 text-xs font-bold uppercase tracking-widest border border-white/10">
-                Core Plan Required
-              </span>
-            </div>
+            ) : (
+              <Link href="/chat?persona=SAGE" className="block bg-gradient-to-b from-white/[0.05] to-transparent border border-white/10 rounded-[2rem] p-8 relative overflow-hidden group hover:border-orange-500/30 transition-all duration-500 shadow-xl cursor-pointer">
+                <div className="absolute -top-10 -right-10 p-4 opacity-5 group-hover:opacity-10 transition-opacity duration-500 text-orange-400">
+                  <Zap className="w-40 h-40" />
+                </div>
+                <div className="w-14 h-14 rounded-2xl bg-gradient-to-br from-orange-400/20 to-yellow-600/20 border border-orange-500/20 flex items-center justify-center font-serif text-2xl font-bold text-orange-300 mb-6 shadow-inner">
+                  S
+                </div>
+                <h3 className="text-2xl font-serif font-bold text-white/90 mb-3 tracking-wide">Sage</h3>
+                <p className="text-purple-200/70 text-[15px] font-light leading-relaxed mb-6 line-clamp-3">Profound guidance drawing from the timeless wisdom of the Bhagavad Gita and ancient philosophies.</p>
+                <span className="inline-flex items-center gap-2 px-4 py-1.5 rounded-full bg-orange-500/10 text-orange-300 text-xs font-bold uppercase tracking-widest border border-orange-500/20">
+                  <span className="w-1.5 h-1.5 rounded-full bg-orange-400 animate-pulse"></span> Available
+                </span>
+              </Link>
+            )}
 
             {/* Mother */}
-            <div className="bg-gradient-to-b from-white/[0.02] to-transparent border border-white/5 rounded-[2rem] p-8 relative overflow-hidden group hover:border-rose-500/30 transition-all duration-500 shadow-xl">
-              <div className="absolute inset-0 bg-[#0a0710]/60 backdrop-blur-[4px] z-10 flex flex-col items-center justify-center opacity-0 group-hover:opacity-100 transition-all duration-500 rounded-[2rem]">
-                <Link href="/pricing" className="px-6 py-3 bg-white text-black text-sm font-bold rounded-xl mb-3 hover:bg-gray-200 transition-colors shadow-xl">Unlock Core</Link>
-                <span className="text-xs text-rose-200/70 font-medium tracking-wide">Experience deep care</span>
+            {userPlan === 'FREE' ? (
+              <div className="bg-gradient-to-b from-white/[0.02] to-transparent border border-white/5 rounded-[2rem] p-8 relative overflow-hidden group hover:border-rose-500/30 transition-all duration-500 shadow-xl">
+                <div className="absolute inset-0 bg-[#0a0710]/60 backdrop-blur-[4px] z-10 flex flex-col items-center justify-center opacity-0 group-hover:opacity-100 transition-all duration-500 rounded-[2rem]">
+                  <Link href="/pricing" className="px-6 py-3 bg-white text-black text-sm font-bold rounded-xl mb-3 hover:bg-gray-200 transition-colors shadow-xl">Unlock Core</Link>
+                  <span className="text-xs text-rose-200/70 font-medium tracking-wide">Experience deep care</span>
+                </div>
+                <div className="absolute -top-10 -right-10 p-4 opacity-5 text-rose-400">
+                  <Heart className="w-40 h-40" />
+                </div>
+                <div className="w-14 h-14 rounded-2xl bg-gradient-to-br from-pink-400/10 to-rose-600/10 border border-rose-500/10 flex items-center justify-center font-serif text-2xl font-bold text-rose-300/50 mb-6 group-hover:scale-95 transition-transform">
+                  M
+                </div>
+                <h3 className="text-2xl font-serif font-bold text-gray-500 mb-3 tracking-wide">Mother</h3>
+                <p className="text-gray-600 text-[15px] font-light leading-relaxed mb-6 line-clamp-3">Unconditional support and non-judgmental comfort when you just need a warm hug for your mind.</p>
+                <span className="inline-flex items-center gap-2 px-4 py-1.5 rounded-full bg-white/5 text-gray-500 text-xs font-bold uppercase tracking-widest border border-white/10">
+                  Core Plan Required
+                </span>
               </div>
-              <div className="absolute -top-10 -right-10 p-4 opacity-5 text-rose-400">
-                <Heart className="w-40 h-40" />
-              </div>
-              <div className="w-14 h-14 rounded-2xl bg-gradient-to-br from-pink-400/10 to-rose-600/10 border border-rose-500/10 flex items-center justify-center font-serif text-2xl font-bold text-rose-300/50 mb-6 group-hover:scale-95 transition-transform">
-                M
-              </div>
-              <h3 className="text-2xl font-serif font-bold text-gray-500 mb-3 tracking-wide">Mother</h3>
-              <p className="text-gray-600 text-[15px] font-light leading-relaxed mb-6 line-clamp-3">Unconditional support and non-judgmental comfort when you just need a warm hug for your mind.</p>
-              <span className="inline-flex items-center gap-2 px-4 py-1.5 rounded-full bg-white/5 text-gray-500 text-xs font-bold uppercase tracking-widest border border-white/10">
-                Core Plan Required
-              </span>
-            </div>
+            ) : (
+              <Link href="/chat?persona=MOTHER" className="block bg-gradient-to-b from-white/[0.05] to-transparent border border-white/10 rounded-[2rem] p-8 relative overflow-hidden group hover:border-rose-500/30 transition-all duration-500 shadow-xl cursor-pointer">
+                <div className="absolute -top-10 -right-10 p-4 opacity-5 group-hover:opacity-10 transition-opacity duration-500 text-rose-400">
+                  <Heart className="w-40 h-40" />
+                </div>
+                <div className="w-14 h-14 rounded-2xl bg-gradient-to-br from-pink-400/20 to-rose-600/20 border border-rose-500/20 flex items-center justify-center font-serif text-2xl font-bold text-rose-300 mb-6 shadow-inner">
+                  M
+                </div>
+                <h3 className="text-2xl font-serif font-bold text-white/90 mb-3 tracking-wide">Mother</h3>
+                <p className="text-purple-200/70 text-[15px] font-light leading-relaxed mb-6 line-clamp-3">Unconditional support and non-judgmental comfort when you just need a warm hug for your mind.</p>
+                <span className="inline-flex items-center gap-2 px-4 py-1.5 rounded-full bg-rose-500/10 text-rose-300 text-xs font-bold uppercase tracking-widest border border-rose-500/20">
+                  <span className="w-1.5 h-1.5 rounded-full bg-rose-400 animate-pulse"></span> Available
+                </span>
+              </Link>
+            )}
 
           </div>
         </motion.div>

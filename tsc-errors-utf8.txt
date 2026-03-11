@@ -1,0 +1,2 @@
+﻿next.config.ts(4,3): error TS2353: Object literal may only specify known properties, and 'eslint' does not exist in type 'NextConfig'.
+src/app/api/chat/route.ts(359,25): error TS7006: Parameter 'err' implicitly has an 'any' type.
