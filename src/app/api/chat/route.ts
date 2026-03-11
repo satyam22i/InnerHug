@@ -240,7 +240,7 @@ export async function POST(req: Request) {
       // Legacy transition mapping for free users where dailyTimeUsedMinutes held message counts
       const effectiveMessageCount = user.dailyMessagesCount || user.dailyTimeUsedMinutes || 0;
       if (effectiveMessageCount >= MAX_FREE) {
-        return NextResponse.json({ error: 'Your free limit for today is end.' }, { status: 403 });
+        return NextResponse.json({ error: 'you free chat end for today upgrade today for more access' }, { status: 403 });
       }
     }
 

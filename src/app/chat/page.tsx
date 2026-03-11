@@ -30,6 +30,7 @@ export default function ChatPage() {
   const [timeUsed, setTimeUsed] = useState(0);
   const [messagesUsed, setMessagesUsed] = useState(0);
   const [userPlan, setUserPlan] = useState<string>('FREE');
+  const [isLimitPopupOpen, setIsLimitPopupOpen] = useState(false);
 
   const messagesEndRef = useRef<HTMLDivElement>(null);
 
@@ -153,7 +154,11 @@ export default function ChatPage() {
         setMessagesUsed(data.messagesUsed);
       }
     } catch (err: any) {
-      setError(err.message);
+      if (err.message === 'you free chat end for today upgrade today for more access' || err.message.includes('upgrade today for more access') || err.message.includes('limit for today is end') || err.message.includes('Daily limit of 3 hours reached')) {
+        setIsLimitPopupOpen(true);
+      } else {
+        setError(err.message);
+      }
       // Remove user message if failed
       setMessages(prev => prev.slice(0, -1));
     } finally {
@@ -422,8 +427,52 @@ export default function ChatPage() {
           </div>
         </div>
       </div>
+
+      <AnimatePresence>
+        {isLimitPopupOpen && (
+          <motion.div
+            initial={{ opacity: 0 }}
+            animate={{ opacity: 1 }}
+            exit={{ opacity: 0 }}
+            className="fixed inset-0 z-[100] flex items-center justify-center p-4 bg-black/60 backdrop-blur-sm"
+          >
+            <motion.div
+              initial={{ scale: 0.95, opacity: 0, y: 20 }}
+              animate={{ scale: 1, opacity: 1, y: 0 }}
+              exit={{ scale: 0.95, opacity: 0, y: 20 }}
+              className="bg-[#120a1c] border border-purple-500/30 w-full max-w-sm rounded-[2rem] overflow-hidden shadow-2xl shadow-purple-900/20"
+            >
+              <div className="p-8 text-center relative overflow-hidden">
+                <div className="absolute top-[-50px] left-1/2 -translate-x-1/2 w-[200px] h-[200px] bg-purple-600/20 blur-[60px] rounded-full pointer-events-none"></div>
+                
+                <div className="w-16 h-16 bg-gradient-to-br from-purple-500/20 to-indigo-500/20 border border-purple-500/30 rounded-2xl flex items-center justify-center mx-auto mb-6 shadow-inner shadow-purple-500/10">
+                  <ShieldAlert className="w-8 h-8 text-purple-400" />
+                </div>
+                
+                <h3 className="text-2xl font-bold text-white mb-3 tracking-tight">Daily Limit Reached</h3>
+                <p className="text-purple-200/80 mb-8 leading-relaxed text-sm">
+                  You&apos;ve used all your free chat time for today. Upgrade your plan to get more time and access all personas.
+                </p>
+                
+                <div className="flex flex-col gap-3">
+                  <Link 
+                    href="/pricing"
+                    className="w-full py-4 px-6 bg-gradient-to-r from-purple-600 to-indigo-600 hover:from-purple-500 hover:to-indigo-500 text-white font-semibold rounded-xl transition-all shadow-lg shadow-purple-500/30 active:scale-[0.98]"
+                  >
+                    Upgrade Now
+                  </Link>
+                  <button 
+                    onClick={() => setIsLimitPopupOpen(false)}
+                    className="w-full py-3 px-6 text-purple-300 hover:text-white font-medium hover:bg-white/5 rounded-xl transition-colors active:scale-[0.98]"
+                  >
+                    Maybe Later
+                  </button>
+                </div>
+              </div>
+            </motion.div>
+          </motion.div>
+        )}
+      </AnimatePresence>
     </div>
   );
 }
-
-
