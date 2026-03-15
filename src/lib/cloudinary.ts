@@ -1,0 +1,64 @@
+import { v2 as cloudinary } from 'cloudinary';
+
+cloudinary.config({
+  cloud_name: process.env.CLOUDINARY_CLOUD_NAME,
+  api_key:    process.env.CLOUDINARY_API_KEY,
+  api_secret: process.env.CLOUDINARY_API_SECRET,
+  secure:     true,
+});
+
+/**
+ * Delete a media asset from Cloudinary by its public_id or full URL.
+ * Call this immediately when NSFW content is detected.
+ */
+export async function deleteMedia(
+  publicIdOrUrl: string,
+  resourceType: 'image' | 'video' = 'image'
+): Promise<void> {
+  try {
+    // If given a full URL, extract the public_id
+    let publicId = publicIdOrUrl;
+    if (publicIdOrUrl.startsWith('http')) {
+      // URL pattern: .../upload/v123456789/innerhug_posts/post_xxx.ext
+      const match = publicIdOrUrl.match(/\/upload\/(?:v\d+\/)?(.+?)(?:\.[a-z0-9]+)?$/i);
+      if (match) publicId = match[1];
+    }
+    await cloudinary.uploader.destroy(publicId, { resource_type: resourceType });
+    console.log(`[Cloudinary] Deleted NSFW media: ${publicId}`);
+  } catch (err) {
+    console.error('[Cloudinary] Failed to delete media:', err);
+  }
+}
+
+/**
+ * Upload a Buffer (from a multipart file) to Cloudinary.
+ * Returns the secure URL and detected resource type.
+ */
+export async function uploadMedia(
+  buffer: Buffer,
+  filename: string,
+  resourceType: 'image' | 'video' | 'auto' = 'auto'
+): Promise<{ url: string; type: 'image' | 'video' }> {
+  return new Promise((resolve, reject) => {
+    cloudinary.uploader
+      .upload_stream(
+        {
+          resource_type: resourceType,
+          folder: 'innerhug_posts',
+          public_id: `post_${Date.now()}_${filename.replace(/[^a-z0-9]/gi, '_')}`,
+          overwrite: false,
+        },
+        (error, result) => {
+          if (error || !result) {
+            reject(error || new Error('Cloudinary upload failed'));
+            return;
+          }
+          resolve({
+            url:  result.secure_url,
+            type: result.resource_type === 'video' ? 'video' : 'image',
+          });
+        }
+      )
+      .end(buffer);
+  });
+}
