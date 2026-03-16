@@ -3,6 +3,7 @@ import dbConnect from '@/lib/mongodb';
 import { User } from '@/models/User';
 import { signToken } from '@/lib/auth';
 import { cookies } from 'next/headers';
+import { getClientIp, pushIp } from '@/lib/ipHelper';
 
 export async function GET(req: Request) {
   const url = new URL(req.url);
@@ -52,17 +53,25 @@ export async function GET(req: Request) {
     await dbConnect();
     let user = await User.findOne({ email: userData.email });
 
+    const clientIp = getClientIp(req);
+
     if (!user) {
       user = new User({
         name: userData.name || userData.email.split('@')[0],
         email: userData.email,
         googleId: userData.id,
-        isVerified: true, // Google accounts are verified
+        isVerified: true,
+        ipHistory: [{ ip: clientIp, action: 'signup', at: new Date() }],
       });
       await user.save();
     } else if (!user.googleId) {
       user.googleId = userData.id;
       user.isVerified = true;
+      pushIp(user, clientIp, 'login');
+      await user.save();
+    } else {
+      // Returning Google user
+      pushIp(user, clientIp, 'login');
       await user.save();
     }
 

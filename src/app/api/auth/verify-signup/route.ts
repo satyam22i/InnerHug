@@ -3,6 +3,7 @@ import dbConnect from '@/lib/mongodb';
 import { User } from '@/models/User';
 import { signToken } from '@/lib/auth';
 import { cookies } from 'next/headers';
+import { getClientIp, pushIp } from '@/lib/ipHelper';
 
 export async function POST(req: Request) {
   try {
@@ -28,10 +29,11 @@ export async function POST(req: Request) {
       return NextResponse.json({ error: 'OTP has expired' }, { status: 400 });
     }
 
-    // OTP is valid
+    // OTP is valid — mark verified and record signup IP
     user.isVerified = true;
     user.otp = undefined;
     user.otpExpiry = undefined;
+    pushIp(user, getClientIp(req), 'signup');
     await user.save();
 
     // Issue JWT

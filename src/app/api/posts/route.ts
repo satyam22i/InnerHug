@@ -6,13 +6,15 @@ import { Post } from '@/models/Post';
 import { User } from '@/models/User';
 import { uploadMedia } from '@/lib/cloudinary';
 import { scanTextForCrisis, scanMediaForNSFW, generateCrisisResponse } from '@/lib/aiModerator';
+import { encrypt, decrypt } from '@/lib/encryption';
+import { getClientIp, pushIp } from '@/lib/ipHelper';
 import mongoose from 'mongoose';
 
 // ─── Word limit per plan ───────────────────────────────────────────────
 const WORD_LIMITS: Record<string, number> = {
   FREE: 40,
   CORE: 150,
-  PRO:  Infinity,
+  PRO: Infinity,
 };
 
 // ─── Auth helper ───────────────────────────────────────────────────────
@@ -57,29 +59,39 @@ export async function GET(req: Request) {
     // Defensive mapping to handle older posts that lack arrays
     const AI_AUTHOR_ID = '000000000000000000000000';
     const safePosts = posts.map((p) => {
-      const likes     = p.likes || [];
-      const upvotes   = p.upvotes || [];
-      const comments  = p.comments || [];
+      const likes = p.likes || [];
+      const upvotes = p.upvotes || [];
+      const comments = p.comments || [];
+
+      // Decrypt content: always from encryptedContent; fall back to legacy plaintext for old posts
+      let displayContent = p.content ?? '';
+      if (p.encryptedContent) {
+        try {
+          displayContent = decrypt(p.encryptedContent);
+        } catch {
+          displayContent = p.content ?? ''; // fallback on decrypt error (legacy posts)
+        }
+      }
 
       return {
-        _id:          p._id.toString(),
-        content:      p.content,
-        mediaUrl:     p.mediaUrl,
-        mediaType:    p.mediaType,
-        likeCount:    likes.length,
-        upvoteCount:  upvotes.length,
+        _id: p._id.toString(),
+        content: displayContent,
+        mediaUrl: p.mediaUrl,
+        mediaType: p.mediaType,
+        likeCount: likes.length,
+        upvoteCount: upvotes.length,
         commentCount: comments.length,
-        likedByMe:    currentId ? likes.some((id: any) => id.toString() === currentId.toString()) : false,
-        upvotedByMe:  currentId ? upvotes.some((id: any) => id.toString() === currentId.toString()) : false,
-        isOwner:      currentId ? p.authorId?.toString() === currentId.toString() : false,
+        likedByMe: currentId ? likes.some((id: any) => id.toString() === currentId.toString()) : false,
+        upvotedByMe: currentId ? upvotes.some((id: any) => id.toString() === currentId.toString()) : false,
+        isOwner: currentId ? p.authorId?.toString() === currentId.toString() : false,
         comments: comments.map((c: any) => ({
-          _id:      c._id.toString(),
-          content:  c.content,
-          isAI:     c.authorId?.toString() === AI_AUTHOR_ID,
-          isOwner:  c.authorId?.toString() === AI_AUTHOR_ID ? false : (currentId ? c.authorId?.toString() === currentId.toString() : false),
+          _id: c._id.toString(),
+          content: c.content,
+          isAI: c.authorId?.toString() === AI_AUTHOR_ID,
+          isOwner: c.authorId?.toString() === AI_AUTHOR_ID ? false : (currentId ? c.authorId?.toString() === currentId.toString() : false),
           createdAt: c.createdAt,
         })),
-        createdAt:    p.createdAt,
+        createdAt: p.createdAt,
       };
     });
 
@@ -160,19 +172,33 @@ export async function POST(req: Request) {
       }
 
       const uploaded = await uploadMedia(buffer, file.name, resourceType);
-      mediaUrl  = uploaded.url;
+      mediaUrl = uploaded.url;
       mediaType = uploaded.type;
     }
+
+    // ─── Encrypt content (only encrypted version goes to DB) ─────────
+    const encryptedContent = encrypt(content);
+    // NOTE: `content` (plaintext) is intentionally NOT saved to the DB.
+    // AI crisis detection already ran above on in-memory `content` — no DB read needed.
 
     // ─── Create post ───────────────────────────────────────────────────
     const post = await Post.create({
       authorId: userId,
-      content,
+      encryptedContent,                 // ← only encrypted form stored at rest
       mediaUrl,
       mediaType,
-      likes:   [],
+      likes: [],
       upvotes: [],
     });
+
+    // ─── Record post IP ────────────────────────────────────────────────
+    // Fire-and-forget: don't block the response if this fails
+    User.findById(userId).then((u) => {
+      if (u) {
+        pushIp(u, getClientIp(req), 'post');
+        u.save().catch(() => {});
+      }
+    }).catch(() => {});
 
     // ─── AI Crisis Detection ───────────────────────────────────────────
     // Run SYNCHRONOUSLY here and include result in response.
@@ -201,10 +227,10 @@ export async function POST(req: Request) {
           const raw = comments[comments.length - 1];
           if (raw) {
             aiCommentData = {
-              _id:       raw._id.toString(),
-              content:   raw.content,
-              isAI:      true,
-              isOwner:   false,
+              _id: raw._id.toString(),
+              content: raw.content,
+              isAI: true,
+              isOwner: false,
               createdAt: raw.createdAt.toISOString(),
             };
             console.log(`[POST API] ✅ AI comment integrated into response: ${raw._id}`);
@@ -222,18 +248,18 @@ export async function POST(req: Request) {
     // ─── Build safe post for response ─────────────────────────────────
     const finalComments = aiCommentData ? [aiCommentData] : [];
     const safePost = {
-      _id:          post._id.toString(), // Force to string to match socket/client expectations
-      content:      post.content,
-      mediaUrl:     post.mediaUrl,
-      mediaType:    post.mediaType,
-      likeCount:    0,
-      upvoteCount:  0,
+      _id: post._id.toString(), // Force to string to match socket/client expectations
+      content: content,               // use in-memory plaintext — post.content is undefined (not saved to DB)
+      mediaUrl: post.mediaUrl,
+      mediaType: post.mediaType,
+      likeCount: 0,
+      upvoteCount: 0,
       commentCount: finalComments.length,
-      likedByMe:    false,
-      upvotedByMe:  false,
-      isOwner:      true,
-      comments:     finalComments,          // ← AI comment included here for the poster
-      createdAt:    post.createdAt,
+      likedByMe: false,
+      upvotedByMe: false,
+      isOwner: true,
+      comments: finalComments,          // ← AI comment included here for the poster
+      createdAt: post.createdAt,
     };
 
     console.log(`[POST API] Returning response for post: ${post._id}, AI Content: ${aiCommentData ? 'YES' : 'NO'}`);
@@ -243,18 +269,18 @@ export async function POST(req: Request) {
       console.log(`[POST API] Emitting to sockets...`);
       const emitPost = {
         ...safePost,
-        _id:       safePost._id.toString(),
+        _id: safePost._id.toString(),
         createdAt: safePost.createdAt.toISOString(),
-        isOwner:   false,
-        comments:  [],     // others get comments via aiComment event below
+        isOwner: false,
+        comments: [],     // others get comments via aiComment event below
         commentCount: 0,
       };
       (global as any).io.emit('newPost', emitPost);
 
       if (aiCommentData) {
         (global as any).io.emit('aiComment', {
-          postId:       post._id.toString(),
-          comment:      aiCommentData,
+          postId: post._id.toString(),
+          comment: aiCommentData,
           commentCount: finalComments.length,
         });
       }

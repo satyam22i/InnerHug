@@ -6,6 +6,12 @@ export enum PlanType {
   PRO = 'PRO',
 }
 
+export interface IIpEntry {
+  ip: string;
+  action: 'login' | 'signup' | 'post';
+  at: Date;
+}
+
 export interface IUser extends Document {
   name: string;
   email: string;
@@ -24,6 +30,7 @@ export interface IUser extends Document {
   dailyTimeUsedMinutes: number;
   dailyMessagesCount: number;
   lastChatDate?: Date;
+  ipHistory: IIpEntry[];            // IP log: login / signup / post actions
   createdAt: Date;
   updatedAt: Date;
 }
@@ -47,8 +54,19 @@ const userSchema = new Schema<IUser>(
     dailyTimeUsedMinutes: { type: Number, default: 0 },
     dailyMessagesCount: { type: Number, default: 0 },
     lastChatDate: { type: Date, default: Date.now },
+    ipHistory: [
+      {
+        ip:     { type: String, required: true },
+        action: { type: String, enum: ['login', 'signup', 'post'], required: true },
+        at:     { type: Date, default: Date.now },
+      },
+    ],
   },
   { timestamps: true }
 );
 
-export const User = mongoose.models.User || mongoose.model<IUser>('User', userSchema);
+// Clear cached model so Next.js hot reload always re-registers with the current schema.
+if (mongoose.models.User) {
+  delete (mongoose.models as any).User;
+}
+export const User = mongoose.model<IUser>('User', userSchema);

@@ -4,6 +4,7 @@ import dbConnect from '@/lib/mongodb';
 import { User } from '@/models/User';
 import { signToken } from '@/lib/auth';
 import { cookies } from 'next/headers';
+import { getClientIp, pushIp } from '@/lib/ipHelper';
 
 export async function POST(req: Request) {
   try {
@@ -36,6 +37,10 @@ export async function POST(req: Request) {
     if (!isMatch) {
       return NextResponse.json({ error: 'Invalid credentials' }, { status: 401 });
     }
+
+    // ─── Record login IP ───────────────────────────────────────────────
+    pushIp(user, getClientIp(req), 'login');
+    await user.save();
 
     // Issue JWT
     const token = signToken({

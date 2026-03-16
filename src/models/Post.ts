@@ -9,7 +9,8 @@ export interface IComment {
 
 export interface IPost extends Document {
   authorId: Types.ObjectId;        // internal only — NEVER expose in API responses
-  content: string;
+  content?: string;               // legacy plaintext — not written for new posts
+  encryptedContent: string;        // AES-256-GCM encrypted content (required for new posts)
   mediaUrl?: string;
   mediaType?: 'image' | 'video';
   likes: Types.ObjectId[];
@@ -29,15 +30,21 @@ const commentSchema = new Schema<IComment>(
 
 const postSchema = new Schema<IPost>(
   {
-    authorId:  { type: Schema.Types.ObjectId, ref: 'User', required: true, index: true },
-    content:   { type: String, required: true, maxlength: 5000 },
-    mediaUrl:  { type: String },
-    mediaType: { type: String, enum: ['image', 'video'] },
-    likes:     [{ type: Schema.Types.ObjectId, ref: 'User' }],
-    upvotes:   [{ type: Schema.Types.ObjectId, ref: 'User' }],
-    comments:  [commentSchema],
+    authorId:         { type: Schema.Types.ObjectId, ref: 'User', required: true, index: true },
+    content:          { type: String, maxlength: 5000 },             // legacy only — not written for new posts
+    encryptedContent: { type: String, required: true },            // AES-256-GCM ciphertext
+    mediaUrl:         { type: String },
+    mediaType:        { type: String, enum: ['image', 'video'] },
+    likes:            [{ type: Schema.Types.ObjectId, ref: 'User' }],
+    upvotes:          [{ type: Schema.Types.ObjectId, ref: 'User' }],
+    comments:         [commentSchema],
   },
   { timestamps: true }
 );
 
-export const Post = mongoose.models.Post || mongoose.model<IPost>('Post', postSchema);
+// Delete cached model so Next.js hot reload always re-registers with the current schema.
+// Without this, schema changes (e.g. removing `required`) are silently ignored.
+if (mongoose.models.Post) {
+  delete (mongoose.models as any).Post;
+}
+export const Post = mongoose.model<IPost>('Post', postSchema);
