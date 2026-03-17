@@ -291,15 +291,6 @@ export default function LandingPage() {
           </motion.div>
         </div>
 
-        <motion.div
-          initial={{ opacity: 0 }}
-          animate={{ opacity: 1, y: [0, -20, 0], rotate: [0, 5, -5, 0] }}
-          transition={{ y: { duration: 6, repeat: Infinity, ease: 'easeInOut' }, rotate: { duration: 8, repeat: Infinity, ease: 'easeInOut' }, opacity: { duration: 1 } }}
-          className="absolute right-10 md:right-32 top-1/4 w-48 h-48 md:w-64 md:h-64 rounded-[4rem] bg-gradient-to-br from-purple-400/20 to-pink-500/20 border border-white/10 backdrop-blur-md shadow-2xl z-10 hidden lg:flex items-center justify-center rotate-12"
-        >
-          <Feather className="w-24 h-24 text-white/50 drop-shadow-xl" />
-        </motion.div>
-
         {/* Feature Cards */}
         <div className="grid grid-cols-1 md:grid-cols-3 gap-6 mt-32 w-full max-w-6xl z-20">
           {[
