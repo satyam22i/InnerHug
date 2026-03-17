@@ -3,7 +3,7 @@
 import { useState, useEffect } from 'react';
 import Script from 'next/script';
 import { motion } from 'framer-motion';
-import { Crown, Check, Zap, X, Loader2 } from 'lucide-react';
+import { Crown, Check, Zap, X, Loader2, MessageCircle, Image as ImageIcon } from 'lucide-react';
 import { useRouter } from 'next/navigation';
 import Link from 'next/link';
 
@@ -223,6 +223,14 @@ export default function PricingPage() {
                   <Check className="w-5 h-5 text-green-400 shrink-0" />
                   <span>Daily mood tracking checkups</span>
                 </li>
+                <li className="flex items-center gap-3 text-gray-300">
+                  <MessageCircle className="w-5 h-5 text-green-400 shrink-0" />
+                  <span><strong>40-word</strong> limit for Community Posts</span>
+                </li>
+                <li className="flex items-center gap-3 text-gray-500 line-through">
+                  <ImageIcon className="w-5 h-5 shrink-0" />
+                  <span>Media Uploads in Community</span>
+                </li>
                 <li className="flex items-center gap-3 text-gray-500 line-through">
                   <X className="w-5 h-5 shrink-0" />
                   <span>Access to Sage & Mother personas</span>
@@ -297,6 +305,14 @@ export default function PricingPage() {
                   <Check className="w-5 h-5 text-purple-400 shrink-0" />
                   <span>Full mood history & tracking</span>
                 </li>
+                <li className="flex items-center gap-3 text-white">
+                  <MessageCircle className="w-5 h-5 text-purple-400 shrink-0" />
+                  <span><strong>150-word</strong> limit for Community Posts</span>
+                </li>
+                <li className="flex items-center gap-3 text-white">
+                  <ImageIcon className="w-5 h-5 text-purple-400 shrink-0" />
+                  <span><strong>Image & Video</strong> Uploads in Community</span>
+                </li>
               </ul>
               <button
                 onClick={() => handlePayment('CORE')}
@@ -367,6 +383,14 @@ export default function PricingPage() {
               <li className="flex items-center gap-3 text-gray-200">
                 <Check className="w-5 h-5 text-green-400 shrink-0" />
                 <span>Priority response times</span>
+              </li>
+              <li className="flex items-center gap-3 text-gray-200">
+                <MessageCircle className="w-5 h-5 text-green-400 shrink-0" />
+                <span><strong>Unlimited words</strong> for Community Posts</span>
+              </li>
+              <li className="flex items-center gap-3 text-gray-200">
+                <ImageIcon className="w-5 h-5 text-green-400 shrink-0" />
+                <span><strong>Image & Video</strong> Uploads in Community</span>
               </li>
             </ul>
             <button
