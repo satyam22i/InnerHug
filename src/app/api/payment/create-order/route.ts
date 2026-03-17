@@ -22,6 +22,18 @@ export async function POST(req: Request) {
       return NextResponse.json({ error: 'Invalid plan' }, { status: 400 });
     }
 
+    await dbConnect();
+    const user = await User.findById(userId);
+    if (!user) {
+      return NextResponse.json({ error: 'User not found' }, { status: 404 });
+    }
+
+    // Enforce currency based on the user's country
+    const expectedCurrency = user.country === 'India' ? 'INR' : 'USD';
+    if (currency !== expectedCurrency) {
+      return NextResponse.json({ error: 'Currency mismatch with country' }, { status: 400 });
+    }
+
     let amount = 0;
     if (currency === 'INR') {
       if (plan === 'CORE') amount = 199;
@@ -36,7 +48,6 @@ export async function POST(req: Request) {
     }
 
     if (couponCode) {
-      await dbConnect();
       const activeCoupon = await Coupon.findOne({ 
         code: couponCode.toUpperCase(), 
         isActive: true 

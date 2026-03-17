@@ -54,28 +54,37 @@ export async function GET(req: Request) {
     let user = await User.findOne({ email: userData.email });
 
     const clientIp = getClientIp(req);
+    const countryHeader = req.headers.get('x-vercel-ip-country') || req.headers.get('cf-ipcountry') || '';
+    let userCountry = countryHeader === 'IN' ? 'India' : 'Other';
+
+    if (process.env.NODE_ENV === 'development') {
+      userCountry = 'India';
+    }
 
     if (!user) {
       user = new User({
         name: userData.name || userData.email.split('@')[0],
         email: userData.email,
         googleId: userData.id,
+        country: userCountry,
         isVerified: true,
         ipHistory: [{ ip: clientIp, action: 'signup', at: new Date() }],
       });
       await user.save();
     } else if (!user.googleId) {
       user.googleId = userData.id;
+      if (!user.country) user.country = userCountry;
       user.isVerified = true;
       pushIp(user, clientIp, 'login');
       await user.save();
     } else {
       // Returning Google user
+      if (!user.country) user.country = userCountry;
       pushIp(user, clientIp, 'login');
       await user.save();
     }
 
-    const needsProfileCompletion = !user.country;
+    const needsProfileCompletion = false;
 
     // 4. Issue JWT
     const token = signToken({

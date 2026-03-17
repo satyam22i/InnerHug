@@ -17,7 +17,6 @@ export default function AuthForm() {
   const [password, setPassword] = useState('');
   const [name, setName] = useState('');
   const [age, setAge] = useState('');
-  const [country, setCountry] = useState('');
   const [termsAccepted, setTermsAccepted] = useState(false);
   const [otp, setOtp] = useState('');
   const [newPassword, setNewPassword] = useState('');
@@ -101,7 +100,7 @@ export default function AuthForm() {
       const res = await fetch('/api/auth/send-otp', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ email, name, age: Number(age), country, password }),
+        body: JSON.stringify({ email, name, age: Number(age), password }),
       });
       const data = await res.json();
       if (!res.ok) throw new Error(data.error);
@@ -198,7 +197,7 @@ export default function AuthForm() {
       const res = await fetch('/api/user/profile', {
         method: 'PUT',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ country }),
+        body: JSON.stringify({}),
       });
       const data = await res.json();
       if (!res.ok) throw new Error(data.error);
@@ -315,24 +314,6 @@ export default function AuthForm() {
                   placeholder="Minimum 6 characters" minLength={6} />
               </div>
             </div>
-            <div>
-              <label className="block text-sm font-medium text-white/80 mb-1">Country</label>
-              <div className="relative">
-                <Globe className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-white/40" />
-                <select required value={country} onChange={(e) => setCountry(e.target.value)}
-                  className="w-full bg-white/5 border border-white/10 rounded-xl py-2.5 pl-9 pr-3 text-white appearance-none focus:outline-none focus:ring-2 focus:ring-purple-500/50 transition-all font-sans"
-                >
-                  <option value="" disabled className="bg-gray-900">Select Country</option>
-                  <option value="India" className="bg-gray-900">India</option>
-                  <option value="United States" className="bg-gray-900">United States</option>
-                  <option value="United Kingdom" className="bg-gray-900">United Kingdom</option>
-                  <option value="Canada" className="bg-gray-900">Canada</option>
-                  <option value="Australia" className="bg-gray-900">Australia</option>
-                  <option value="Other" className="bg-gray-900">Other</option>
-                </select>
-              </div>
-            </div>
-
             <div className="flex items-start mt-2 mb-3">
               <div className="flex items-center h-5">
                 <input
@@ -398,24 +379,6 @@ export default function AuthForm() {
         {/* STEP 5: COMPLETE PROFILE (Google Auth) */}
         {step === 'complete_profile' && (
           <motion.form key="complete_profile" initial={{ opacity: 0, x: -20 }} animate={{ opacity: 1, x: 0 }} exit={{ opacity: 0, x: 20 }} onSubmit={handleCompleteProfile} className="space-y-4">
-            <div>
-              <label className="block text-sm font-medium text-white/80 mb-1">Country</label>
-              <div className="relative">
-                <Globe className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-white/40" />
-                <select required value={country} onChange={(e) => setCountry(e.target.value)}
-                  className="w-full bg-white/5 border border-white/10 rounded-xl py-3 pl-9 pr-3 text-white appearance-none focus:outline-none focus:ring-2 focus:ring-purple-500/50 transition-all font-sans"
-                >
-                  <option value="" disabled className="bg-gray-900">Select Country</option>
-                  <option value="India" className="bg-gray-900">India</option>
-                  <option value="United States" className="bg-gray-900">United States</option>
-                  <option value="United Kingdom" className="bg-gray-900">United Kingdom</option>
-                  <option value="Canada" className="bg-gray-900">Canada</option>
-                  <option value="Australia" className="bg-gray-900">Australia</option>
-                  <option value="Other" className="bg-gray-900">Other</option>
-                </select>
-              </div>
-            </div>
-
             <div className="flex items-start mt-4 mb-4">
               <div className="flex items-center h-5">
                 <input

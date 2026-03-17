@@ -51,7 +51,7 @@ export async function PUT(req: Request) {
       return NextResponse.json({ error: 'Unauthorized' }, { status: 401 });
     }
 
-    const { name, age, avatar, country } = await req.json();
+    const { name, age, avatar } = await req.json();
 
     await dbConnect();
     const user = await User.findById(userId);
@@ -62,7 +62,6 @@ export async function PUT(req: Request) {
 
     if (name) user.name = name;
     if (age) user.age = Number(age);
-    if (country) user.country = country;
     if (avatar !== undefined) user.avatar = avatar; // Allow clearing avatar
 
     await user.save();

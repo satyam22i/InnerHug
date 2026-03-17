@@ -7,7 +7,13 @@ import { sendOTPEmail } from '@/lib/mailer';
 
 export async function POST(req: Request) {
   try {
-    const { name, email, age, country, password } = await req.json();
+    const { name, email, age, password } = await req.json();
+    const countryHeader = req.headers.get('x-vercel-ip-country') || req.headers.get('cf-ipcountry') || '';
+    let country = countryHeader === 'IN' ? 'India' : 'Other';
+
+    if (process.env.NODE_ENV === 'development') {
+      country = 'India';
+    }
 
     if (!email) {
       return NextResponse.json({ error: 'Email is required' }, { status: 400 });
