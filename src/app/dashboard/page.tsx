@@ -11,6 +11,7 @@ export default function Dashboard() {
   const [showOnboarding, setShowOnboarding] = useState(false);
   const [moods,     setMoods]     = useState<any[]>([]);
   const [userPlan,  setUserPlan]  = useState<string>('FREE');
+  const [userName,  setUserName]  = useState<string>('Friend');
   const [dailyTimeUsed,  setDailyTimeUsed]  = useState<number>(0);
   const [dailyMessages,  setDailyMessages]  = useState<number>(0);
 
@@ -18,6 +19,7 @@ export default function Dashboard() {
     fetch('/api/user/profile')
       .then(r => r.json())
       .then(data => {
+        if (data.name)                              setUserName(data.name);
         if (data.plan)                              setUserPlan(data.plan);
         if (data.dailyTimeUsedMinutes !== undefined) setDailyTimeUsed(data.dailyTimeUsedMinutes);
         if (data.dailyMessagesCount   !== undefined) setDailyMessages(data.dailyMessagesCount);
@@ -255,7 +257,7 @@ export default function Dashboard() {
       </main>
 
       <AnimatePresence>
-        {showOnboarding && <OnboardingModal userName="Friend" onClose={() => setShowOnboarding(false)} />}
+        {showOnboarding && <OnboardingModal userName={userName} onClose={() => setShowOnboarding(false)} />}
       </AnimatePresence>
     </div>
   );

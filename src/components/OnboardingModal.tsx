@@ -105,10 +105,10 @@ export default function OnboardingModal({ onClose, userName }: { onClose: () => 
 
               <div className="flex gap-4">
                 <button
-                  onClick={() => setStep(1)}
+                  onClick={handleSubmit}
                   className="w-1/3 bg-white/5 hover:bg-white/10 text-white font-medium py-3 rounded-xl transition-colors"
                 >
-                  Back
+                  Skip
                 </button>
                 <button
                   onClick={handleSubmit}
