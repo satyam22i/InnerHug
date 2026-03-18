@@ -4,6 +4,7 @@ import { User } from '@/models/User';
 import { signToken } from '@/lib/auth';
 import { cookies } from 'next/headers';
 import { getClientIp, pushIp } from '@/lib/ipHelper';
+import { checkAndDowngradeSubscription } from '@/lib/subscriptionHelper';
 
 export async function GET(req: Request) {
   const url = new URL(req.url);
@@ -81,8 +82,11 @@ export async function GET(req: Request) {
       // Returning Google user
       if (!user.country) user.country = userCountry;
       pushIp(user, clientIp, 'login');
-      await user.save();
     }
+
+    // Check and Downgrade Subscription if expired
+    await checkAndDowngradeSubscription(user);
+    await user.save();
 
     const needsProfileCompletion = false;
 

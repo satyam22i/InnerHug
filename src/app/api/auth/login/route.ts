@@ -5,6 +5,7 @@ import { User } from '@/models/User';
 import { signToken } from '@/lib/auth';
 import { cookies } from 'next/headers';
 import { getClientIp, pushIp } from '@/lib/ipHelper';
+import { checkAndDowngradeSubscription } from '@/lib/subscriptionHelper';
 
 export async function POST(req: Request) {
   try {
@@ -40,6 +41,10 @@ export async function POST(req: Request) {
 
     // ─── Record login IP ───────────────────────────────────────────────
     pushIp(user, getClientIp(req), 'login');
+
+    // ─── Check and Downgrade Subscription if expired ──────────────────
+    await checkAndDowngradeSubscription(user);
+
     await user.save();
 
     // Issue JWT

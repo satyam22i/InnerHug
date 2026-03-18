@@ -4,6 +4,7 @@ import dbConnect from '@/lib/mongodb';
 import { User, PlanType } from '@/models/User';
 import { ChatSession, PersonaType } from '@/models/ChatSession';
 import { cookies } from 'next/headers';
+import { checkAndDowngradeSubscription } from '@/lib/subscriptionHelper';
 import { jwtVerify } from 'jose';
 import { encrypt, decrypt } from '@/lib/encryption';
 
@@ -302,6 +303,12 @@ export async function POST(req: Request) {
       user.dailyTimeUsedMinutes = 0;
       user.dailyMessagesCount = 0;
       user.lastChatDate = new Date();
+    }
+
+    // Check and Downgrade Subscription if expired
+    const isModified = await checkAndDowngradeSubscription(user);
+    if (isModified) {
+      await user.save();
     }
 
     const plan = user.plan || PlanType.FREE;

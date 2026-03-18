@@ -3,6 +3,7 @@ import dbConnect from '@/lib/mongodb';
 import { User, PlanType } from '@/models/User';
 import { cookies } from 'next/headers';
 import { jwtVerify } from 'jose';
+import { checkAndDowngradeSubscription } from '@/lib/subscriptionHelper';
 
 export async function POST(req: Request) {
     try {
@@ -30,6 +31,12 @@ export async function POST(req: Request) {
         const user = await User.findById(userId);
         if (!user) {
             return NextResponse.json({ error: 'User not found' }, { status: 404 });
+        }
+
+        // Check and Downgrade Subscription if expired
+        const isModified = await checkAndDowngradeSubscription(user);
+        if (isModified) {
+            await user.save();
         }
 
         // Only CORE plan uses actual time tracking. FREE uses messages, PRO is unlimited.
