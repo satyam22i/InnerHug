@@ -12,8 +12,8 @@ export async function middleware(request: NextRequest) {
 
   const { pathname } = request.nextUrl;
 
-  // Protect dashboard and chat routes
-  if (pathname.startsWith('/dashboard') || pathname.startsWith('/chat')) {
+  // Protect dashboard, chat, and community routes
+  if (pathname.startsWith('/dashboard') || pathname.startsWith('/chat') || pathname.startsWith('/community')) {
     if (!token) {
       return NextResponse.redirect(new URL('/login', request.url));
     }
@@ -41,5 +41,5 @@ export async function middleware(request: NextRequest) {
 }
 
 export const config = {
-  matcher: ['/dashboard/:path*', '/chat/:path*', '/api/chat/:path*', '/api/chat'],
+  matcher: ['/dashboard/:path*', '/chat/:path*', '/community/:path*', '/api/chat/:path*', '/api/chat'],
 };
