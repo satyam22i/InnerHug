@@ -1,3 +1,11 @@
+import type { Metadata } from 'next';
+
+export const metadata: Metadata = {
+  title: 'Contact Us',
+  description: 'Get in touch with the InnerHug team for support, billing inquiries, or general questions. We are here to help.',
+  alternates: { canonical: '/contact-us' },
+};
+
 export default function ContactUs() {
     return (
         <div className="max-w-4xl mx-auto py-24 px-4 sm:px-6 lg:px-8 text-gray-300">

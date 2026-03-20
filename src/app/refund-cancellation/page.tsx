@@ -1,3 +1,11 @@
+import type { Metadata } from 'next';
+
+export const metadata: Metadata = {
+  title: 'Refund & Cancellation Policy',
+  description: 'InnerHug offers a 7-day no-questions-asked refund policy. Learn about subscription cancellations, refund processing, and eligibility.',
+  alternates: { canonical: '/refund-cancellation' },
+};
+
 export default function RefundCancellationPolicy() {
     return (
         <div className="max-w-4xl mx-auto py-24 px-4 sm:px-6 lg:px-8 text-gray-300">

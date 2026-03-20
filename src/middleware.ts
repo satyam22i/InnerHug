@@ -12,8 +12,13 @@ export async function middleware(request: NextRequest) {
 
   const { pathname } = request.nextUrl;
 
-  // Protect dashboard, chat, and community routes
-  if (pathname.startsWith('/dashboard') || pathname.startsWith('/chat') || pathname.startsWith('/community')) {
+  // Protect dashboard, chat, and community routes (user JWT auth)
+  // Admin routes have their own independent password gate — NOT protected here
+  if (
+    pathname.startsWith('/dashboard') ||
+    pathname.startsWith('/chat') ||
+    pathname.startsWith('/community')
+  ) {
     if (!token) {
       return NextResponse.redirect(new URL('/login', request.url));
     }
@@ -21,7 +26,6 @@ export async function middleware(request: NextRequest) {
     try {
       const { payload } = await jwtVerify(token, JWT_SECRET);
       
-      // We can pass user info in headers or just let the route handle it
       const requestHeaders = new Headers(request.headers);
       requestHeaders.set('x-user-id', payload.userId as string);
       requestHeaders.set('x-user-email', payload.email as string);

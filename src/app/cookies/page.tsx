@@ -1,3 +1,11 @@
+import type { Metadata } from 'next';
+
+export const metadata: Metadata = {
+  title: 'Cookie Policy',
+  description: 'Learn how InnerHug uses cookies to keep you logged in, enhance your experience, and measure performance.',
+  alternates: { canonical: '/cookies' },
+};
+
 export default function CookiesPolicy() {
     return (
         <div className="max-w-4xl mx-auto py-24 px-4 sm:px-6 lg:px-8 text-gray-300">
