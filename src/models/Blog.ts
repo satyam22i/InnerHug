@@ -10,6 +10,7 @@ export interface IBlog extends Document {
   tags: string[];
   published: boolean;
   publishedAt?: Date;
+  views: number;
   createdAt: Date;
   updatedAt: Date;
 }
@@ -25,6 +26,7 @@ const BlogSchema = new Schema<IBlog>(
     tags:        [{ type: String, trim: true }],
     published:   { type: Boolean, default: false },
     publishedAt: { type: Date },
+    views:       { type: Number, default: 0 },
   },
   { timestamps: true }
 );

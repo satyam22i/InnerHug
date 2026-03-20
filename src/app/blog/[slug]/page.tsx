@@ -3,6 +3,7 @@ import { notFound } from 'next/navigation';
 import dbConnect from '@/lib/mongodb';
 import Blog from '@/models/Blog';
 import Link from 'next/link';
+import { ViewTracker } from '@/components/ViewTracker';
 
 export const revalidate = 60;
 
@@ -98,6 +99,7 @@ export default async function BlogPostPage({ params }: PageProps) {
   return (
     <>
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }} />
+      <ViewTracker postId={post._id.toString()} />
 
       <div className="min-h-screen bg-[#0a0710] text-gray-100">
         {/* ── Full-width hero with cover image ── */}

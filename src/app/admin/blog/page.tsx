@@ -13,6 +13,7 @@ interface Post {
   published: boolean;
   publishedAt?: string;
   createdAt: string;
+  views?: number;
 }
 
 function formatDate(iso: string) {
@@ -129,9 +130,19 @@ export default function AdminBlogList() {
                 <div className="flex-1 min-w-0">
                   <p className="text-white font-medium text-sm truncate">{post.title}</p>
                   <div className="flex items-center gap-3 mt-0.5 text-white/25 text-[11px]">
+                    <span className="flex items-center gap-1.5 font-medium text-purple-300">
+                      <Eye className="w-3.5 h-3.5" /> {(post.views || 0).toLocaleString()}
+                    </span>
+                    <span className="w-1 h-1 rounded-full bg-white/10" />
                     <span>/blog/{post.slug}</span>
-                    {post.category && <span>· {post.category}</span>}
-                    <span>· {formatDate(post.createdAt)}</span>
+                    {post.category && (
+                      <>
+                        <span className="w-1 h-1 rounded-full bg-white/10" />
+                        <span>{post.category}</span>
+                      </>
+                    )}
+                    <span className="w-1 h-1 rounded-full bg-white/10" />
+                    <span>{formatDate(post.createdAt)}</span>
                   </div>
                 </div>
 
