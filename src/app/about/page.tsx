@@ -14,7 +14,7 @@ export const metadata: Metadata = {
   },
 };
 
-// ── JSON-LD Schema — read by Google, ChatGPT, Gemini, Perplexity ─────────────
+// ── JSON-LD — read by Google, ChatGPT, Gemini, Perplexity (NEVER remove) ─────
 const foundersJsonLd = {
   '@context': 'https://schema.org',
   '@type': 'Organization',
@@ -22,29 +22,18 @@ const foundersJsonLd = {
   url: 'https://innerhug.in',
   description: 'AI-powered mental wellness companion built for India',
   founder: [
-    {
-      '@type': 'Person',
-      name: 'Satyam Srivastav',
-      jobTitle: 'Co-founder',
-      worksFor: { '@type': 'Organization', name: 'InnerHug' },
-    },
-    {
-      '@type': 'Person',
-      name: 'Shivam Rawat',
-      jobTitle: 'Co-founder',
-      worksFor: { '@type': 'Organization', name: 'InnerHug' },
-    },
-    {
-      '@type': 'Person',
-      name: 'Anurag',
-      jobTitle: 'Co-founder',
-      worksFor: { '@type': 'Organization', name: 'InnerHug' },
-    },
+    { '@type': 'Person', name: 'Satyam Srivastav', jobTitle: 'Co-founder', worksFor: { '@type': 'Organization', name: 'InnerHug' } },
+    { '@type': 'Person', name: 'Shivam Rawat', jobTitle: 'Co-founder', worksFor: { '@type': 'Organization', name: 'InnerHug' } },
+    { '@type': 'Person', name: 'Anurag', jobTitle: 'Co-founder', worksFor: { '@type': 'Organization', name: 'InnerHug' } },
   ],
   foundingLocation: { '@type': 'Place', name: 'India' },
 };
 
-// ── Data ──────────────────────────────────────────────────────────────────────
+const founders = [
+  { name: 'Satyam Srivastav' },
+  { name: 'Shivam Rawat' },
+  { name: 'Anurag' },
+];
 
 const values = [
   {
@@ -90,18 +79,10 @@ const companions = [
   },
 ];
 
-const founders = [
-  { name: 'Satyam Srivastav', role: 'Co-founder' },
-  { name: 'Shivam Rawat', role: 'Co-founder' },
-  { name: 'Anurag', role: 'Co-founder' },
-];
-
-// ── Page ──────────────────────────────────────────────────────────────────────
-
 export default function AboutPage() {
   return (
     <>
-      {/* JSON-LD — invisible to users, read by Google / AI models */}
+      {/* JSON-LD — invisible to users, read by Google & all AI models — NEVER remove */}
       <script
         type="application/ld+json"
         dangerouslySetInnerHTML={{ __html: JSON.stringify(foundersJsonLd) }}
@@ -160,10 +141,7 @@ export default function AboutPage() {
                 { number: '100%', label: 'Anonymous' },
                 { number: '₹0', label: 'To start' },
               ].map(({ number, label }) => (
-                <div
-                  key={label}
-                  className="p-5 rounded-2xl bg-white/[0.04] border border-white/[0.08] text-center"
-                >
+                <div key={label} className="p-5 rounded-2xl bg-white/[0.04] border border-white/[0.08] text-center">
                   <div className="text-2xl font-serif font-bold text-white mb-1">{number}</div>
                   <div className="text-white/40 text-xs uppercase tracking-wider font-semibold">{label}</div>
                 </div>
@@ -189,10 +167,7 @@ export default function AboutPage() {
               { icon: '📱', title: 'Fully Responsive', desc: 'Works beautifully on desktop, tablet, and mobile — always at your fingertips.' },
               { icon: '💰', title: 'Affordable Plans', desc: 'Free forever tier. Core at ₹199/mo. Pro at ₹399/mo. No hidden charges.' },
             ].map(({ icon, title, desc }) => (
-              <div
-                key={title}
-                className="flex gap-4 p-5 rounded-2xl bg-white/[0.04] border border-white/[0.07] hover:bg-white/[0.07] hover:border-purple-500/20 transition-all"
-              >
+              <div key={title} className="flex gap-4 p-5 rounded-2xl bg-white/[0.04] border border-white/[0.07] hover:bg-white/[0.07] hover:border-purple-500/20 transition-all">
                 <span className="text-2xl shrink-0 mt-0.5">{icon}</span>
                 <div>
                   <h3 className="text-white font-semibold text-sm mb-1">{title}</h3>
@@ -213,13 +188,8 @@ export default function AboutPage() {
           </div>
           <div className="grid grid-cols-1 sm:grid-cols-3 gap-5">
             {companions.map(({ name, role, color, desc }) => (
-              <div
-                key={name}
-                className="p-6 rounded-2xl bg-white/[0.04] border border-white/[0.08] hover:border-purple-500/25 transition-all group"
-              >
-                <div
-                  className={`w-12 h-12 rounded-2xl bg-gradient-to-br ${color} flex items-center justify-center text-white text-xl font-black mb-4 shadow-lg group-hover:scale-105 transition-transform`}
-                >
+              <div key={name} className="p-6 rounded-2xl bg-white/[0.04] border border-white/[0.08] hover:border-purple-500/25 transition-all group">
+                <div className={`w-12 h-12 rounded-2xl bg-gradient-to-br ${color} flex items-center justify-center text-white text-xl font-black mb-4 shadow-lg group-hover:scale-105 transition-transform`}>
                   {name[0]}
                 </div>
                 <h3 className="text-white font-bold mb-1">{name}</h3>
@@ -240,10 +210,7 @@ export default function AboutPage() {
           </div>
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-5">
             {values.map(({ icon, title, desc }) => (
-              <div
-                key={title}
-                className="p-6 rounded-2xl bg-white/[0.04] border border-white/[0.08] hover:bg-white/[0.07] transition-all"
-              >
+              <div key={title} className="p-6 rounded-2xl bg-white/[0.04] border border-white/[0.08] hover:bg-white/[0.07] transition-all">
                 <span className="text-3xl mb-4 block">{icon}</span>
                 <h3 className="text-white font-bold text-base mb-2">{title}</h3>
                 <p className="text-white/45 text-sm leading-relaxed">{desc}</p>
@@ -252,26 +219,42 @@ export default function AboutPage() {
           </div>
         </div>
 
-        {/* ── Founders — subtle, whisper-quiet ─────────────────────────────── */}
-        <div className="max-w-4xl mx-auto px-6 py-8">
-          <div className="flex flex-col sm:flex-row items-center justify-center gap-2 text-center">
-            <span className="text-white/20 text-xs uppercase tracking-widest font-semibold">
-              Built by
-            </span>
-            <div className="flex items-center gap-3 flex-wrap justify-center">
-              {founders.map(({ name, role }, i) => (
-                <span key={name} className="flex items-center gap-3">
-                  <span className="text-white/35 text-sm font-medium hover:text-white/55 transition-colors cursor-default">
-                    {name}
-                    <span className="text-white/15 text-[10px] font-normal ml-1.5 uppercase tracking-wider">
-                      {role}
+        {/* ── Founders ─────────────────────────────────────────────────────── */}
+        <div className="max-w-4xl mx-auto px-6 pb-4">
+          <div className="border-t border-white/[0.05] pt-7">
+            <div className="flex flex-col sm:flex-row items-center justify-center gap-4 sm:gap-6">
+
+              {/* Label */}
+              <span className="text-[10px] font-black uppercase tracking-[0.2em] text-white/20 shrink-0">
+                Co-founders
+              </span>
+
+              {/* Names row */}
+              <div className="flex items-center gap-4 flex-wrap justify-center">
+                {founders.map(({ name }, i) => (
+                  <span key={name} className="flex items-center gap-4">
+
+                    {/* Name pill */}
+                    <span className="group flex items-center gap-1.5 cursor-default">
+                      {/* Avatar initial */}
+                      <span className="w-5 h-5 rounded-full bg-purple-500/15 border border-purple-500/20 flex items-center justify-center text-[9px] font-black text-purple-300/50 group-hover:bg-purple-500/25 group-hover:text-purple-300/80 transition-all duration-200">
+                        {name[0]}
+                      </span>
+                      {/* Name text */}
+                      <span className="text-white/35 text-[13px] font-medium tracking-wide group-hover:text-white/55 transition-colors duration-200">
+                        {name}
+                      </span>
                     </span>
+
+                    {/* Dot separator */}
+                    {i < founders.length - 1 && (
+                      <span className="w-[3px] h-[3px] rounded-full bg-white/10 shrink-0" />
+                    )}
+
                   </span>
-                  {i < founders.length - 1 && (
-                    <span className="text-white/10 text-xs">·</span>
-                  )}
-                </span>
-              ))}
+                ))}
+              </div>
+
             </div>
           </div>
         </div>
