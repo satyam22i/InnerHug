@@ -344,6 +344,18 @@ export default function NewBlogPost() {
             </h3>
             <input type="url" value={coverImage} onChange={e => setCoverImage(e.target.value)} placeholder="https://… image URL"
               className="w-full bg-white/[0.05] border border-white/[0.08] rounded-lg px-3 py-2 text-white/65 text-[12px] placeholder-white/20 outline-none focus:border-purple-500/40 transition-colors" />
+            
+            <div className="relative">
+              <input type="file" accept="image/*" disabled={uploadingImg} onChange={e => {
+                const file = e.target.files?.[0];
+                if (file) {
+                  uploadFile(file).then(url => {
+                    if (url) setCoverImage(url);
+                  });
+                }
+              }} className="block w-full text-[11px] text-white/60 file:mr-3 file:py-1.5 file:px-3 file:rounded-lg file:border-0 file:text-[11px] file:font-semibold file:bg-purple-600/20 file:text-purple-400 hover:file:bg-purple-600/30 transition-colors cursor-pointer disabled:opacity-50" />
+            </div>
+
             {coverImage && (
               <div className="h-32 rounded-xl overflow-hidden border border-white/[0.08]">
                 {/* eslint-disable-next-line @next/next/no-img-element */}
