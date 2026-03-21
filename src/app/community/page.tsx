@@ -555,10 +555,7 @@ export default function CommunityPage() {
           <nav className="flex flex-col gap-1 pt-2">
             {/* Logo */}
             <Link href="/" className="flex items-center gap-3 px-3 py-3 rounded-2xl hover:bg-white/5 transition-colors group mb-2">
-              <div className="w-9 h-9 shrink-0 rounded-xl bg-gradient-to-br from-purple-500/80 to-indigo-600/80 flex items-center justify-center shadow-lg shadow-purple-500/20">
-                <span className="font-cursive text-lg font-bold text-white">IH</span>
-              </div>
-              <span className="hidden xl:block text-xl font-serif font-bold text-white/90 tracking-wide">InnerHug</span>
+              <img src="/logo.png" alt="InnerHug Logo" className="h-8 md:h-9 w-auto object-contain drop-shadow-md group-hover:scale-105 transition-transform duration-300" />
             </Link>
 
             {/* Feed (Global) */}

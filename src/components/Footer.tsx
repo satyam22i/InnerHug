@@ -73,10 +73,7 @@ export default function Footer() {
           {/* Shown only on mobile — centered brand block */}
           <div className="flex flex-col items-center text-center sm:hidden mb-8 space-y-4">
             <Link href="/" className="inline-flex items-center gap-2.5 group">
-              <div className="w-9 h-9 rounded-xl bg-gradient-to-br from-purple-500 to-indigo-600 flex items-center justify-center shadow-[0_0_20px_rgba(139,92,246,0.4)]">
-                <Feather className="w-4 h-4 text-white" />
-              </div>
-              <span className="text-xl font-serif font-bold text-white tracking-wide">InnerHug</span>
+              <img src="/logo.png" alt="InnerHug Logo" className="h-8 md:h-9 w-auto object-contain drop-shadow-md group-hover:scale-105 transition-transform duration-300" />
             </Link>
             <p className="text-white/38 text-sm leading-relaxed max-w-[260px]">
               AI-powered emotional wellness — private, caring support available 24/7.
@@ -104,12 +101,7 @@ export default function Footer() {
           {/* Brand column — hidden on mobile (shown above), visible sm+ */}
           <div className="hidden lg:flex flex-col space-y-5 col-span-1">
             <Link href="/" className="inline-flex items-center gap-2.5 group">
-              <div className="w-8 h-8 rounded-xl bg-gradient-to-br from-purple-500 to-indigo-600 flex items-center justify-center shadow-[0_0_20px_rgba(139,92,246,0.4)]">
-                <Feather className="w-4 h-4 text-white" />
-              </div>
-              <span className="text-xl font-serif font-bold text-white tracking-wide group-hover:text-purple-200 transition-colors">
-                InnerHug
-              </span>
+              <img src="/logo.png" alt="InnerHug Logo" className="h-8 w-auto object-contain drop-shadow-md group-hover:scale-105 transition-transform duration-300" />
             </Link>
             <p className="text-white/38 text-sm leading-relaxed max-w-[220px]">
               AI-powered emotional wellness — private, caring support available 24/7.

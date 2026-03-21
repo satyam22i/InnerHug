@@ -47,9 +47,7 @@ export default function LoginPage() {
             <div className={`absolute md:static top-0 left-0 w-full md:w-1/2 h-full flex items-center justify-center p-8 md:p-12 transition-all duration-500 ease-in-out ${isLogin ? 'opacity-100 z-10 translate-x-0' : 'opacity-0 -translate-x-full md:translate-x-0 md:opacity-100 z-0 pointer-events-none md:pointer-events-auto'}`}>
               <div className="w-full max-w-sm">
                 <div className="text-center mb-6">
-                  <div className="w-12 h-12 mx-auto rounded-xl bg-gradient-to-br from-purple-500/20 to-indigo-600/20 border border-purple-500/30 flex items-center justify-center text-white mb-3 shadow-[0_0_20px_rgba(168,85,247,0.2)]">
-                    <Feather className="w-6 h-6 text-purple-200" />
-                  </div>
+                  <img src="/logo.png" alt="InnerHug Logo" className="h-10 md:h-12 w-auto object-contain mx-auto mb-3 drop-shadow-[0_0_20px_rgba(168,85,247,0.2)]" />
                   <h2 className="text-2xl font-serif font-bold text-white mb-1">Welcome Back</h2>
                   <p className="text-purple-200/80 font-light text-sm">Sign in to your safe space</p>
                 </div>
@@ -63,9 +61,7 @@ export default function LoginPage() {
             <div className={`absolute md:static top-0 left-0 w-full md:w-1/2 h-full flex items-center justify-center p-8 md:p-12 transition-all duration-500 ease-in-out ${!isLogin ? 'opacity-100 z-10 translate-x-0' : 'opacity-0 translate-x-full md:translate-x-0 md:opacity-100 z-0 pointer-events-none md:pointer-events-auto'}`}>
               <div className="w-full max-w-sm">
                 <div className="text-center mb-6">
-                  <div className="w-12 h-12 mx-auto rounded-xl bg-gradient-to-br from-pink-500/20 to-rose-600/20 border border-pink-500/30 flex items-center justify-center text-white mb-3 shadow-[0_0_20px_rgba(244,114,182,0.2)]">
-                    <Feather className="w-6 h-6 text-pink-200" />
-                  </div>
+                  <img src="/logo.png" alt="InnerHug Logo" className="h-10 md:h-12 w-auto object-contain mx-auto mb-3 drop-shadow-[0_0_20px_rgba(244,114,182,0.2)]" />
                   <h2 className="text-2xl font-serif font-bold text-white mb-1">Create Account</h2>
                   <p className="text-pink-200/80 font-light text-sm">Begin your peaceful journey</p>
                 </div>
@@ -94,7 +90,7 @@ export default function LoginPage() {
                   transition={{ duration: 0.3 }}
                   className="relative z-10 flex flex-col items-center"
                 >
-                  <Feather className="w-16 h-16 mb-4 text-white/90 drop-shadow-xl" />
+                  <img src="/logo.png" alt="InnerHug Logo" className="h-16 w-auto object-contain mb-4 drop-shadow-xl" />
                   <h2 className="text-4xl font-serif font-bold mb-4 drop-shadow-md">
                     {isLogin ? "New Here?" : "Hello Again!"}
                   </h2>

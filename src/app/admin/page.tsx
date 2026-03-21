@@ -47,10 +47,7 @@ export default function AdminLoginPage() {
 
       {/* Logo */}
       <div className="flex flex-col items-center mb-8">
-        <div className="w-14 h-14 rounded-2xl bg-gradient-to-br from-[#2271b1] to-[#135e96] flex items-center justify-center shadow-lg mb-4">
-          <ShieldCheck className="w-7 h-7 text-white" />
-        </div>
-        <h1 className="text-[#1d2327] text-xl font-semibold">InnerHug</h1>
+        <img src="/logo.png" alt="InnerHug Logo" className="h-16 w-auto object-contain mb-4 drop-shadow-md" />
         <p className="text-[#646970] text-sm mt-1">Blog Administration</p>
       </div>
 

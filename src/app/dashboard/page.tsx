@@ -55,10 +55,7 @@ export default function Dashboard() {
       <header className="relative z-50 border-b border-white/5 bg-white/[0.01] backdrop-blur-3xl shadow-sm">
         <div className="max-w-7xl mx-auto px-6 lg:px-8 h-20 flex items-center justify-between">
           <Link href="/" className="flex items-center gap-3 group">
-            <div className="w-10 h-10 rounded-xl bg-gradient-to-br from-purple-500/80 to-indigo-600/80 flex items-center justify-center shadow-lg shadow-purple-500/20 group-hover:shadow-purple-500/40 transition-shadow">
-              <span className="font-cursive text-xl font-bold text-white">IH</span>
-            </div>
-            <span className="text-2xl font-serif font-bold tracking-wide text-white/90">InnerHug</span>
+            <img src="/logo.png" alt="InnerHug Logo" className="h-8 md:h-10 w-auto object-contain drop-shadow-md group-hover:scale-105 transition-transform duration-500" />
           </Link>
           <nav className="flex items-center gap-8">
             {userPlan !== 'PRO' && (

@@ -2,7 +2,6 @@
 
 import { motion } from 'framer-motion';
 import Link from 'next/link';
-import { Feather } from 'lucide-react';
 
 export default function GlobalHeader() {
   return (
@@ -14,10 +13,7 @@ export default function GlobalHeader() {
           transition={{ duration: 0.8 }}
           className="flex items-center gap-3 group cursor-pointer"
         >
-          <div className="w-12 h-12 rounded-2xl bg-gradient-to-br from-purple-400/20 to-indigo-500/20 border border-purple-500/20 flex items-center justify-center font-bold text-white shadow-lg shadow-purple-500/10 group-hover:scale-110 transition-transform duration-500 backdrop-blur-sm">
-            <Feather className="w-6 h-6 text-purple-300 drop-shadow-md" />
-          </div>
-          <span className="text-2xl font-serif font-bold text-white tracking-wide transition-colors group-hover:text-purple-300 drop-shadow-md">InnerHug</span>
+          <img src="/logo.png" alt="InnerHug Logo" className="h-9 md:h-10 w-auto object-contain drop-shadow-md group-hover:scale-105 transition-transform duration-500" />
         </motion.div>
       </Link>
       
