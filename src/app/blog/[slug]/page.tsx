@@ -119,7 +119,7 @@ export default async function BlogPostPage({ params }: PageProps) {
           )}
 
           {/* Hero content */}
-          <div className="relative z-10 w-full max-w-[780px] mx-auto px-4 sm:px-6 pt-12 sm:pt-16 pb-14 sm:pb-20">
+          <div className="relative z-10 w-full max-w-[780px] mx-auto px-4 sm:px-6 pt-32 sm:pt-40 pb-14 sm:pb-20">
             {/* Back link */}
             <Link href="/blog"
               className="inline-flex items-center gap-2 text-white/50 hover:text-white text-sm mb-8 sm:mb-10 transition-colors group">

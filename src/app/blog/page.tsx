@@ -68,7 +68,7 @@ export default async function BlogListPage() {
         <div className="absolute inset-0 pointer-events-none">
           <div className="absolute top-[-30%] left-1/2 -translate-x-1/2 w-[600px] h-[400px] rounded-full bg-purple-700/20 blur-[120px]" />
         </div>
-        <div className="relative z-10 max-w-5xl mx-auto px-6 py-20 text-center">
+        <div className="relative z-10 max-w-5xl mx-auto px-6 pt-32 pb-20 text-center">
           <div className="inline-flex items-center gap-2 px-4 py-1.5 rounded-full bg-purple-500/10 border border-purple-400/20 text-purple-300/80 text-[11px] font-extrabold uppercase tracking-[0.15em] mb-6">
             <span className="w-1.5 h-1.5 rounded-full bg-purple-400" />
             InnerHug Blog
