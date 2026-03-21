@@ -60,7 +60,8 @@ export async function PATCH(req: Request, { params }: { params: Promise<{ id: st
     if (!updated) return NextResponse.json({ error: 'Post not found' }, { status: 404 });
 
     return NextResponse.json({ post: updated });
-  } catch (err) {
+  } catch (err: any) {
+    if (err.code === 11000) return NextResponse.json({ error: 'A blog post with this title/slug already exists.' }, { status: 409 });
     console.error('PATCH /api/blogs/[id] error:', err);
     return NextResponse.json({ error: 'Internal Server Error' }, { status: 500 });
   }

@@ -65,8 +65,13 @@ export async function POST(req: Request) {
     }
 
     let slug = slugify(title);
+    if (!slug) {
+      return NextResponse.json({ error: 'Title is invalid or empty' }, { status: 400 });
+    }
     const existing = await Blog.findOne({ slug }).lean();
-    if (existing) slug = `${slug}-${Date.now()}`;
+    if (existing) {
+      return NextResponse.json({ error: 'A blog post with this title/slug already exists. Please modify the title.' }, { status: 409 });
+    }
 
     const post = await Blog.create({
       title: title.trim(), slug,

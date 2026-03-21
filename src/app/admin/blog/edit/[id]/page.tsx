@@ -66,7 +66,7 @@ export default function EditBlogPost() {
       const formData = new FormData();
       formData.append('file', file);
       const res = await fetch('/api/admin/upload', {
-        method: 'PATCH',
+        method: 'POST',
         body: formData,
       });
       if (!res.ok) throw new Error('Upload failed');
@@ -81,7 +81,6 @@ export default function EditBlogPost() {
     }
   };
 
-  
   useEffect(() => {
     if (!id) return;
     fetch(`/api/blogs/${id}?full=true`)
@@ -106,6 +105,14 @@ export default function EditBlogPost() {
   useEffect(() => {
     if (!slugEdited) setSlug(slugify(title));
   }, [title, slugEdited]);
+
+  const initialized = useRef(false);
+  useEffect(() => {
+    if (loading === null && editorRef.current && !initialized.current) {
+      editorRef.current.innerHTML = htmlSource;
+      initialized.current = true;
+    }
+  }, [loading, htmlSource]);
 
   const exec = useCallback((cmd: string, value?: string) => {
     document.execCommand(cmd, false, value);
@@ -170,10 +177,10 @@ export default function EditBlogPost() {
     setLoading(publish ? 'publish' : 'draft');
     try {
       const res = await fetch(`/api/blogs/${id}`, {
-        method: 'POST',
+        method: 'PATCH',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({
-          title: title.trim(), excerpt: excerpt.trim(), content,
+          title: title.trim(), slug: slug.trim(), excerpt: excerpt.trim(), content,
           coverImage: coverImage.trim() || undefined,
           category: category.trim() || undefined, tags, published: publish,
         }),
