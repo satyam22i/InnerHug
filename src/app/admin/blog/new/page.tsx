@@ -55,6 +55,7 @@ export default function NewBlogPost() {
   const [linkUrl, setLinkUrl]       = useState('');
   const [linkText, setLinkText]     = useState('');
   const [uploadingImg, setUploadingImg] = useState(false);
+  const [savedRange, setSavedRange] = useState<Range | null>(null);
 
   const uploadFile = async (file: File): Promise<string | null> => {
     try {
@@ -99,20 +100,46 @@ export default function NewBlogPost() {
     setTimeout(() => editorRef.current?.focus(), 50);
   };
 
+  // ── Modals & Selection ────────────────────────────────────────────────────
+  const openModal = (type: 'image' | 'link') => {
+    const sel = window.getSelection();
+    if (sel && sel.rangeCount > 0) setSavedRange(sel.getRangeAt(0));
+    if (type === 'image') setShowImgModal(true);
+    if (type === 'link') setShowLinkModal(true);
+  };
+
+  const restoreSelection = () => {
+    if (savedRange) {
+      const sel = window.getSelection();
+      sel?.removeAllRanges();
+      sel?.addRange(savedRange);
+    } else {
+      editorRef.current?.focus();
+    }
+  };
+
   // ── Insert image ──────────────────────────────────────────────────────────
   const insertImage = () => {
     if (!imgUrl.trim()) return;
     const alt = imgAlt.trim() || 'image';
-    exec('insertHTML', `<img src="${imgUrl.trim()}" alt="${alt}" style="max-width:100%;border-radius:12px;margin:16px 0;" /><p><br></p>`);
-    setImgUrl(''); setImgAlt(''); setShowImgModal(false);
+    setShowImgModal(false);
+    setTimeout(() => {
+      restoreSelection();
+      exec('insertHTML', `<img src="${imgUrl.trim()}" alt="${alt}" style="max-width:100%;border-radius:12px;margin:16px 0;" /><p><br></p>`);
+      setImgUrl(''); setImgAlt(''); setSavedRange(null);
+    }, 0);
   };
 
   // ── Insert link ───────────────────────────────────────────────────────────
   const insertLink = () => {
     if (!linkUrl.trim()) return;
     const text = linkText.trim() || linkUrl.trim();
-    exec('insertHTML', `<a href="${linkUrl.trim()}" target="_blank" rel="noopener noreferrer">${text}</a>`);
-    setLinkUrl(''); setLinkText(''); setShowLinkModal(false);
+    setShowLinkModal(false);
+    setTimeout(() => {
+      restoreSelection();
+      exec('insertHTML', `<a href="${linkUrl.trim()}" target="_blank" rel="noopener noreferrer">${text}</a>`);
+      setLinkUrl(''); setLinkText(''); setSavedRange(null);
+    }, 0);
   };
 
   // ── Insert code block ─────────────────────────────────────────────────────
@@ -211,8 +238,8 @@ export default function NewBlogPost() {
               <div className="w-px bg-white/10 mx-1 self-stretch h-5 my-auto" />
               <Btn onClick={insertHr} title="Divider line"><Minus className="w-3.5 h-3.5" /></Btn>
               <Btn onClick={insertCode} title="Code block"><Code className="w-3.5 h-3.5" /></Btn>
-              <Btn onClick={() => setShowImgModal(true)} title="Insert image"><ImagePlus className="w-3.5 h-3.5" /></Btn>
-              <Btn onClick={() => setShowLinkModal(true)} title="Insert link"><Link2 className="w-3.5 h-3.5" /></Btn>
+              <Btn onClick={() => openModal('image')} title="Insert image"><ImagePlus className="w-3.5 h-3.5" /></Btn>
+              <Btn onClick={() => openModal('link')} title="Insert link"><Link2 className="w-3.5 h-3.5" /></Btn>
               <div className="flex-1" />
               {/* Visual / HTML toggle */}
               <div className="flex items-center bg-white/[0.05] rounded-lg p-0.5 gap-0.5">
