@@ -62,3 +62,36 @@ export async function uploadMedia(
       .end(buffer);
   });
 }
+
+/**
+ * Upload an image Buffer to Cloudinary with compression.
+ * Applies quality: 'auto', fetch_format: 'auto', and width limit to reduce file sizes (target ~200KB).
+ */
+export async function uploadCompressedImage(
+  buffer: Buffer,
+  filename: string
+): Promise<{ url: string }> {
+  return new Promise((resolve, reject) => {
+    cloudinary.uploader
+      .upload_stream(
+        {
+          resource_type: 'image',
+          folder: 'innerhug_posts/editor',
+          public_id: `editor_${Date.now()}_${filename.replace(/[^a-z0-9]/gi, '_')}`,
+          overwrite: false,
+          quality: 'auto',
+          fetch_format: 'auto',
+          width: 1200,
+          crop: 'limit',
+        },
+        (error, result) => {
+          if (error || !result) {
+            reject(error || new Error('Cloudinary image upload failed'));
+            return;
+          }
+          resolve({ url: result.secure_url });
+        }
+      )
+      .end(buffer);
+  });
+}

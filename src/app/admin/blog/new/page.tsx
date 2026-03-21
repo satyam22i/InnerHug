@@ -54,6 +54,28 @@ export default function NewBlogPost() {
   const [showLinkModal, setShowLinkModal] = useState(false);
   const [linkUrl, setLinkUrl]       = useState('');
   const [linkText, setLinkText]     = useState('');
+  const [uploadingImg, setUploadingImg] = useState(false);
+
+  const uploadFile = async (file: File): Promise<string | null> => {
+    try {
+      setUploadingImg(true);
+      const formData = new FormData();
+      formData.append('file', file);
+      const res = await fetch('/api/admin/upload', {
+        method: 'POST',
+        body: formData,
+      });
+      if (!res.ok) throw new Error('Upload failed');
+      const data = await res.json();
+      return data.url;
+    } catch (e) {
+      console.error(e);
+      alert('Failed to upload image. Please try again.');
+      return null;
+    } finally {
+      setUploadingImg(false);
+    }
+  };
 
   useEffect(() => {
     if (!slugEdited) setSlug(slugify(title));
@@ -253,7 +275,20 @@ export default function NewBlogPost() {
                     const file = imgItem.getAsFile();
                     if (file) {
                       const url = URL.createObjectURL(file);
-                      exec('insertHTML', `<img src="${url}" alt="pasted image" style="max-width:100%;border-radius:12px;margin:16px 0;" /><p><br></p>`);
+                      const id = `img-${Date.now()}`;
+                      exec('insertHTML', `<img id="${id}" src="${url}" alt="Uploading..." style="max-width:100%;border-radius:12px;margin:16px 0;opacity:0.5;transition:opacity 0.2s;" /><p><br></p>`);
+                      
+                      uploadFile(file).then(uploadedUrl => {
+                        const img = document.getElementById(id) as HTMLImageElement;
+                        if (img && uploadedUrl) {
+                          img.src = uploadedUrl;
+                          img.alt = 'Pasted image';
+                          img.style.opacity = '1';
+                          img.removeAttribute('id');
+                        } else if (img && !uploadedUrl) {
+                          img.remove();
+                        }
+                      });
                     }
                   }
                 }}
@@ -356,13 +391,25 @@ export default function NewBlogPost() {
               <input type="url" value={imgUrl} onChange={e => setImgUrl(e.target.value)}
                 placeholder="https://… image URL" autoFocus
                 className="w-full bg-white/[0.05] border border-white/[0.1] rounded-lg px-3 py-2.5 text-white text-sm placeholder-white/25 outline-none focus:border-purple-500/50 transition-colors" />
+              
+              <div className="relative">
+                <input type="file" accept="image/*" disabled={uploadingImg} onChange={e => {
+                  const file = e.target.files?.[0];
+                  if (file) {
+                    uploadFile(file).then(url => {
+                      if (url) setImgUrl(url);
+                    });
+                  }
+                }} className="block w-full text-sm text-white/60 file:mr-4 file:py-2 file:px-4 file:rounded-lg file:border-0 file:text-sm file:font-semibold file:bg-purple-600/20 file:text-purple-400 hover:file:bg-purple-600/30 transition-colors cursor-pointer disabled:opacity-50" />
+              </div>
+
               <input type="text" value={imgAlt} onChange={e => setImgAlt(e.target.value)}
                 placeholder="Alt text (for accessibility & SEO)"
                 className="w-full bg-white/[0.05] border border-white/[0.1] rounded-lg px-3 py-2.5 text-white text-sm placeholder-white/25 outline-none focus:border-purple-500/50 transition-colors" />
               {imgUrl && (
                 // eslint-disable-next-line @next/next/no-img-element
                 <img src={imgUrl} alt="preview" className="w-full h-40 object-cover rounded-xl border border-white/10"
-                  onError={e => (e.currentTarget.style.display = 'none')} />
+                   onError={e => (e.currentTarget.style.display = 'none')} />
               )}
             </div>
             <div className="flex gap-2 mt-5">
@@ -370,9 +417,10 @@ export default function NewBlogPost() {
                 className="flex-1 py-2.5 rounded-xl bg-white/[0.06] border border-white/10 text-sm text-white/60 hover:text-white transition-colors">
                 Cancel
               </button>
-              <button type="button" onClick={insertImage} disabled={!imgUrl.trim()}
-                className="flex-1 py-2.5 rounded-xl bg-purple-600 hover:bg-purple-500 text-sm font-bold text-white transition-colors disabled:opacity-50">
-                Insert Image
+              <button type="button" onClick={insertImage} disabled={!imgUrl.trim() || uploadingImg}
+                className="flex-1 py-2.5 rounded-xl bg-purple-600 hover:bg-purple-500 text-sm font-bold text-white transition-colors disabled:opacity-50 flex items-center justify-center gap-2">
+                {uploadingImg ? <Loader2 className="w-4 h-4 animate-spin" /> : null}
+                {uploadingImg ? 'Uploading...' : 'Insert Image'}
               </button>
             </div>
           </div>

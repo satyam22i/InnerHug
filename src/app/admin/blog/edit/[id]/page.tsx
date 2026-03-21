@@ -28,6 +28,28 @@ export default function EditBlogPost() {
   const [tagInput, setTagInput]         = useState('');
   const [loading, setLoading]           = useState<'draft' | 'publish' | 'init' | null>('init');
   const [error, setError]               = useState('');
+  const [uploadingImg, setUploadingImg] = useState(false);
+
+  const uploadFile = async (file: File): Promise<string | null> => {
+    try {
+      setUploadingImg(true);
+      const formData = new FormData();
+      formData.append('file', file);
+      const res = await fetch('/api/admin/upload', {
+        method: 'POST',
+        body: formData,
+      });
+      if (!res.ok) throw new Error('Upload failed');
+      const data = await res.json();
+      return data.url;
+    } catch (e) {
+      console.error(e);
+      alert('Failed to upload image. Please try again.');
+      return null;
+    } finally {
+      setUploadingImg(false);
+    }
+  };
 
   useEffect(() => {
     if (!id) return;
@@ -141,9 +163,41 @@ export default function EditBlogPost() {
                 [&_h2]:text-2xl [&_h2]:font-serif [&_h2]:font-bold [&_h2]:text-white [&_h2]:mt-6 [&_h2]:mb-3
                 [&_h3]:text-xl [&_h3]:font-serif [&_h3]:font-semibold [&_h3]:text-white [&_h3]:mt-5 [&_h3]:mb-2
                 [&_p]:mb-4 [&_ul]:list-disc [&_ul]:pl-5 [&_ul]:mb-4 [&_ol]:list-decimal [&_ol]:pl-5 [&_ol]:mb-4
-                [&_strong]:text-white [&_em]:text-white/70"
+                [&_strong]:text-white [&_em]:text-white/70
+                [&_img]:max-w-full [&_img]:rounded-xl [&_img]:my-4 [&_img]:border [&_img]:border-white/10"
               data-placeholder="Start writing…"
               onKeyDown={e=>{if(e.key==='Enter'&&!e.shiftKey){e.preventDefault();exec('insertHTML','<p><br></p>');}}}
+              onPaste={e => {
+                const items = Array.from(e.clipboardData.items);
+                const imgItem = items.find(i => i.type.startsWith('image/'));
+                if (imgItem) {
+                  e.preventDefault();
+                  const file = imgItem.getAsFile();
+                  if (file) {
+                    const url = URL.createObjectURL(file);
+                    const id = `img-${Date.now()}`;
+                    exec('insertHTML', `<img id="${id}" src="${url}" alt="Uploading..." style="max-width:100%;border-radius:12px;margin:16px 0;opacity:0.5;transition:opacity 0.2s;" /><p><br></p>`);
+                    
+                    uploadFile(file).then(uploadedUrl => {
+                      const img = document.getElementById(id) as HTMLImageElement;
+                      if (img && uploadedUrl) {
+                        img.src = uploadedUrl;
+                        img.alt = 'Pasted image';
+                        img.style.opacity = '1';
+                        img.removeAttribute('id');
+                      } else if (img && !uploadedUrl) {
+                        img.remove();
+                      }
+                    });
+                  }
+                  return;
+                }
+                const html = e.clipboardData.getData('text/html');
+                if (html) {
+                  e.preventDefault();
+                  exec('insertHTML', html);
+                }
+              }}
             />
           </div>
           <aside className="space-y-5">
