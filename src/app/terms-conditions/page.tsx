@@ -145,17 +145,15 @@ export default function TermsConditions() {
                     <section>
                         <h2 className="text-2xl font-semibold text-white mt-8 mb-4">6. Chat Privacy &amp; Encryption</h2>
                         <p>
-                            Your conversations with AI companions (Buddy, Sage, Mother) are end-to-end encrypted.{' '}
+                            Your conversations with AI companions (Buddy, Sage, Mother) are protected with AES-256 encryption.{' '}
                             <strong>
-                                Your actual chat messages are never accessible to InnerHug, its employees, or any
-                                third party.
+                                Your actual chat messages are never read, sold, or shared with any third party.
                             </strong>{' '}
                             We only collect metadata about your interactions — such as session timestamps and feature
                             usage — for the purpose of improving our services.
                         </p>
                         <p className="mt-2">
-                            Because chat messages are end-to-end encrypted, we cannot access or provide copies of your
-                            conversation history even upon request.
+                            Your secrets are safe with us, except where required by law.
                         </p>
                     </section>
 
