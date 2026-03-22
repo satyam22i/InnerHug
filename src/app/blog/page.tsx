@@ -8,11 +8,11 @@ export const revalidate = 60;
 export const metadata: Metadata = {
   title: 'Mental Wellness Blog',
   description:
-    'Expert articles, tips, and guides on emotional wellness, anxiety relief, self-care, and mental health from the InnerHug team.',
+    'Articles, tips, and guides on emotional wellness, anxiety relief, self-care, and mental health from the InnerHug team.',
   alternates: { canonical: '/blog' },
   openGraph: {
     title: 'Mental Wellness Blog — InnerHug',
-    description: 'Expert articles on emotional wellness, anxiety relief, self-care, and mental health.',
+    description: 'Articles on emotional wellness, anxiety relief, self-care, and mental health.',
     url: 'https://innerhug.in/blog',
     type: 'website',
   },
