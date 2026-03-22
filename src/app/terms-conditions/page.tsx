@@ -13,7 +13,7 @@ export default function TermsConditions() {
                     Terms and Conditions
                 </h1>
                 <p className="text-white/30 text-sm mb-10">
-                    <strong className="text-white/50">Last Updated:</strong> 16 March 2025
+                    <strong className="text-white/50">Last Updated:</strong> 22 March 2025
                 </p>
 
                 <div className="space-y-10 text-sm leading-relaxed">
