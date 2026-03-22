@@ -97,10 +97,11 @@ export default function AuthForm() {
     setLoading(true); setError('');
 
     try {
+      const formattedDob = age.split('-').reverse().join('');
       const res = await fetch('/api/auth/send-otp', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ email, name, age: Number(age), password }),
+        body: JSON.stringify({ email, name, dob: formattedDob, password }),
       });
       const data = await res.json();
       if (!res.ok) throw new Error(data.error);
@@ -194,10 +195,11 @@ export default function AuthForm() {
     setLoading(true); setError('');
 
     try {
+      const formattedDob = age.split('-').reverse().join('');
       const res = await fetch('/api/user/profile', {
         method: 'PUT',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({}),
+        body: JSON.stringify({ dob: formattedDob }),
       });
       const data = await res.json();
       if (!res.ok) throw new Error(data.error);
@@ -296,12 +298,12 @@ export default function AuthForm() {
                 </div>
               </div>
               <div>
-                <label className="block text-sm font-medium text-white/80 mb-1">Age</label>
+                <label className="block text-sm font-medium text-white/80 mb-1">Date of Birth</label>
                 <div className="relative">
                   <Calendar className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-white/40" />
-                  <input type="number" min="13" max="120" required value={age} onChange={(e) => setAge(e.target.value)}
-                    className="w-full bg-white/5 border border-white/10 rounded-xl py-2.5 pl-9 pr-3 text-white placeholder-white/30 focus:outline-none focus:ring-2 focus:ring-purple-500/50 transition-all font-sans"
-                    placeholder="25" />
+                  <input type="date" required value={age} onChange={(e) => setAge(e.target.value)}
+                    className="w-full bg-white/5 border border-white/10 rounded-xl py-2.5 pl-9 pr-3 text-white placeholder-white/30 focus:outline-none focus:ring-2 focus:ring-purple-500/50 transition-all font-sans [color-scheme:dark]"
+                  />
                 </div>
               </div>
             </div>
@@ -327,7 +329,7 @@ export default function AuthForm() {
               </div>
               <div className="ml-3 text-sm">
                 <label htmlFor="terms" className="text-white/80 leading-snug">
-                  I agree to the <Link href="/terms-conditions" className="text-purple-400 hover:text-purple-300 underline">Terms and Conditions</Link> and <Link href="/privacy-policy" className="text-purple-400 hover:text-purple-300 underline">Privacy Policy</Link>.
+                  I am 18 years or older and I agree to the <Link href="/terms-conditions" className="text-purple-400 hover:text-purple-300 underline">Terms & Conditions</Link> and <Link href="/privacy-policy" className="text-purple-400 hover:text-purple-300 underline">Privacy Policy</Link>.
                 </label>
               </div>
             </div>
@@ -379,6 +381,15 @@ export default function AuthForm() {
         {/* STEP 5: COMPLETE PROFILE (Google Auth) */}
         {step === 'complete_profile' && (
           <motion.form key="complete_profile" initial={{ opacity: 0, x: -20 }} animate={{ opacity: 1, x: 0 }} exit={{ opacity: 0, x: 20 }} onSubmit={handleCompleteProfile} className="space-y-4">
+            <div>
+              <label className="block text-sm font-medium text-white/80 mb-1">Date of Birth</label>
+              <div className="relative">
+                <Calendar className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-white/40" />
+                <input type="date" required value={age} onChange={(e) => setAge(e.target.value)}
+                  className="w-full bg-white/5 border border-white/10 rounded-xl py-2.5 pl-9 pr-3 text-white placeholder-white/30 focus:outline-none focus:ring-2 focus:ring-purple-500/50 transition-all font-sans [color-scheme:dark]"
+                />
+              </div>
+            </div>
             <div className="flex items-start mt-4 mb-4">
               <div className="flex items-center h-5">
                 <input
@@ -392,7 +403,7 @@ export default function AuthForm() {
               </div>
               <div className="ml-3 text-sm">
                 <label htmlFor="terms_google" className="text-white/80">
-                  I agree to the <Link href="/terms-conditions" className="text-purple-400 hover:text-purple-300 underline">Terms and Conditions</Link> and <Link href="/privacy-policy" className="text-purple-400 hover:text-purple-300 underline">Privacy Policy</Link>.
+                  I am 18 years or older and I agree to the <Link href="/terms-conditions" className="text-purple-400 hover:text-purple-300 underline">Terms & Conditions</Link> and <Link href="/privacy-policy" className="text-purple-400 hover:text-purple-300 underline">Privacy Policy</Link>.
                 </label>
               </div>
             </div>

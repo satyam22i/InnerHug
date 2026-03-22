@@ -29,7 +29,7 @@ export default function TermsConditions() {
                         </p>
                     </section>
 
-                    {/* 2 */}
+                    {/* 2 */}{/* 2 */}
                     <section>
                         <h2 className="text-2xl font-semibold text-white mt-8 mb-4">2. Description of Service</h2>
                         <p>
@@ -45,6 +45,12 @@ export default function TermsConditions() {
                                 not certified therapists or medical professionals. If you are experiencing a crisis, severe
                                 mental health issues, or a medical emergency, please contact emergency services or a
                                 qualified professional immediately.
+                            </p>
+                            <p className="mt-2">
+                                AI companions may occasionally provide inaccurate, incomplete, or outdated information.
+                                You are solely responsible for any decisions or actions taken based on AI responses.
+                                InnerHug shall not be held liable for any harm, loss, or damage arising from your
+                                reliance on AI-generated content.
                             </p>
                         </div>
                     </section>
@@ -123,8 +129,32 @@ export default function TermsConditions() {
                                 caused by content posted by other users.
                             </p>
                         </div>
+
+                        {/* ✅ Grievance Officer — IT Rules 2021 Compliance */}
+                        <div className="mt-5 p-4 rounded-2xl border border-purple-500/20 bg-purple-500/5">
+                            <p className="font-bold text-purple-400 mb-2">📋 Grievance Officer</p>
+                            <p>
+                                In accordance with the Information Technology (Intermediary Guidelines and Digital
+                                Media Ethics Code) Rules, 2021, users may report objectionable content or raise
+                                grievances by contacting our designated Grievance Officer:
+                            </p>
+                            <ul className="mt-3 space-y-1">
+                                <li><strong className="text-white/70">Name:</strong> Satyam Srivastav</li>
+                                <li><strong className="text-white/70">Email:</strong>{' '}
+                                    <a href="mailto:support@innerhug.in" className="text-purple-400 hover:underline">
+                                        support@innerhug.in
+                                    </a>
+                                </li>
+                                <li><strong className="text-white/70">Response Time:</strong> Within 24 hours of receipt</li>
+                            </ul>
+                            <p className="mt-3 text-white/50 text-xs">
+                                All grievances will be acknowledged within 24 hours and resolved within 15 days
+                                as required under applicable law.
+                            </p>
+                        </div>
                     </section>
 
+                    {/* 5 */}
                     {/* 5 */}
                     <section>
                         <h2 className="text-2xl font-semibold text-white mt-8 mb-4">5. AI Moderation &amp; Crisis Detection</h2>
@@ -139,27 +169,32 @@ export default function TermsConditions() {
                             the time of posting. InnerHug reserves the right to remove any post and suspend any
                             account that violates our Community Guidelines, these Terms, or applicable law.
                         </p>
-                    </section>
 
-                    {/* 6 */}
-                    <section>
-                        <h2 className="text-2xl font-semibold text-white mt-8 mb-4">6. Chat Privacy &amp; Encryption</h2>
-                        <p>
-                            Your conversations with AI companions (Buddy, Sage, Mother) are protected with AES-256 encryption.{' '}
-                            <strong>
-                                Your actual chat messages are never read, sold, or shared with any third party.
-                            </strong>{' '}
-                            We only collect metadata about your interactions — such as session timestamps and feature
-                            usage — for the purpose of improving our services.
-                        </p>
-                        <p className="mt-2">
-                            Your secrets are safe with us, except where required by law.
-                        </p>
+                        {/* No Guarantee Clause */}
+                        <div className="mt-4 p-4 rounded-2xl border border-red-500/20 bg-red-500/5">
+                            <p className="font-bold text-red-400 mb-2">⚠ No Guarantee of Detection</p>
+                            <p>
+                                Our AI moderation system is designed to assist in identifying distressing content,
+                                but <strong>does not guarantee detection of every crisis situation.</strong> AI
+                                systems are inherently limited and may fail to detect, misinterpret, or incorrectly
+                                classify content in certain cases.
+                            </p>
+                            <p className="mt-2">
+                                <strong>InnerHug is not a crisis intervention service.</strong> If you or someone
+                                you know is in immediate danger, please contact emergency services or a qualified
+                                mental health professional immediately. InnerHug, its directors, employees, and
+                                partners shall not be held liable for any harm, injury, or loss arising from the
+                                failure of automated systems to detect crisis content.
+                            </p>
+                            <p className="mt-3 text-white/50 text-xs">
+                                🇮🇳 iCall (India): 9152987821 &nbsp;|&nbsp; Vandrevala Foundation: 1860-2662-345 (24/7)
+                            </p>
+                        </div>
                     </section>
 
                     {/* 7 */}
                     <section>
-                        <h2 className="text-2xl font-semibold text-white mt-8 mb-4">7. Subscriptions and Payments</h2>
+                        <h2 className="text-2xl font-semibold text-white mt-8 mb-4">6. Subscriptions and Payments</h2>
                         <p>
                             Access to premium features of InnerHug may require a subscription. Subscriptions are
                             billed on a recurring basis as detailed at the time of purchase. Payments are processed
@@ -174,7 +209,7 @@ export default function TermsConditions() {
 
                     {/* 8 */}
                     <section>
-                        <h2 className="text-2xl font-semibold text-white mt-8 mb-4">8. Third-Party Services</h2>
+                        <h2 className="text-2xl font-semibold text-white mt-8 mb-4">7. Third-Party Services</h2>
                         <p>
                             InnerHug integrates with third-party services including Razorpay (payments), Google
                             (OAuth / AI), and Cloudinary (media storage). These providers have access to your
@@ -186,7 +221,7 @@ export default function TermsConditions() {
 
                     {/* 9 */}
                     <section>
-                        <h2 className="text-2xl font-semibold text-white mt-8 mb-4">9. Intellectual Property</h2>
+                        <h2 className="text-2xl font-semibold text-white mt-8 mb-4">8. Intellectual Property</h2>
                         <p>
                             All content, features, and functionality of InnerHug — including text, graphics, logos,
                             and software — are the exclusive property of InnerHug and its licensors and are protected
@@ -197,7 +232,7 @@ export default function TermsConditions() {
 
                     {/* 10 */}
                     <section>
-                        <h2 className="text-2xl font-semibold text-white mt-8 mb-4">10. Limitation of Liability</h2>
+                        <h2 className="text-2xl font-semibold text-white mt-8 mb-4">9. Limitation of Liability</h2>
                         <p>
                             In no event shall InnerHug, its directors, employees, partners, agents, or suppliers be
                             liable for any indirect, incidental, special, consequential, or punitive damages —
@@ -207,19 +242,116 @@ export default function TermsConditions() {
                         </p>
                     </section>
 
-                    {/* 11 */}
+                    {/* 14 */}
                     <section>
-                        <h2 className="text-2xl font-semibold text-white mt-8 mb-4">11. Governing Law</h2>
+                        <h2 className="text-2xl font-semibold text-white mt-8 mb-4">10. Service Providers</h2>
                         <p>
-                            These Terms and Conditions are governed by and construed in accordance with the laws of
-                            India. Any disputes arising under these terms shall be subject to the exclusive
-                            jurisdiction of the courts located in India.
+                            To deliver your AI companion experience, we work with trusted service providers,
+                            including <strong>Google Gemini API</strong>. These providers process your data
+                            solely to power our services and are contractually bound not to use it for any
+                            other purpose.
+                        </p>
+                        <p className="mt-2">
+                            We do not sell your conversation data to any third party. Our service providers
+                            act only on our behalf and under strict confidentiality obligations. For more
+                            information on how Google processes data, please refer to{' '}
+                            <a
+                                href="https://policies.google.com/privacy"
+                                target="_blank"
+                                rel="noopener noreferrer"
+                                className="text-purple-400 hover:underline"
+                            >
+                                Google's Privacy Policy
+                            </a>.
                         </p>
                     </section>
 
+                    {/* 5 */}
+                    <section>
+                        <h2 className="text-2xl font-semibold text-white mt-8 mb-4">11. Data Deletion Policy</h2>
+                        <p>
+                            You have the right to request permanent deletion of your InnerHug account and all
+                            associated data at any time. To initiate an account deletion request, please contact
+                            us at{' '}
+                            <a href="mailto:support@innerhug.in" className="text-purple-400 hover:underline">
+                                support@innerhug.in
+                            </a>.
+                        </p>
+                        <p className="mt-2">
+                            Upon receiving a verified deletion request, the following data will be permanently
+                            deleted from our servers within <strong className="text-white">14 days</strong>:
+                        </p>
+                        <ul className="list-disc pl-5 mt-3 space-y-2">
+                            <li>All chat messages and conversation history (stored in AES-256-GCM encrypted form)</li>
+                            <li>All anonymous community posts and associated encrypted account links</li>
+                            <li>Session metadata and feature usage data</li>
+                            <li>Your account profile and authentication information</li>
+                        </ul>
+
+                        <div className="mt-5 p-4 rounded-2xl border border-yellow-500/20 bg-yellow-500/5">
+                            <p className="font-bold text-yellow-400 mb-2">⚠ Please Note</p>
+                            <p>
+                                Certain data may be retained beyond 14 days only where required by applicable law
+                                — for example, payment transaction records retained by Razorpay as required under
+                                Indian financial regulations. This retained data is strictly limited to legal
+                                obligations and is not used for any other purpose.
+                            </p>
+                            <p className="mt-2">
+                                Once deletion is complete, your data cannot be recovered. This action is
+                                <strong> permanent and irreversible.</strong>
+                            </p>
+                        </div>
+                    </section>
+
+                    {/* 3 */}
+                    <section>
+                        <h2 className="text-2xl font-semibold text-white mt-8 mb-4">12. Eligibility &amp; Age Requirement</h2>
+                        <p>
+                            InnerHug is intended for users who are <strong className="text-white">18 years of age
+                                or older.</strong> By creating an account, you confirm that you are at least 18 years old.
+                        </p>
+                        <p className="mt-2">
+                            During registration, you are required to provide your age accurately. Users who provide
+                            false or misleading age information to gain access to InnerHug do so entirely at their
+                            own risk. <strong>InnerHug bears no legal responsibility for access obtained through
+                                false or fraudulent age information.</strong>
+                        </p>
+                        <div className="mt-4 p-4 rounded-2xl border border-red-500/20 bg-red-500/5">
+                            <p className="font-bold text-red-400 mb-2">⚠ Minor Access Prohibited</p>
+                            <p>
+                                In accordance with India's Digital Personal Data Protection Act, 2023 (DPDP Act),
+                                InnerHug does not knowingly collect or process personal data of individuals under
+                                the age of 18. If we become aware that a user is under 18, their account will be
+                                immediately terminated and all associated data permanently deleted within 14 days.
+                            </p>
+                            <p className="mt-2">
+                                If you are a parent or guardian and believe your child has accessed InnerHug,
+                                please contact us immediately at{' '}
+                                <a href="mailto:support@innerhug.in" className="text-purple-400 hover:underline">
+                                    support@innerhug.in
+                                </a>{' '}
+                                and we will take prompt action.
+                            </p>
+                        </div>
+                    </section>
+
+
+
+                    {/* 13 */}
+                    <section>
+                        <h2 className="text-2xl font-semibold text-white mt-8 mb-4">13. Governing Law</h2>
+                        <p>
+                            These Terms and Conditions are governed by and construed in accordance with the laws of
+                            India. Any disputes arising under these terms shall be subject to the exclusive
+                            jurisdiction of the courts located in <strong className="text-white">New Delhi, India.</strong>
+                        </p>
+                    </section>
+
+
+
                     {/* 12 */}
                     <section>
-                        <h2 className="text-2xl font-semibold text-white mt-8 mb-4">12. Changes to Terms</h2>
+                        <h2 className="text-2xl font-semibold text-white mt-8 mb-4">14. Changes to Terms</h2>
                         <p>
                             We may revise these Terms and Conditions from time to time. The most current version will
                             always be available on this page with the updated date noted at the top. By continuing to
@@ -228,9 +360,11 @@ export default function TermsConditions() {
                         </p>
                     </section>
 
+
+
                     {/* 13 */}
                     <section>
-                        <h2 className="text-2xl font-semibold text-white mt-8 mb-4">13. Contact Us</h2>
+                        <h2 className="text-2xl font-semibold text-white mt-8 mb-4">15. Contact Us</h2>
                         <p>
                             If you have any questions about these Terms and Conditions, please contact us at{' '}
                             <a href="mailto:support@innerhug.in" className="text-purple-400 hover:underline">
@@ -239,15 +373,23 @@ export default function TermsConditions() {
                         </p>
                     </section>
 
+
+
                 </div>
 
-                <div className="mt-16 pt-8 border-t border-white/[0.06] flex flex-wrap gap-4 text-xs text-white/30">
-                    <Link href="/privacy-policy" className="hover:text-purple-400 transition-colors">Privacy Policy</Link>
-                    <Link href="/cookies" className="hover:text-purple-400 transition-colors">Cookie Policy</Link>
-                    <Link href="/refund-cancellation" className="hover:text-purple-400 transition-colors">Refund Policy</Link>
-                    <Link href="/contact-us" className="hover:text-purple-400 transition-colors">Contact Us</Link>
-                </div>
+
+
+
+
+            </div>
+
+            <div className="mt-16 pt-8 border-t border-white/[0.06] flex flex-wrap gap-4 text-xs text-white/30">
+                <Link href="/privacy-policy" className="hover:text-purple-400 transition-colors">Privacy Policy</Link>
+                <Link href="/cookies" className="hover:text-purple-400 transition-colors">Cookie Policy</Link>
+                <Link href="/refund-cancellation" className="hover:text-purple-400 transition-colors">Refund Policy</Link>
+                <Link href="/contact-us" className="hover:text-purple-400 transition-colors">Contact Us</Link>
             </div>
         </div>
+
     );
 }

@@ -51,7 +51,26 @@ export async function PUT(req: Request) {
       return NextResponse.json({ error: 'Unauthorized' }, { status: 401 });
     }
 
-    const { name, age, avatar } = await req.json();
+    const { name, dob, age, avatar } = await req.json();
+
+    let calculatedAge = age ? Number(age) : undefined;
+    if (dob && dob.length === 8) {
+      const dd = parseInt(dob.substring(0, 2), 10);
+      const mm = parseInt(dob.substring(2, 4), 10);
+      const yyyy = parseInt(dob.substring(4, 8), 10);
+      
+      const today = new Date();
+      const birthDate = new Date(yyyy, mm - 1, dd);
+      calculatedAge = today.getFullYear() - birthDate.getFullYear();
+      const m = today.getMonth() - birthDate.getMonth();
+      if (m < 0 || (m === 0 && today.getDate() < birthDate.getDate())) {
+        calculatedAge--;
+      }
+      
+      if (calculatedAge < 18) {
+        return NextResponse.json({ error: 'InnerHug is not available for users under 18 years of age.' }, { status: 400 });
+      }
+    }
 
     await dbConnect();
     const user = await User.findById(userId);
@@ -61,7 +80,7 @@ export async function PUT(req: Request) {
     }
 
     if (name) user.name = name;
-    if (age) user.age = Number(age);
+    if (calculatedAge !== undefined) user.age = calculatedAge;
     if (avatar !== undefined) user.avatar = avatar; // Allow clearing avatar
 
     await user.save();

@@ -7,7 +7,7 @@ import { sendOTPEmail } from '@/lib/mailer';
 
 export async function POST(req: Request) {
   try {
-    const { name, email, age, password } = await req.json();
+    const { name, email, dob, password } = await req.json();
     const countryHeader = req.headers.get('x-vercel-ip-country') || req.headers.get('cf-ipcountry') || '';
     let country = countryHeader === 'IN' ? 'India' : 'Other';
 
@@ -17,6 +17,27 @@ export async function POST(req: Request) {
 
     if (!email) {
       return NextResponse.json({ error: 'Email is required' }, { status: 400 });
+    }
+
+    let calculatedAge = 0;
+    if (dob && dob.length === 8) {
+      const dd = parseInt(dob.substring(0, 2), 10);
+      const mm = parseInt(dob.substring(2, 4), 10);
+      const yyyy = parseInt(dob.substring(4, 8), 10);
+      
+      const today = new Date();
+      const birthDate = new Date(yyyy, mm - 1, dd);
+      calculatedAge = today.getFullYear() - birthDate.getFullYear();
+      const m = today.getMonth() - birthDate.getMonth();
+      if (m < 0 || (m === 0 && today.getDate() < birthDate.getDate())) {
+        calculatedAge--;
+      }
+      
+      if (calculatedAge < 18) {
+        return NextResponse.json({ error: 'InnerHug is not available for users under 18 years of age.' }, { status: 400 });
+      }
+    } else {
+      return NextResponse.json({ error: 'Invalid Date of Birth format. Please use DDMMYYYY.' }, { status: 400 });
     }
 
     await dbConnect();
@@ -42,7 +63,7 @@ export async function POST(req: Request) {
       user = new User({
         name: name || email.split('@')[0],
         email,
-        age,
+        age: calculatedAge,
         country,
         password: hashedPassword,
         otp,
@@ -51,7 +72,7 @@ export async function POST(req: Request) {
       });
     } else {
       if (name) user.name = name;
-      if (age) user.age = age;
+      user.age = calculatedAge;
       if (country) user.country = country;
       if (hashedPassword) user.password = hashedPassword;
       user.otp = otp;
