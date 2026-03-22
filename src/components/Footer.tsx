@@ -6,21 +6,21 @@ import { motion } from "framer-motion";
 import { Feather, Instagram, Facebook, Linkedin, Mail, ArrowUpRight } from "lucide-react";
 
 const productLinks = [
-  { label: "Home",      href: "/" },
-  { label: "Blog",      href: "/blog" },
-  { label: "Pricing",   href: "/pricing" },
+  { label: "Home", href: "/" },
+  { label: "Blog", href: "/blog" },
+  { label: "Pricing", href: "/pricing" },
   { label: "Community", href: "/community" },
 ];
 
 const companyLinks = [
-  { label: "Who We Are", href: "/about" },
-  { label: "Contact Us", href: "/contact-us" },
+  { label: "About", href: "/about" },
+  { label: "Contact", href: "/contact-us" },
 ];
 
 const legalLinks = [
-  { label: "Privacy Policy",        href: "/privacy-policy" },
-  { label: "Terms & Conditions",    href: "/terms-conditions" },
-  { label: "Cookie Policy",         href: "/cookies" },
+  { label: "Privacy Policy", href: "/privacy-policy" },
+  { label: "Terms & Conditions", href: "/terms-conditions" },
+  { label: "Cookie Policy", href: "/cookies" },
   { label: "Refund & Cancellation", href: "/refund-cancellation" },
 ];
 
