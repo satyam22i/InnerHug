@@ -1,5 +1,6 @@
 import type { Metadata } from 'next';
 import Link from 'next/link';
+import GlobalHeader from '@/components/GlobalHeader';
 
 export const metadata: Metadata = {
   title: 'Who We Are',
@@ -84,7 +85,10 @@ export default function AboutPage() {
         dangerouslySetInnerHTML={{ __html: JSON.stringify(foundersJsonLd) }}
       />
 
-      <div className="min-h-screen bg-[#0a0710] text-gray-100">
+      <div className="min-h-screen bg-[#0a0710] text-gray-100 relative">
+        <div className="absolute top-0 left-0 right-0 z-50">
+          <GlobalHeader />
+        </div>
 
         {/* ── Hero ─────────────────────────────────────────────────────────── */}
         <div className="relative overflow-hidden">
