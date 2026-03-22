@@ -335,11 +335,39 @@ export default function TermsConditions() {
                         </div>
                     </section>
 
+                    {/* Blog/Content Section */}
+                    <section>
+                        <h2 className="text-2xl font-semibold text-white mt-8 mb-4">13. Blog &amp; Educational Content</h2>
+                        <p>
+                            InnerHug publishes blog articles and educational content related to mental wellness,
+                            emotional health, anxiety, and self-care. All content is written by our team for
+                            <strong className="text-white"> informational and educational purposes only.</strong>
+                        </p>
+                        <div className="mt-4 p-4 rounded-2xl border border-red-500/20 bg-red-500/5">
+                            <p className="font-bold text-red-400 mb-2">⚠ Not Professional Advice</p>
+                            <p>
+                                Blog content published on InnerHug does <strong>not</strong> constitute medical,
+                                psychological, or therapeutic advice. Articles are not written by licensed mental
+                                health professionals unless explicitly stated. Do not make any health-related
+                                decisions solely based on content published on our blog.
+                            </p>
+                            <p className="mt-2">
+                                If you are experiencing a mental health crisis or require professional support,
+                                please consult a qualified mental health professional or contact emergency services
+                                immediately.
+                            </p>
+                        </div>
+                        <p className="mt-3 text-white/50 text-xs">
+                            All blog content is the intellectual property of InnerHug and may not be reproduced
+                            or distributed without prior written permission.
+                        </p>
+                    </section>
+
 
 
                     {/* 13 */}
                     <section>
-                        <h2 className="text-2xl font-semibold text-white mt-8 mb-4">13. Governing Law</h2>
+                        <h2 className="text-2xl font-semibold text-white mt-8 mb-4">14. Governing Law</h2>
                         <p>
                             These Terms and Conditions are governed by and construed in accordance with the laws of
                             India. Any disputes arising under these terms shall be subject to the exclusive
@@ -351,7 +379,7 @@ export default function TermsConditions() {
 
                     {/* 12 */}
                     <section>
-                        <h2 className="text-2xl font-semibold text-white mt-8 mb-4">14. Changes to Terms</h2>
+                        <h2 className="text-2xl font-semibold text-white mt-8 mb-4">15. Changes to Terms</h2>
                         <p>
                             We may revise these Terms and Conditions from time to time. The most current version will
                             always be available on this page with the updated date noted at the top. By continuing to
@@ -364,7 +392,7 @@ export default function TermsConditions() {
 
                     {/* 13 */}
                     <section>
-                        <h2 className="text-2xl font-semibold text-white mt-8 mb-4">15. Contact Us</h2>
+                        <h2 className="text-2xl font-semibold text-white mt-8 mb-4">16. Contact Us</h2>
                         <p>
                             If you have any questions about these Terms and Conditions, please contact us at{' '}
                             <a href="mailto:support@innerhug.in" className="text-purple-400 hover:underline">
