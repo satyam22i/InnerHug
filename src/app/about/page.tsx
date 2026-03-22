@@ -33,19 +33,19 @@ const foundersJsonLd = {
 const founders = [
   {
     name: 'Satyam Srivastav',
-    image: '/satyam.png',
+    image: '/Satyam.png',
     linkedin: 'https://www.linkedin.com/in/satyam-srivastav-824a33288',
     quote: "Technology is at its best when it brings us closer to our own humanity. We built InnerHug to ensure no one ever has to face their darkest moments completely alone.",
   },
   {
     name: 'Shivam Rawat',
-    image: '/shivam.png',
+    image: '/Shivam.png',
     linkedin: 'https://www.linkedin.com/in/shivam-rawat-1b393928a',
     quote: "True innovation isn't just about faster algorithms; it's about deeper empathy. Our goal was to create a safe space where technology serves as a bridge to emotional well-being.",
   },
   {
     name: 'Anurag Kumar',
-    image: '/anurag.png',
+    image: '/Anurag.png',
     linkedin: 'https://www.linkedin.com/in/anurag-kumar-1-811an',
     quote: "In a hyper-connected world, true connection is often what we lack the most. InnerHug is our promise to make compassionate, judgment-free support accessible to everyone.",
   },
