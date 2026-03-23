@@ -41,9 +41,19 @@ export async function middleware(request: NextRequest) {
     }
   }
 
+  // Redirect logged-in users away from login page
+  if (pathname === '/login' && token) {
+    try {
+      await jwtVerify(token, JWT_SECRET);
+      return NextResponse.redirect(new URL('/dashboard', request.url));
+    } catch (error) {
+      // Token invalid, allow login page
+    }
+  }
+
   return NextResponse.next();
 }
 
 export const config = {
-  matcher: ['/dashboard/:path*', '/chat/:path*', '/community/:path*', '/api/chat/:path*', '/api/chat'],
+  matcher: ['/dashboard/:path*', '/chat/:path*', '/community/:path*', '/api/chat/:path*', '/api/chat', '/login'],
 };
