@@ -55,7 +55,7 @@ const values = [
   {
     icon: '🔒',
     title: 'Radical Privacy',
-    desc: 'Your chats are end-to-end encrypted. Community posts are AES-256 encrypted. We can never read them — and we never will.',
+    desc: 'Your chats are encrypted at Rest. Community posts are AES-256 encrypted. We can never read them — and we never will.',
   },
   {
     icon: '🤖',
@@ -65,7 +65,7 @@ const values = [
   {
     icon: '🌍',
     title: 'Access for Everyone',
-    desc: "Mental health support shouldn't be expensive. Our free tier gives everyone a starting point, with premium plans under ₹400/month.",
+    desc: "Mental health support shouldn't be expensive. Our free tier gives everyone a starting point, with premium plans under ₹400/month in India and affordable regional pricing internationally.",
   },
   {
     icon: '🧠',
@@ -162,10 +162,10 @@ export default function AboutPage() {
             {[
               { icon: '💬', title: 'AI Companions', desc: 'Chat with Buddy, Sage, or Mother — each with a distinct personality and emotional style.' },
               { icon: '🌐', title: 'Anonymous Community', desc: 'Share your thoughts anonymously with others who understand. AES-256 encrypted, always.' },
-              { icon: '📰', title: 'Wellness Blog', desc: 'Expert-written articles on anxiety, self-care, resilience, and emotional wellness.' },
+              { icon: '📰', title: 'Wellness Blog', desc: 'Articles on anxiety, self-care, resilience, and emotional wellness.' },
               { icon: '🚨', title: 'Crisis Detection', desc: 'AI monitors for distress signals and surfaces professional resources when needed.' },
               { icon: '📱', title: 'Fully Responsive', desc: 'Works beautifully on desktop, tablet, and mobile — always at your fingertips.' },
-              { icon: '💰', title: 'Affordable Plans', desc: 'Free forever tier. Core at ₹199/mo. Pro at ₹399/mo. No hidden charges.' },
+              { icon: '💰', title: 'Affordable Plans', desc: 'Free forever tier. Core at ₹199/mo (India pricing). Pro at ₹399/mo (India pricing). International pricing varies by country. No hidden charges.' },
             ].map(({ icon, title, desc }) => (
               <div key={title} className="flex gap-4 p-5 rounded-2xl bg-white/[0.04] border border-white/[0.07] hover:bg-white/[0.07] hover:border-purple-500/20 transition-all">
                 <span className="text-2xl shrink-0 mt-0.5">{icon}</span>
