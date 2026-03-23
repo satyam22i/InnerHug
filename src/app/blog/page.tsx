@@ -80,7 +80,7 @@ export default async function BlogListPage() {
             </span>
           </h1>
           <p className="text-white/50 text-lg max-w-xl mx-auto leading-relaxed">
-            Expert articles on emotional wellness, anxiety relief, self-care, and building resilience.
+            Articles on emotional wellness, anxiety relief, self-care, and building resilience.
           </p>
         </div>
       </div>
