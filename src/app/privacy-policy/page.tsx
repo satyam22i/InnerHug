@@ -22,7 +22,7 @@ export default function PrivacyPolicy() {
             <p>When you use InnerHug, we may collect the following types of information:</p>
             <ul className="list-disc pl-5 mt-3 space-y-2">
               <li><strong>Personal Information:</strong> Name, email address, age, country, and payment information when you subscribe to our services.</li>
-              <li><strong>Usage Data:</strong> Metadata about your interactions with our AI companions (Buddy, Sage, Mother) — such as session timestamps and feature usage — for the purpose of improving our services. <strong>Your actual chat messages are end-to-end encrypted and are never accessible to InnerHug, its employees, or any third party.</strong></li>
+              <li><strong>Usage Data:</strong> Metadata about your interactions with our AI companions (Buddy, Sage, Mother) — such as session timestamps, feature usage, session duration, and interaction frequency — for the purpose of improving our services and personalising your experience. <strong>Your actual chat messages are encrypted at rest and are never accessible to InnerHug, its employees, or any third party.</strong> Usage data is retained only for as long as necessary to fulfil these purposes and is never sold to third parties.</li>
               <li><strong>Device Information:</strong> Browser type, operating system, and IP address for security and analytics purposes.</li>
               <li><strong>Anonymous Community Posts:</strong> When you use our Anonymous Posting feature, content you submit is stored in our database in <strong>AES-256-GCM encrypted form</strong>. No personally identifiable information (name, email, user ID) is ever associated with a post in any API response or visible to other users. Internally, an anonymised author reference is maintained solely for purposes of allowing you to delete your own posts and for AI-based crisis detection.</li>
             </ul>
@@ -98,11 +98,13 @@ export default function PrivacyPolicy() {
             </p>
           </section>
 
-          {/* 7 */}
           <section>
             <h2 className="text-2xl font-semibold text-white mt-8 mb-4">7. Your Rights</h2>
             <p>
-              Depending on your location, you may have the right to access, update, or delete the information we hold about you. You can delete your own anonymous posts at any time from within the Community feed. To request full account deletion, contact us. Because chat messages are end-to-end encrypted, we cannot access or provide copies of your conversation history.
+              Depending on your location, you may have the right to access, update, or delete the information we hold about you. You can delete your own anonymous posts at any time from within the Community feed. To request full account deletion, contact us. Because chat messages are encrypted at rest, we cannot access or provide copies of your conversation history.
+            </p>
+            <p className="mt-3">
+              In accordance with the Digital Personal Data Protection Act (DPDP), 2023, users in India have the right to nominate an individual to manage their data in case of death or incapacity, and the right to withdraw consent at any time. You also have the right to seek grievance redressal through our Grievance Officer.
             </p>
           </section>
 

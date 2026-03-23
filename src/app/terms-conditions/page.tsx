@@ -377,6 +377,8 @@ export default function TermsConditions() {
 
 
 
+
+
                     {/* 12 */}
                     <section>
                         <h2 className="text-2xl font-semibold text-white mt-8 mb-4">15. Changes to Terms</h2>
@@ -388,6 +390,100 @@ export default function TermsConditions() {
                         </p>
                     </section>
 
+                    {/* International Terms Box */}
+                    <div className="mt-10 relative overflow-hidden rounded-3xl border border-white/10 bg-white/[0.03]">
+
+                        {/* Top accent bar */}
+                        <div className="h-px w-full bg-gradient-to-r from-transparent via-purple-500/50 to-transparent" />
+
+                        {/* Header */}
+                        <div className="px-8 pt-8 pb-6 border-b border-white/[0.06]">
+                            <div className="flex items-center gap-3 mb-1">
+                                <span className="text-xl"></span>
+                                <h2 className="text-xl font-semibold text-white tracking-tight">Additional Terms</h2>
+                            </div>
+                            <p className="text-white/40 text-xs pl-8">Applicable to users accessing InnerHug from outside India.</p>
+                            <p className="text-white/40 text-xs pl-8 mt-2">
+                                These Additional Terms complement and are to be read in conjunction with Sections 1 to 16 of the InnerHug Terms and Conditions. In case of any conflict between the general terms and these international terms, the international terms shall prevail for users accessing the service from outside India.
+                            </p>
+                        </div>
+
+                        {/* Sections */}
+                        <div className="px-8 py-6 space-y-8">
+
+                            {/* Currency & Payments */}
+                            <div>
+                                <div className="flex items-center gap-2 mb-3">
+                                    <div className="w-1 h-4 rounded-full bg-purple-500" />
+                                    <h3 className="text-sm font-semibold text-white uppercase tracking-widest">Currency &amp; International Payments</h3>
+                                </div>
+                                <ul className="space-y-2 pl-4">
+                                    <li className="flex gap-2 text-gray-400"><span className="text-purple-400 mt-0.5 shrink-0">—</span><span><strong className="text-white/80">Base Currency:</strong> InnerHug primarily operates in Indian Rupees (INR). For users outside India, payments are accepted in US Dollars (USD).</span></li>
+                                    <li className="flex gap-2 text-gray-400"><span className="text-purple-400 mt-0.5 shrink-0">—</span><span><strong className="text-white/80">Exchange Rates:</strong> The applicable exchange rate is determined by your bank or our payment gateway (Razorpay). InnerHug shall not be responsible for any currency conversion fees, bank charges, or fluctuations in exchange rates.</span></li>
+                                    <li className="flex gap-2 text-gray-400"><span className="text-purple-400 mt-0.5 shrink-0">—</span><span><strong className="text-white/80">Price Variation:</strong> Pricing may vary based on your location. InnerHug reserves the right to apply region-based pricing at its sole discretion.</span></li>
+                                </ul>
+                            </div>
+
+                            <div className="h-px bg-white/[0.04]" />
+
+                            {/* International Use & Compliance */}
+                            <div>
+                                <div className="flex items-center gap-2 mb-3">
+                                    <div className="w-1 h-4 rounded-full bg-purple-500" />
+                                    <h3 className="text-sm font-semibold text-white uppercase tracking-widest">International Use &amp; Compliance</h3>
+                                </div>
+                                <ul className="space-y-2 pl-4">
+                                    <li className="flex gap-2 text-gray-400"><span className="text-purple-400 mt-0.5 shrink-0">—</span><span><strong className="text-white/80">India-Based Operations:</strong> InnerHug is operated and managed from India. If you access our platform from outside India, you do so at your own initiative and are solely responsible for compliance with your local laws and regulations.</span></li>
+                                    <li className="flex gap-2 text-gray-400"><span className="text-purple-400 mt-0.5 shrink-0">—</span><span><strong className="text-white/80">Sanctioned Countries:</strong> InnerHug is not available in countries or regions where its use is prohibited under Indian law or applicable international sanctions. Users from such jurisdictions are not permitted to access or use our services.</span></li>
+                                    <li className="flex gap-2 text-gray-400"><span className="text-purple-400 mt-0.5 shrink-0">—</span><span><strong className="text-white/80">No Warranty of Compliance:</strong> InnerHug makes no representation that its services are appropriate or legally available in all jurisdictions. Access from territories where our services are illegal is strictly prohibited.</span></li>
+                                </ul>
+                            </div>
+
+                            <div className="h-px bg-white/[0.04]" />
+
+                            {/* Cross-Border Data Transfer */}
+                            <div>
+                                <div className="flex items-center gap-2 mb-3">
+                                    <div className="w-1 h-4 rounded-full bg-purple-500" />
+                                    <h3 className="text-sm font-semibold text-white uppercase tracking-widest">Cross-Border Data Transfer</h3>
+                                </div>
+                                <p className="text-gray-400 pl-4">
+                                    By using InnerHug, international users acknowledge and agree that their data may be transferred to, stored on, and processed on servers located in India. Data protection laws in India may differ from those in your country of residence, including the General Data Protection Regulation (GDPR) or the California Consumer Privacy Act (CCPA). Your continued use of InnerHug constitutes your explicit consent to such cross-border data transfer and processing.
+                                </p>
+                            </div>
+
+                            <div className="h-px bg-white/[0.04]" />
+
+                            {/* Age Requirements */}
+                            <div>
+                                <div className="flex items-center gap-2 mb-3">
+                                    <div className="w-1 h-4 rounded-full bg-purple-500" />
+                                    <h3 className="text-sm font-semibold text-white uppercase tracking-widest">Age Requirements &amp; Minor Safety</h3>
+                                </div>
+                                <p className="text-gray-400 pl-4">
+                                    InnerHug does not knowingly collect personal data from individuals under the age of 18. For users in the United States, we additionally comply with the Children's Online Privacy Protection Act (COPPA) and do not intentionally collect data from children under the age of 13. Parents or guardians who believe their child has submitted data to InnerHug may contact us at{' '}
+                                    <a href="mailto:support@innerhug.in" className="text-purple-400 hover:underline">support@innerhug.in</a>.
+                                </p>
+                            </div>
+
+                            <div className="h-px bg-white/[0.04]" />
+
+                            {/* Governing Law */}
+                            <div>
+                                <div className="flex items-center gap-2 mb-3">
+                                    <div className="w-1 h-4 rounded-full bg-purple-500" />
+                                    <h3 className="text-sm font-semibold text-white uppercase tracking-widest">Governing Law &amp; Jurisdiction</h3>
+                                </div>
+                                <p className="text-gray-400 pl-4">
+                                    Regardless of your country of residence or the currency in which you make payment, you agree that any dispute arising out of or relating to these Terms or your use of InnerHug shall be subject to the exclusive jurisdiction of the courts located in <strong className="text-white">New Delhi, India</strong>. These Terms are governed exclusively by the laws of India. By using InnerHug, you irrevocably submit to the personal jurisdiction of such courts and waive any objection to the laying of venue in Delhi, India.
+                                </p>
+                            </div>
+
+                        </div>
+
+                        {/* Bottom accent bar */}
+                        <div className="h-px w-full bg-gradient-to-r from-transparent via-purple-500/30 to-transparent" />
+                    </div>
 
 
                     {/* 13 */}
