@@ -475,7 +475,7 @@ export default function TermsConditions() {
                                     <h3 className="text-sm font-semibold text-white uppercase tracking-widest">Governing Law &amp; Jurisdiction</h3>
                                 </div>
                                 <p className="text-gray-400 pl-4">
-                                    Regardless of your country of residence or the currency in which you make payment, you agree that any dispute arising out of or relating to these Terms or your use of InnerHug shall be subject to the exclusive jurisdiction of the courts located in <strong className="text-white">New Delhi, India</strong>. These Terms are governed exclusively by the laws of India. By using InnerHug, you irrevocably submit to the personal jurisdiction of such courts and waive any objection to the laying of venue in Delhi, India.
+                                    Regardless of your country of residence or the currency in which you make payment, you agree that any dispute arising out of or relating to these Terms or your use of InnerHug shall be subject to the exclusive jurisdiction of the courts located in <strong className="text-white">New Delhi, India</strong>. These Terms are governed exclusively by the laws of India. By using InnerHug, you irrevocably submit to the personal jurisdiction of such courts and waive any objection to the laying of venue in New Delhi, India.
                                 </p>
                             </div>
 
