@@ -3,6 +3,7 @@ import { notFound } from 'next/navigation';
 import dbConnect from '@/lib/mongodb';
 import Blog from '@/models/Blog';
 import Link from 'next/link';
+import Image from 'next/image';
 import { ViewTracker } from '@/components/ViewTracker';
 
 export const revalidate = 60;
@@ -148,8 +149,8 @@ export default async function BlogPostPage({ params }: PageProps) {
             {/* Meta row */}
             <div className="flex flex-wrap items-center gap-x-4 gap-y-2 text-sm">
               <div className="flex items-center gap-2">
-                <div className="w-7 h-7 rounded-full bg-gradient-to-br from-purple-500 to-indigo-600 flex items-center justify-center text-white text-[10px] font-black">
-                  IH
+                <div className="w-7 h-7 rounded-full overflow-hidden flex items-center justify-center">
+                  <Image src="/logo.png" alt="InnerHug Logo" width={28} height={28} className="w-full h-full object-contain" />
                 </div>
                 <span className="text-white/70 font-medium">InnerHug Team</span>
               </div>
@@ -236,8 +237,14 @@ export default async function BlogPostPage({ params }: PageProps) {
             <div className="absolute inset-0 border border-purple-500/20 rounded-3xl" />
             <div className="absolute top-0 left-1/2 -translate-x-1/2 w-64 h-32 bg-purple-500/20 blur-[60px] rounded-full" />
             <div className="relative z-10 px-6 sm:px-12 py-10 sm:py-14 text-center">
-              <div className="w-12 h-12 rounded-2xl bg-gradient-to-br from-purple-500 to-indigo-600 flex items-center justify-center text-white font-black text-lg mx-auto mb-5 shadow-[0_0_30px_rgba(139,92,246,0.5)]">
-                IH
+              <div className="flex justify-center mb-8">
+                <Image 
+                  src="/logo.png" 
+                  alt="InnerHug Logo" 
+                  width={120} 
+                  height={40} 
+                  className="h-12 w-auto object-contain drop-shadow-[0_0_15px_rgba(168,85,247,0.4)]" 
+                />
               </div>
               <h3 className="text-2xl sm:text-3xl font-serif font-bold text-white mb-3">
                 Ready to feel better?
