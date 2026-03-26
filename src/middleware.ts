@@ -42,7 +42,12 @@ export async function middleware(request: NextRequest) {
   }
 
   // Redirect logged-in users away from login page
+  // BUT allow through if they need to complete their profile (Google OAuth flow)
   if (pathname === '/login' && token) {
+    const step = request.nextUrl.searchParams.get('step');
+    if (step === 'complete_profile') {
+      return NextResponse.next(); // Let the complete_profile step render
+    }
     try {
       await jwtVerify(token, JWT_SECRET);
       return NextResponse.redirect(new URL('/dashboard', request.url));
