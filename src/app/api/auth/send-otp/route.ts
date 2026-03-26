@@ -7,7 +7,7 @@ import { sendOTPEmail } from '@/lib/mailer';
 
 export async function POST(req: Request) {
   try {
-    const { name, email, dob, password } = await req.json();
+    const { name, email, dob, password, gender } = await req.json();
     const countryHeader = req.headers.get('x-vercel-ip-country') || req.headers.get('cf-ipcountry') || '';
     let country = countryHeader === 'IN' ? 'India' : 'Other';
 
@@ -64,6 +64,7 @@ export async function POST(req: Request) {
         name: name || email.split('@')[0],
         email,
         age: calculatedAge,
+        gender: gender || undefined,
         country,
         password: hashedPassword,
         otp,
@@ -73,6 +74,7 @@ export async function POST(req: Request) {
     } else {
       if (name) user.name = name;
       user.age = calculatedAge;
+      if (gender) user.gender = gender;
       if (country) user.country = country;
       if (hashedPassword) user.password = hashedPassword;
       user.otp = otp;

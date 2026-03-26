@@ -17,6 +17,7 @@ export default function AuthForm() {
   const [password, setPassword] = useState('');
   const [name, setName] = useState('');
   const [age, setAge] = useState('');
+  const [gender, setGender] = useState<'male' | 'female' | 'other' | ''>('');
   const [termsAccepted, setTermsAccepted] = useState(false);
   const [otp, setOtp] = useState('');
   const [newPassword, setNewPassword] = useState('');
@@ -101,7 +102,7 @@ export default function AuthForm() {
       const res = await fetch('/api/auth/send-otp', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ email, name, dob: formattedDob, password }),
+        body: JSON.stringify({ email, name, dob: formattedDob, password, gender }),
       });
       const data = await res.json();
       if (!res.ok) throw new Error(data.error);
@@ -199,7 +200,7 @@ export default function AuthForm() {
       const res = await fetch('/api/user/profile', {
         method: 'PUT',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ dob: formattedDob }),
+        body: JSON.stringify({ dob: formattedDob, gender }),
       });
       const data = await res.json();
       if (!res.ok) throw new Error(data.error);
@@ -307,6 +308,26 @@ export default function AuthForm() {
                 </div>
               </div>
             </div>
+            {/* Gender Selector */}
+            <div>
+              <label className="block text-sm font-medium text-white/80 mb-2">Gender</label>
+              <div className="grid grid-cols-3 gap-2">
+                {(['male', 'female', 'other'] as const).map((g) => (
+                  <button
+                    key={g}
+                    type="button"
+                    onClick={() => setGender(g)}
+                    className={`py-2 rounded-xl text-sm font-semibold border transition-all capitalize ${
+                      gender === g
+                        ? 'bg-purple-600/70 border-purple-400 text-white shadow-lg shadow-purple-500/20'
+                        : 'bg-white/5 border-white/10 text-white/50 hover:bg-white/10 hover:text-white/80'
+                    }`}
+                  >
+                    {g === 'male' ? '♂ Male' : g === 'female' ? '♀ Female' : '⚧ Other'}
+                  </button>
+                ))}
+              </div>
+            </div>
             <div>
               <label className="block text-sm font-medium text-white/80 mb-1">Create Password</label>
               <div className="relative">
@@ -334,7 +355,7 @@ export default function AuthForm() {
               </div>
             </div>
 
-            <button type="submit" disabled={loading || !termsAccepted} className="w-full bg-white text-[#0a0710] hover:bg-gray-200 font-bold py-2.5 rounded-xl transition-all shadow-xl shadow-white/10 flex items-center justify-center gap-2 disabled:opacity-50 disabled:cursor-not-allowed">
+            <button type="submit" disabled={loading || !termsAccepted || !gender} className="w-full bg-white text-[#0a0710] hover:bg-gray-200 font-bold py-2.5 rounded-xl transition-all shadow-xl shadow-white/10 flex items-center justify-center gap-2 disabled:opacity-50 disabled:cursor-not-allowed">
               {loading ? <Loader2 className="w-5 h-5 animate-spin" /> : <ArrowRight className="w-5 h-5" />} Create Account
             </button>
           </motion.form>
@@ -390,6 +411,26 @@ export default function AuthForm() {
                 />
               </div>
             </div>
+            {/* Gender Selector */}
+            <div>
+              <label className="block text-sm font-medium text-white/80 mb-2">Gender</label>
+              <div className="grid grid-cols-3 gap-2">
+                {(['male', 'female', 'other'] as const).map((g) => (
+                  <button
+                    key={g}
+                    type="button"
+                    onClick={() => setGender(g)}
+                    className={`py-2 rounded-xl text-sm font-semibold border transition-all capitalize ${
+                      gender === g
+                        ? 'bg-purple-600/70 border-purple-400 text-white shadow-lg shadow-purple-500/20'
+                        : 'bg-white/5 border-white/10 text-white/50 hover:bg-white/10 hover:text-white/80'
+                    }`}
+                  >
+                    {g === 'male' ? '♂ Male' : g === 'female' ? '♀ Female' : '⚧ Other'}
+                  </button>
+                ))}
+              </div>
+            </div>
             <div className="flex items-start mt-4 mb-4">
               <div className="flex items-center h-5">
                 <input
@@ -408,7 +449,7 @@ export default function AuthForm() {
               </div>
             </div>
 
-            <button type="submit" disabled={loading || !termsAccepted} className="w-full bg-white text-[#0a0710] hover:bg-gray-200 font-bold py-3 rounded-xl transition-all shadow-xl shadow-white/10 flex items-center justify-center gap-2 disabled:opacity-50 disabled:cursor-not-allowed">
+            <button type="submit" disabled={loading || !termsAccepted || !gender} className="w-full bg-white text-[#0a0710] hover:bg-gray-200 font-bold py-3 rounded-xl transition-all shadow-xl shadow-white/10 flex items-center justify-center gap-2 disabled:opacity-50 disabled:cursor-not-allowed">
               {loading ? <Loader2 className="w-5 h-5 animate-spin" /> : <ArrowRight className="w-5 h-5" />} Complete Setup
             </button>
           </motion.form>

@@ -16,6 +16,7 @@ export interface IUser extends Document {
   name: string;
   email: string;
   age?: number;
+  gender?: 'male' | 'female' | 'other';
   country?: string;
   avatar?: string;
   password?: string;
@@ -40,6 +41,7 @@ const userSchema = new Schema<IUser>(
     name: { type: String, required: true },
     email: { type: String, required: true, unique: true },
     age: { type: Number },
+    gender: { type: String, enum: ['male', 'female', 'other'] },
     country: { type: String },
     avatar: { type: String },
     password: { type: String }, // Optional if using Google Auth

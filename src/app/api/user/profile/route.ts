@@ -51,7 +51,7 @@ export async function PUT(req: Request) {
       return NextResponse.json({ error: 'Unauthorized' }, { status: 401 });
     }
 
-    const { name, dob, age, avatar } = await req.json();
+    const { name, dob, age, avatar, gender } = await req.json();
 
     let calculatedAge = age ? Number(age) : undefined;
     if (dob && dob.length === 8) {
@@ -82,6 +82,7 @@ export async function PUT(req: Request) {
     if (name) user.name = name;
     if (calculatedAge !== undefined) user.age = calculatedAge;
     if (avatar !== undefined) user.avatar = avatar; // Allow clearing avatar
+    if (gender) user.gender = gender;
 
     await user.save();
 
