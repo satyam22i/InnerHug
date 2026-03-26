@@ -139,7 +139,7 @@ export default function TermsConditions() {
                                 grievances by contacting our designated Grievance Officer:
                             </p>
                             <ul className="mt-3 space-y-1">
-                                <li><strong className="text-white/70">Name:</strong>Shivam Rawat</li>
+                                <li><strong className="text-white/70">Name:</strong> Shivam Rawat</li>
                                 <li><strong className="text-white/70">Email:</strong>{' '}
                                     <a href="mailto:shivam@innerhug.in" className="text-purple-400 hover:underline">
                                         shivam@innerhug.in

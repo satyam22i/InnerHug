@@ -59,7 +59,7 @@ export default function RefundCancellationPolicy() {
                 <section>
                     <h2 className="text-2xl font-semibold text-white mt-8 mb-4">5. Contact Us</h2>
                     <p>
-                        If you have any questions or concerns regarding our Refund and Cancellation Policy, or if you need to request a refund based on the criteria above, please contact our support team at:
+                        If you have any questions or concerns regarding our Refund and Cancellation Policy, or if you need to request a refund based on the criteria above, please contact our support team
                     </p>
                     <p className="mt-2 font-medium">
                         Email: <a href="mailto:shivam@innerhug.in" className="text-purple-400 hover:underline">shivam@innerhug.in</a>
