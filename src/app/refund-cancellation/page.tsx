@@ -1,9 +1,9 @@
 import type { Metadata } from 'next';
 
 export const metadata: Metadata = {
-  title: 'Refund & Cancellation Policy',
-  description: 'InnerHug offers a 7-day no-questions-asked refund policy. Learn about subscription cancellations, refund processing, and eligibility.',
-  alternates: { canonical: '/refund-cancellation' },
+    title: 'Refund & Cancellation Policy',
+    description: 'InnerHug offers a 7-day no-questions-asked refund policy. Learn about subscription cancellations, refund processing, and eligibility.',
+    alternates: { canonical: '/refund-cancellation' },
 };
 
 export default function RefundCancellationPolicy() {
@@ -62,7 +62,7 @@ export default function RefundCancellationPolicy() {
                         If you have any questions or concerns regarding our Refund and Cancellation Policy, or if you need to request a refund based on the criteria above, please contact our support team at:
                     </p>
                     <p className="mt-2 font-medium">
-                        Email: <a href="mailto:support@innerhug.in" className="text-purple-400 hover:underline">support@innerhug.in</a>
+                        Email: <a href="mailto:shivam@innerhug.in" className="text-purple-400 hover:underline">shivam@innerhug.in</a>
                     </p>
                 </section>
             </div>
