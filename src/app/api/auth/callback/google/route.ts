@@ -88,7 +88,7 @@ export async function GET(req: Request) {
     await checkAndDowngradeSubscription(user);
     await user.save();
 
-    const needsProfileCompletion = !user.age;
+    const needsProfileCompletion = !user.age || !user.gender;
 
     // 4. Issue JWT
     const token = signToken({

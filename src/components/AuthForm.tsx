@@ -27,6 +27,7 @@ export default function AuthForm() {
   const [successMsg, setSuccessMsg] = useState('');
 
   useEffect(() => {
+    if (!searchParams) return;
     const urlError = searchParams.get('error');
     const urlStep = searchParams.get('step');
 
