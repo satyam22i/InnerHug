@@ -19,7 +19,7 @@ export default function RefundCancellationPolicy() {
                 <section>
                     <h2 className="text-2xl font-semibold text-white mt-8 mb-4">1. Cancellations</h2>
                     <p>
-                        You can cancel your InnerHug premium subscription at any time through your account settings or by contacting our support team.
+                        You can cancel your InnerHug premium subscription at any time by contacting our support team.
                     </p>
                     <ul className="list-disc pl-5 mt-2 space-y-2">
                         <li><strong>Monthly Subscriptions:</strong> Cancellations will take effect at the end of your current billing cycle. You will continue to have access to premium features until the cycle ends.</li>
