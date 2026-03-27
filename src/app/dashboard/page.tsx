@@ -56,6 +56,36 @@ export default function Dashboard() {
         <div className="max-w-7xl mx-auto px-6 lg:px-8 h-20 flex items-center justify-between">
           <Link href="/" className="flex items-center gap-3 group">
             <img src="/logo.png" alt="InnerHug Logo" className="h-8 md:h-10 w-auto object-contain drop-shadow-md group-hover:scale-105 transition-transform duration-500" />
+            {userPlan === 'PRO' && (
+              <span style={{
+                fontSize: '10px',
+                fontWeight: 700,
+                letterSpacing: '0.08em',
+                fontStyle: 'italic',
+                background: 'linear-gradient(135deg, #f5c842 0%, #e8a800 40%, #ffd966 70%, #c8861a 100%)',
+                WebkitBackgroundClip: 'text',
+                WebkitTextFillColor: 'transparent',
+                backgroundClip: 'text',
+                textTransform: 'uppercase',
+                filter: 'drop-shadow(0 0 6px rgba(245,200,66,0.55))',
+                userSelect: 'none',
+              }}>Premium</span>
+            )}
+            {userPlan === 'CORE' && (
+              <span style={{
+                fontSize: '10px',
+                fontWeight: 700,
+                letterSpacing: '0.08em',
+                fontStyle: 'italic',
+                background: 'linear-gradient(135deg, #d4d4d4 0%, #a0a0a0 40%, #e8e8e8 70%, #909090 100%)',
+                WebkitBackgroundClip: 'text',
+                WebkitTextFillColor: 'transparent',
+                backgroundClip: 'text',
+                textTransform: 'uppercase',
+                filter: 'drop-shadow(0 0 5px rgba(200,200,200,0.45))',
+                userSelect: 'none',
+              }}>Premium</span>
+            )}
           </Link>
           <nav className="flex items-center gap-8">
             {userPlan !== 'PRO' && (
