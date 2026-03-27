@@ -55,7 +55,7 @@ export default function ProfileHeader() {
       const res = await fetch('/api/user/profile', {
         method: 'PUT',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ name: editName, age: editAge, avatar: editAvatar }),
+        body: JSON.stringify({ name: editName, avatar: editAvatar }),
       });
       if (res.ok) {
         const { user: updated } = await res.json();
@@ -184,9 +184,9 @@ export default function ProfileHeader() {
                       className="w-full bg-white/5 border border-white/10 rounded-xl py-2.5 px-4 text-white focus:outline-none focus:border-purple-500/50 text-sm font-light transition-all" />
                   </div>
                   <div>
-                    <label className="block text-xs font-semibold text-white/60 mb-2 uppercase tracking-wider">Age</label>
-                    <input type="number" required min="13" max="120" value={editAge} onChange={e => setEditAge(e.target.value)}
-                      className="w-full bg-white/5 border border-white/10 rounded-xl py-2.5 px-4 text-white focus:outline-none focus:border-purple-500/50 text-sm font-light transition-all" />
+                    <label className="block text-xs font-semibold text-white/60 mb-2 uppercase tracking-wider">Age (Read Only)</label>
+                    <input type="number" value={editAge} disabled
+                      className="w-full bg-white/5 border border-white/5 rounded-xl py-2.5 px-4 text-white/40 text-sm font-light cursor-not-allowed" />
                   </div>
                 </div>
 
