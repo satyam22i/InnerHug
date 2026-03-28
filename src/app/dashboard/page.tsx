@@ -9,20 +9,20 @@ import ProfileHeader from '@/components/ProfileHeader';
 
 export default function Dashboard() {
   const [showOnboarding, setShowOnboarding] = useState(false);
-  const [moods,     setMoods]     = useState<any[]>([]);
-  const [userPlan,  setUserPlan]  = useState<string>('FREE');
-  const [userName,  setUserName]  = useState<string>('Friend');
-  const [dailyTimeUsed,  setDailyTimeUsed]  = useState<number>(0);
-  const [dailyMessages,  setDailyMessages]  = useState<number>(0);
+  const [moods, setMoods] = useState<any[]>([]);
+  const [userPlan, setUserPlan] = useState<string>('FREE');
+  const [userName, setUserName] = useState<string>('Friend');
+  const [dailyTimeUsed, setDailyTimeUsed] = useState<number>(0);
+  const [dailyMessages, setDailyMessages] = useState<number>(0);
 
   useEffect(() => {
     fetch('/api/user/profile')
       .then(r => r.json())
       .then(data => {
-        if (data.name)                              setUserName(data.name);
-        if (data.plan)                              setUserPlan(data.plan);
+        if (data.name) setUserName(data.name);
+        if (data.plan) setUserPlan(data.plan);
         if (data.dailyTimeUsedMinutes !== undefined) setDailyTimeUsed(data.dailyTimeUsedMinutes);
-        if (data.dailyMessagesCount   !== undefined) setDailyMessages(data.dailyMessagesCount);
+        if (data.dailyMessagesCount !== undefined) setDailyMessages(data.dailyMessagesCount);
       })
       .catch(console.error);
 
@@ -32,7 +32,7 @@ export default function Dashboard() {
         if (data.moodEntries.length === 0) {
           setShowOnboarding(true);
         } else {
-          const last  = new Date(data.moodEntries[0].createdAt);
+          const last = new Date(data.moodEntries[0].createdAt);
           const today = new Date();
           if (last.toDateString() !== today.toDateString()) setShowOnboarding(true);
         }
@@ -104,7 +104,7 @@ export default function Dashboard() {
         {/* Welcome */}
         <div className="flex flex-col md:flex-row justify-between items-start md:items-center gap-8 mb-16">
           <motion.div initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.6 }}>
-            <h1 className="text-4xl md:text-5xl font-serif font-bold mb-3 text-white">Welcome back, {userName}.</h1>
+            <h1 className="text-4xl md:text-5xl font-serif font-bold mb-3 text-white">Welcome {userName}.</h1>
             <p className="text-purple-200/80 text-lg md:text-xl font-light tracking-wide">Your peaceful space is ready for you.</p>
           </motion.div>
           <motion.div initial={{ opacity: 0, scale: 0.95 }} animate={{ opacity: 1, scale: 1 }} transition={{ duration: 0.6, delay: 0.2 }}
