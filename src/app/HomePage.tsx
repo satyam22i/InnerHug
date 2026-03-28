@@ -28,14 +28,14 @@ function timeAgo(d: string) {
 
 // ─── Staggered Floating Post Card ────────────────────────────────────────────
 
-const ROTATIONS   = [-4, 0, 3];
-const Y_OFFSETS   = [24, 0, 16];
+const ROTATIONS = [-4, 0, 3];
+const Y_OFFSETS = [24, 0, 16];
 
 // Fallback placeholder cards when no real posts yet
 const PLACEHOLDER_POSTS = [
-  { content: "Sometimes I just need to say it out loud without anyone knowing it's me…",  likeCount: 14, upvoteCount: 9,  commentCount: 3 },
+  { content: "Sometimes I just need to say it out loud without anyone knowing it's me…", likeCount: 14, upvoteCount: 9, commentCount: 3 },
   { content: "Today was really hard. I don't know how to explain it to anyone around me.", likeCount: 31, upvoteCount: 22, commentCount: 7 },
-  { content: "Feeling lost but also strangely okay with it. Anyone else?",                likeCount: 8,  upvoteCount: 5,  commentCount: 2 },
+  { content: "Feeling lost but also strangely okay with it. Anyone else?", likeCount: 8, upvoteCount: 5, commentCount: 2 },
 ];
 
 function FloatingCard({
@@ -91,7 +91,7 @@ function AnonymousFeatureSection() {
   const [posts, setPosts] = useState<PublicPost[]>([]);
 
   useEffect(() => {
-    fetch('/api/posts/public').then(r => r.json()).then(d => { if (d.posts) setPosts(d.posts); }).catch(() => {});
+    fetch('/api/posts/public').then(r => r.json()).then(d => { if (d.posts) setPosts(d.posts); }).catch(() => { });
   }, []);
 
   const displayPosts = posts.length >= 3
@@ -281,7 +281,7 @@ export default function LandingPage() {
             transition={{ duration: 1, delay: 0.5 }}
             className="text-sm md:text-base text-white/50 max-w-2xl mb-12 font-light leading-relaxed tracking-wide drop-shadow-lg"
           >
-            India&apos;s most empathetic AI mental wellness companion — available 24/7 for emotional support and anxiety relief.
+            India&apos;s most empathetic AI mental wellness companion available 24/7 for emotional support and anxiety relief.
           </motion.p>
 
           <motion.div
@@ -303,9 +303,9 @@ export default function LandingPage() {
         {/* Feature Cards */}
         <div className="grid grid-cols-1 md:grid-cols-3 gap-6 mt-32 w-full max-w-6xl z-20">
           {[
-            { title: "Buddy",  desc: "A chilled friend who listens. Relatable and perfect for everyday venting.",        icon: Heart,       color: "text-emerald-300 border-emerald-400/40 bg-emerald-500/20 shadow-emerald-900/40" },
-            { title: "Sage",   desc: "Deep wisdom citing the Gita and Upanishads to find profound peace in chaos.",      icon: Sprout,      color: "text-orange-300 border-orange-400/40 bg-orange-500/20 shadow-orange-900/40"  },
-            { title: "Mother", desc: "Non-judgmental, unconditional care when you just need to feel safe.",              icon: ShieldCheck, color: "text-rose-300 border-rose-400/40 bg-rose-500/20 shadow-rose-900/40"          },
+            { title: "Buddy", desc: "A chilled friend who listens. Relatable and perfect for everyday venting.", icon: Heart, color: "text-emerald-300 border-emerald-400/40 bg-emerald-500/20 shadow-emerald-900/40" },
+            { title: "Sage", desc: "Deep wisdom citing the Gita and Upanishads to find profound peace in chaos.", icon: Sprout, color: "text-orange-300 border-orange-400/40 bg-orange-500/20 shadow-orange-900/40" },
+            { title: "Mother", desc: "Non-judgmental, unconditional care when you just need to feel safe.", icon: ShieldCheck, color: "text-rose-300 border-rose-400/40 bg-rose-500/20 shadow-rose-900/40" },
           ].map((feature, i) => (
             <motion.div
               key={i}
