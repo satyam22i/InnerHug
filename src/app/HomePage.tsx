@@ -8,6 +8,7 @@ import {
   Feather, Ghost, ArrowUp, MessageCircle, Lock, EyeOff,
 } from 'lucide-react';
 import GlobalHeader from '@/components/GlobalHeader';
+import FAQSection from '@/components/FAQSection';
 
 // ─── Types ───────────────────────────────────────────────────────────────────
 
@@ -326,6 +327,9 @@ export default function LandingPage() {
 
       {/* ─── Anonymous Spotlight ─────────────────────────────────────────── */}
       <AnonymousFeatureSection />
+
+      {/* ─── FAQ Section ──────────────────────────────────────────────────── */}
+      <FAQSection />
 
     </div>
   );
