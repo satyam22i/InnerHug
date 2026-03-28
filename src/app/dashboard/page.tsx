@@ -104,7 +104,7 @@ export default function Dashboard() {
         {/* Welcome */}
         <div className="flex flex-col md:flex-row justify-between items-start md:items-center gap-8 mb-16">
           <motion.div initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.6 }}>
-            <h1 className="text-4xl md:text-5xl font-serif font-bold mb-3 text-white">Welcome back.</h1>
+            <h1 className="text-4xl md:text-5xl font-serif font-bold mb-3 text-white">Welcome back, {userName}.</h1>
             <p className="text-purple-200/80 text-lg md:text-xl font-light tracking-wide">Your peaceful space is ready for you.</p>
           </motion.div>
           <motion.div initial={{ opacity: 0, scale: 0.95 }} animate={{ opacity: 1, scale: 1 }} transition={{ duration: 0.6, delay: 0.2 }}
