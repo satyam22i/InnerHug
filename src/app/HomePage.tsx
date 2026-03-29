@@ -305,7 +305,7 @@ export default function LandingPage() {
         <div className="grid grid-cols-1 md:grid-cols-3 gap-6 mt-32 w-full max-w-6xl z-20">
           {([
             { title: "Buddy", desc: "A chilled friend who listens. Relatable and perfect for everyday venting.", img: "/Buddy.png", color: "text-emerald-300 border-emerald-400/40 bg-emerald-500/20 shadow-emerald-900/40", glowRGB: "168, 85, 247" }, // Purple
-            { title: "Sage", desc: "Deep wisdom citing the Gita and Upanishads to find profound peace in chaos.", img: "/Sage.png", color: "text-orange-300 border-orange-400/40 bg-orange-500/20 shadow-orange-900/40", glowRGB: "59, 130, 246" }, // Blue
+            { title: "Sage", desc: "Deep scriptural wisdom to anchor peace in chaos.", img: "/Sage.png", color: "text-orange-300 border-orange-400/40 bg-orange-500/20 shadow-orange-900/40", glowRGB: "59, 130, 246" }, // Blue
             { title: "Mother", desc: "Non-judgmental, unconditional care when you just need to feel safe.", img: "/Mother.png", color: "text-rose-300 border-rose-400/40 bg-rose-500/20 shadow-rose-900/40", glowRGB: "255, 255, 255" }, // White
           ] as const).map((feature, i) => (
             <motion.div
