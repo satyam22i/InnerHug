@@ -304,9 +304,9 @@ export default function LandingPage() {
         {/* Feature Cards */}
         <div className="grid grid-cols-1 md:grid-cols-3 gap-6 mt-32 w-full max-w-6xl z-20">
           {([
-            { title: "Buddy", desc: "A chilled friend who listens. Relatable and perfect for everyday venting.", img: "/Buddy.png", color: "text-emerald-300 border-emerald-400/40 bg-emerald-500/20 shadow-emerald-900/40", glow: "rgba(52,211,153,0.25)" },
-            { title: "Sage", desc: "Deep wisdom citing the Gita and Upanishads to find profound peace in chaos.", img: "/Sage.png", color: "text-orange-300 border-orange-400/40 bg-orange-500/20 shadow-orange-900/40", glow: "rgba(251,146,60,0.25)" },
-            { title: "Mother", desc: "Non-judgmental, unconditional care when you just need to feel safe.", img: "/Mother.png", color: "text-rose-300 border-rose-400/40 bg-rose-500/20 shadow-rose-900/40", glow: "rgba(251,113,133,0.25)" },
+            { title: "Buddy", desc: "A chilled friend who listens. Relatable and perfect for everyday venting.", img: "/Buddy.png", color: "text-emerald-300 border-emerald-400/40 bg-emerald-500/20 shadow-emerald-900/40", glowRGB: "168, 85, 247" }, // Purple
+            { title: "Sage", desc: "Deep wisdom citing the Gita and Upanishads to find profound peace in chaos.", img: "/Sage.png", color: "text-orange-300 border-orange-400/40 bg-orange-500/20 shadow-orange-900/40", glowRGB: "59, 130, 246" }, // Blue
+            { title: "Mother", desc: "Non-judgmental, unconditional care when you just need to feel safe.", img: "/Mother.png", color: "text-rose-300 border-rose-400/40 bg-rose-500/20 shadow-rose-900/40", glowRGB: "255, 255, 255" }, // White
           ] as const).map((feature, i) => (
             <motion.div
               key={i}
@@ -314,28 +314,26 @@ export default function LandingPage() {
               whileInView={{ opacity: 1, y: 0 }}
               viewport={{ once: true, margin: "-100px" }}
               transition={{ duration: 0.8, delay: i * 0.2 }}
-              className={`group p-8 md:p-10 rounded-[2.5rem] bg-white/[0.05] border backdrop-blur-xl hover:bg-white/[0.08] transition-all duration-500 shadow-2xl hover:-translate-y-2 ${feature.color} relative overflow-hidden`}
+              className={`group p-8 md:p-10 rounded-[2.5rem] bg-white/[0.02] border border-white/5 backdrop-blur-xl hover:bg-white/[0.04] hover:border-white/10 transition-all duration-500 shadow-[0_10px_40px_-10px_rgba(var(--glow-rgb),0.2)] hover:shadow-[0_0_60px_rgba(var(--glow-rgb),0.4)] hover:-translate-y-2 relative overflow-hidden min-h-[360px] flex flex-col justify-end`}
+              style={{ '--glow-rgb': feature.glowRGB } as React.CSSProperties}
             >
-              {/* Persona avatar with bg-removal effect */}
-              <div
-                className="relative w-24 h-24 rounded-[1.8rem] mb-6 overflow-hidden group-hover:scale-105 transition-transform duration-500 shadow-2xl"
-                style={{ boxShadow: `0 0 32px ${feature.glow}` }}
-              >
+              {/* Full transparent background image */}
+              <div className="absolute inset-0 z-0 opacity-30 group-hover:opacity-60 group-hover:scale-105 transition-all duration-700 ease-in-out">
                 <Image
                   src={feature.img}
                   alt={feature.title}
                   fill
-                  className="object-cover object-top"
-                  style={{
-                    filter: 'contrast(1.05) brightness(1.08)',
-                    mixBlendMode: 'luminosity',
-                  }}
+                  className="object-cover object-center"
+                  style={{ mixBlendMode: 'luminosity' }}
                 />
-                {/* Colored tint overlay to brand-match */}
-                <div className="absolute inset-0 rounded-[1.8rem]" style={{ background: `radial-gradient(circle at 60% 40%, transparent 40%, ${feature.glow} 100%)` }} />
+                <div className="absolute inset-0 bg-gradient-to-t from-[#0a0710] via-[#0a0710]/50 to-transparent" />
+                <div className="absolute inset-0" style={{ background: `radial-gradient(circle at top right, rgba(${feature.glowRGB}, 0.5), transparent 70%)`, opacity: 0.5 }} />
               </div>
-              <h3 className="text-3xl font-serif font-bold text-white mb-4 drop-shadow-md tracking-wide">{feature.title}</h3>
-              <p className="text-white/80 text-lg font-light leading-relaxed group-hover:text-white transition-colors">{feature.desc}</p>
+
+              <div className="relative z-10 pt-16">
+                <h3 className="text-3xl font-serif font-bold text-white mb-4 drop-shadow-md tracking-wide">{feature.title}</h3>
+                <p className="text-white/80 text-lg font-light leading-relaxed group-hover:text-white transition-colors">{feature.desc}</p>
+              </div>
             </motion.div>
           ))}
         </div>

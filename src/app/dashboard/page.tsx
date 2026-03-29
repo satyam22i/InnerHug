@@ -198,81 +198,108 @@ export default function Dashboard() {
           <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
 
             {/* Buddy */}
-            <Link href="/chat?persona=BUDDY" className="block bg-gradient-to-b from-white/[0.05] to-transparent border border-white/10 rounded-[2rem] p-8 relative overflow-hidden group hover:border-emerald-500/30 transition-all duration-500 shadow-xl cursor-pointer">
-              <div className="absolute -top-10 -right-10 p-4 opacity-5 group-hover:opacity-10 transition-opacity duration-500 text-emerald-400"><Sparkles className="w-40 h-40" /></div>
-              {/* Buddy image with bg-removal */}
-              <div className="relative w-20 h-20 rounded-2xl overflow-hidden mb-6 shadow-[0_0_24px_rgba(52,211,153,0.2)] group-hover:scale-105 transition-transform duration-500">
-                <Image src="/Buddy.png" alt="Buddy" fill className="object-cover object-top" style={{ filter: 'contrast(1.1) brightness(1.1)', mixBlendMode: 'luminosity' }} />
-                <div className="absolute inset-0 bg-gradient-to-br from-emerald-400/10 to-green-600/10 rounded-2xl" />
+            <Link href="/chat?persona=BUDDY" className="block bg-white/[0.02] border border-white/5 rounded-[2rem] p-8 relative overflow-hidden group hover:border-emerald-500/30 transition-all duration-500 shadow-[0_0_30px_rgba(168,85,247,0.15)] hover:shadow-[0_0_60px_rgba(168,85,247,0.4)] cursor-pointer min-h-[320px] flex flex-col justify-end">
+              {/* Buddy full background */}
+              <div className="absolute inset-0 z-0 opacity-20 group-hover:opacity-40 group-hover:scale-105 transition-all duration-700">
+                <Image src="/Buddy.png" alt="Buddy" fill className="object-cover object-center" style={{ mixBlendMode: 'luminosity' }} />
+                <div className="absolute inset-0 bg-gradient-to-t from-[#0a0710] via-[#0a0710]/60 to-transparent" />
+                <div className="absolute inset-0 bg-emerald-500/5" />
               </div>
-              <h3 className="text-2xl font-serif font-bold text-white/90 mb-3 tracking-wide">Buddy</h3>
-              <p className="text-purple-200/70 text-[15px] font-light leading-relaxed mb-6">A chilled friend to talk to. Relatable, comforting, and always here to just listen.</p>
-              <span className="inline-flex items-center gap-2 px-4 py-1.5 rounded-full bg-emerald-500/10 text-emerald-300 text-xs font-bold uppercase tracking-widest border border-emerald-500/20">
-                <span className="w-1.5 h-1.5 rounded-full bg-emerald-400 animate-pulse" /> Available
-              </span>
+              
+              <div className="relative z-10 pt-16">
+                <h3 className="text-2xl font-serif font-bold text-white/90 mb-3 tracking-wide drop-shadow-md">Buddy</h3>
+                <p className="text-purple-200/80 text-[15px] font-light leading-relaxed mb-6 group-hover:text-white transition-colors">A chilled friend to talk to. Relatable, comforting, and always here to just listen.</p>
+                <div className="mt-auto">
+                  <span className="inline-flex items-center gap-2 px-4 py-1.5 rounded-full bg-emerald-500/10 text-emerald-300 text-xs font-bold uppercase tracking-widest border border-emerald-500/20 backdrop-blur-sm">
+                    <span className="w-1.5 h-1.5 rounded-full bg-emerald-400 animate-pulse" /> Available
+                  </span>
+                </div>
+              </div>
             </Link>
 
             {/* Sage */}
             {userPlan === 'FREE' ? (
-              <div className="bg-gradient-to-b from-white/[0.02] to-transparent border border-white/5 rounded-[2rem] p-8 relative overflow-hidden group hover:border-orange-500/30 transition-all duration-500 shadow-xl">
-                <div className="absolute inset-0 bg-[#0a0710]/60 backdrop-blur-[4px] z-10 flex flex-col items-center justify-center opacity-0 group-hover:opacity-100 transition-all duration-500 rounded-[2rem]">
+              <div className="bg-white/[0.02] border border-white/5 rounded-[2rem] p-8 relative overflow-hidden group hover:border-orange-500/30 transition-all duration-500 shadow-[0_0_30px_rgba(59,130,246,0.15)] hover:shadow-[0_0_50px_rgba(59,130,246,0.3)] min-h-[320px] flex flex-col justify-end">
+                <div className="absolute inset-0 bg-[#0a0710]/80 backdrop-blur-[2px] z-20 flex flex-col items-center justify-center opacity-0 group-hover:opacity-100 transition-all duration-500 rounded-[2rem]">
                   <Link href="/pricing" className="px-6 py-3 bg-white text-black text-sm font-bold rounded-xl mb-3 hover:bg-gray-200 transition-colors shadow-xl">Unlock Core</Link>
                   <span className="text-xs text-orange-200/70 font-medium tracking-wide">Experience wisdom</span>
                 </div>
-                <div className="absolute -top-10 -right-10 p-4 opacity-5 text-orange-400"><Zap className="w-40 h-40" /></div>
-                {/* Sage image dimmed (locked) */}
-                <div className="relative w-20 h-20 rounded-2xl overflow-hidden mb-6 opacity-40 group-hover:scale-95 transition-transform">
-                  <Image src="/Sage.png" alt="Sage" fill className="object-cover object-top" style={{ filter: 'contrast(1.0) brightness(0.8) grayscale(0.4)', mixBlendMode: 'luminosity' }} />
+                
+                {/* Sage full background (locked) */}
+                <div className="absolute inset-0 z-0 opacity-10 group-hover:opacity-5 transition-all duration-700">
+                  <Image src="/Sage.png" alt="Sage" fill className="object-cover object-center" style={{ filter: 'grayscale(1)', mixBlendMode: 'luminosity' }} />
+                  <div className="absolute inset-0 bg-gradient-to-t from-[#0a0710] via-[#0a0710]/80 to-transparent" />
                 </div>
-                <h3 className="text-2xl font-serif font-bold text-gray-500 mb-3 tracking-wide">Sage</h3>
-                <p className="text-gray-600 text-[15px] font-light leading-relaxed mb-6 line-clamp-3">Profound guidance drawing from the timeless wisdom of the Bhagavad Gita and ancient philosophies.</p>
-                <span className="inline-flex items-center gap-2 px-4 py-1.5 rounded-full bg-white/5 text-gray-500 text-xs font-bold uppercase tracking-widest border border-white/10">Core Plan Required</span>
+
+                <div className="relative z-10 pt-16">
+                  <h3 className="text-2xl font-serif font-bold text-gray-500 mb-3 tracking-wide drop-shadow-md">Sage</h3>
+                  <p className="text-gray-600 text-[15px] font-light leading-relaxed mb-6 line-clamp-3">Profound guidance drawing from the timeless wisdom of the Bhagavad Gita and ancient philosophies.</p>
+                  <div className="mt-auto">
+                    <span className="inline-flex items-center gap-2 px-4 py-1.5 rounded-full bg-white/5 text-gray-500 text-xs font-bold uppercase tracking-widest border border-white/10 backdrop-blur-sm">Core Plan Required</span>
+                  </div>
+                </div>
               </div>
             ) : (
-              <Link href="/chat?persona=SAGE" className="block bg-gradient-to-b from-white/[0.05] to-transparent border border-white/10 rounded-[2rem] p-8 relative overflow-hidden group hover:border-orange-500/30 transition-all duration-500 shadow-xl cursor-pointer">
-                <div className="absolute -top-10 -right-10 p-4 opacity-5 group-hover:opacity-10 transition-opacity duration-500 text-orange-400"><Zap className="w-40 h-40" /></div>
-                {/* Sage image with bg-removal */}
-                <div className="relative w-20 h-20 rounded-2xl overflow-hidden mb-6 shadow-[0_0_24px_rgba(251,146,60,0.2)] group-hover:scale-105 transition-transform duration-500">
-                  <Image src="/Sage.png" alt="Sage" fill className="object-cover object-top" style={{ filter: 'contrast(1.1) brightness(1.1)', mixBlendMode: 'luminosity' }} />
-                  <div className="absolute inset-0 bg-gradient-to-br from-orange-400/10 to-yellow-600/10 rounded-2xl" />
+              <Link href="/chat?persona=SAGE" className="block bg-white/[0.02] border border-white/5 rounded-[2rem] p-8 relative overflow-hidden group hover:border-orange-500/30 transition-all duration-500 shadow-[0_0_30px_rgba(59,130,246,0.15)] hover:shadow-[0_0_60px_rgba(59,130,246,0.4)] cursor-pointer min-h-[320px] flex flex-col justify-end">
+                {/* Sage full background */}
+                <div className="absolute inset-0 z-0 opacity-20 group-hover:opacity-40 group-hover:scale-105 transition-all duration-700">
+                  <Image src="/Sage.png" alt="Sage" fill className="object-cover object-center" style={{ mixBlendMode: 'luminosity' }} />
+                  <div className="absolute inset-0 bg-gradient-to-t from-[#0a0710] via-[#0a0710]/60 to-transparent" />
+                  <div className="absolute inset-0 bg-orange-500/5" />
                 </div>
-                <h3 className="text-2xl font-serif font-bold text-white/90 mb-3 tracking-wide">Sage</h3>
-                <p className="text-purple-200/70 text-[15px] font-light leading-relaxed mb-6 line-clamp-3">Profound guidance drawing from the timeless wisdom of the Bhagavad Gita and ancient philosophies.</p>
-                <span className="inline-flex items-center gap-2 px-4 py-1.5 rounded-full bg-orange-500/10 text-orange-300 text-xs font-bold uppercase tracking-widest border border-orange-500/20">
-                  <span className="w-1.5 h-1.5 rounded-full bg-orange-400 animate-pulse" /> Available
-                </span>
+                
+                <div className="relative z-10 pt-16">
+                  <h3 className="text-2xl font-serif font-bold text-white/90 mb-3 tracking-wide drop-shadow-md">Sage</h3>
+                  <p className="text-purple-200/80 text-[15px] font-light leading-relaxed mb-6 line-clamp-3 group-hover:text-white transition-colors">Profound guidance drawing from the timeless wisdom of the Bhagavad Gita and ancient philosophies.</p>
+                  <div className="mt-auto">
+                    <span className="inline-flex items-center gap-2 px-4 py-1.5 rounded-full bg-orange-500/10 text-orange-300 text-xs font-bold uppercase tracking-widest border border-orange-500/20 backdrop-blur-sm">
+                      <span className="w-1.5 h-1.5 rounded-full bg-orange-400 animate-pulse" /> Available
+                    </span>
+                  </div>
+                </div>
               </Link>
             )}
 
             {/* Mother */}
             {userPlan === 'FREE' ? (
-              <div className="bg-gradient-to-b from-white/[0.02] to-transparent border border-white/5 rounded-[2rem] p-8 relative overflow-hidden group hover:border-rose-500/30 transition-all duration-500 shadow-xl">
-                <div className="absolute inset-0 bg-[#0a0710]/60 backdrop-blur-[4px] z-10 flex flex-col items-center justify-center opacity-0 group-hover:opacity-100 transition-all duration-500 rounded-[2rem]">
+              <div className="bg-white/[0.02] border border-white/5 rounded-[2rem] p-8 relative overflow-hidden group hover:border-rose-500/30 transition-all duration-500 shadow-[0_0_30px_rgba(255,255,255,0.1)] hover:shadow-[0_0_50px_rgba(255,255,255,0.3)] min-h-[320px] flex flex-col justify-end">
+                <div className="absolute inset-0 bg-[#0a0710]/80 backdrop-blur-[2px] z-20 flex flex-col items-center justify-center opacity-0 group-hover:opacity-100 transition-all duration-500 rounded-[2rem]">
                   <Link href="/pricing" className="px-6 py-3 bg-white text-black text-sm font-bold rounded-xl mb-3 hover:bg-gray-200 transition-colors shadow-xl">Unlock Core</Link>
                   <span className="text-xs text-rose-200/70 font-medium tracking-wide">Experience deep care</span>
                 </div>
-                <div className="absolute -top-10 -right-10 p-4 opacity-5 text-rose-400"><Heart className="w-40 h-40" /></div>
-                {/* Mother image dimmed (locked) */}
-                <div className="relative w-20 h-20 rounded-2xl overflow-hidden mb-6 opacity-40 group-hover:scale-95 transition-transform">
-                  <Image src="/Mother.png" alt="Mother" fill className="object-cover object-top" style={{ filter: 'contrast(1.0) brightness(0.8) grayscale(0.4)', mixBlendMode: 'luminosity' }} />
+
+                {/* Mother full background (locked) */}
+                <div className="absolute inset-0 z-0 opacity-10 group-hover:opacity-5 transition-all duration-700">
+                  <Image src="/Mother.png" alt="Mother" fill className="object-cover object-center" style={{ filter: 'grayscale(1)', mixBlendMode: 'luminosity' }} />
+                  <div className="absolute inset-0 bg-gradient-to-t from-[#0a0710] via-[#0a0710]/80 to-transparent" />
                 </div>
-                <h3 className="text-2xl font-serif font-bold text-gray-500 mb-3 tracking-wide">Mother</h3>
-                <p className="text-gray-600 text-[15px] font-light leading-relaxed mb-6 line-clamp-3">Unconditional support and non-judgmental comfort when you just need a warm hug for your mind.</p>
-                <span className="inline-flex items-center gap-2 px-4 py-1.5 rounded-full bg-white/5 text-gray-500 text-xs font-bold uppercase tracking-widest border border-white/10">Core Plan Required</span>
+
+                <div className="relative z-10 pt-16">
+                  <h3 className="text-2xl font-serif font-bold text-gray-500 mb-3 tracking-wide drop-shadow-md">Mother</h3>
+                  <p className="text-gray-600 text-[15px] font-light leading-relaxed mb-6 line-clamp-3">Unconditional support and non-judgmental comfort when you just need a warm hug for your mind.</p>
+                  <div className="mt-auto">
+                    <span className="inline-flex items-center gap-2 px-4 py-1.5 rounded-full bg-white/5 text-gray-500 text-xs font-bold uppercase tracking-widest border border-white/10 backdrop-blur-sm">Core Plan Required</span>
+                  </div>
+                </div>
               </div>
             ) : (
-              <Link href="/chat?persona=MOTHER" className="block bg-gradient-to-b from-white/[0.05] to-transparent border border-white/10 rounded-[2rem] p-8 relative overflow-hidden group hover:border-rose-500/30 transition-all duration-500 shadow-xl cursor-pointer">
-                <div className="absolute -top-10 -right-10 p-4 opacity-5 group-hover:opacity-10 transition-opacity duration-500 text-rose-400"><Heart className="w-40 h-40" /></div>
-                {/* Mother image with bg-removal */}
-                <div className="relative w-20 h-20 rounded-2xl overflow-hidden mb-6 shadow-[0_0_24px_rgba(251,113,133,0.2)] group-hover:scale-105 transition-transform duration-500">
-                  <Image src="/Mother.png" alt="Mother" fill className="object-cover object-top" style={{ filter: 'contrast(1.1) brightness(1.1)', mixBlendMode: 'luminosity' }} />
-                  <div className="absolute inset-0 bg-gradient-to-br from-pink-400/10 to-rose-600/10 rounded-2xl" />
+              <Link href="/chat?persona=MOTHER" className="block bg-white/[0.02] border border-white/5 rounded-[2rem] p-8 relative overflow-hidden group hover:border-rose-500/30 transition-all duration-500 shadow-[0_0_30px_rgba(255,255,255,0.1)] hover:shadow-[0_0_60px_rgba(255,255,255,0.35)] cursor-pointer min-h-[320px] flex flex-col justify-end">
+                {/* Mother full background */}
+                <div className="absolute inset-0 z-0 opacity-20 group-hover:opacity-40 group-hover:scale-105 transition-all duration-700">
+                  <Image src="/Mother.png" alt="Mother" fill className="object-cover object-center" style={{ mixBlendMode: 'luminosity' }} />
+                  <div className="absolute inset-0 bg-gradient-to-t from-[#0a0710] via-[#0a0710]/60 to-transparent" />
+                  <div className="absolute inset-0 bg-rose-500/5" />
                 </div>
-                <h3 className="text-2xl font-serif font-bold text-white/90 mb-3 tracking-wide">Mother</h3>
-                <p className="text-purple-200/70 text-[15px] font-light leading-relaxed mb-6 line-clamp-3">Unconditional support and non-judgmental comfort when you just need a warm hug for your mind.</p>
-                <span className="inline-flex items-center gap-2 px-4 py-1.5 rounded-full bg-rose-500/10 text-rose-300 text-xs font-bold uppercase tracking-widest border border-rose-500/20">
-                  <span className="w-1.5 h-1.5 rounded-full bg-rose-400 animate-pulse" /> Available
-                </span>
+                
+                <div className="relative z-10 pt-16">
+                  <h3 className="text-2xl font-serif font-bold text-white/90 mb-3 tracking-wide drop-shadow-md">Mother</h3>
+                  <p className="text-purple-200/80 text-[15px] font-light leading-relaxed mb-6 line-clamp-3 group-hover:text-white transition-colors">Unconditional support and non-judgmental comfort when you just need a warm hug for your mind.</p>
+                  <div className="mt-auto">
+                    <span className="inline-flex items-center gap-2 px-4 py-1.5 rounded-full bg-rose-500/10 text-rose-300 text-xs font-bold uppercase tracking-widest border border-rose-500/20 backdrop-blur-sm">
+                      <span className="w-1.5 h-1.5 rounded-full bg-rose-400 animate-pulse" /> Available
+                    </span>
+                  </div>
+                </div>
               </Link>
             )}
           </div>
