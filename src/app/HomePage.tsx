@@ -3,6 +3,7 @@
 import { useEffect, useState } from 'react';
 import { motion } from 'framer-motion';
 import Link from 'next/link';
+import Image from 'next/image';
 import {
   Heart, Sparkles, Sprout, ShieldCheck, ArrowRight,
   Feather, Ghost, ArrowUp, MessageCircle, Lock, EyeOff,
@@ -302,21 +303,36 @@ export default function LandingPage() {
 
         {/* Feature Cards */}
         <div className="grid grid-cols-1 md:grid-cols-3 gap-6 mt-32 w-full max-w-6xl z-20">
-          {[
-            { title: "Buddy", desc: "A chilled friend who listens. Relatable and perfect for everyday venting.", icon: Heart, color: "text-emerald-300 border-emerald-400/40 bg-emerald-500/20 shadow-emerald-900/40" },
-            { title: "Sage", desc: "Deep wisdom citing the Gita and Upanishads to find profound peace in chaos.", icon: Sprout, color: "text-orange-300 border-orange-400/40 bg-orange-500/20 shadow-orange-900/40" },
-            { title: "Mother", desc: "Non-judgmental, unconditional care when you just need to feel safe.", icon: ShieldCheck, color: "text-rose-300 border-rose-400/40 bg-rose-500/20 shadow-rose-900/40" },
-          ].map((feature, i) => (
+          {([
+            { title: "Buddy", desc: "A chilled friend who listens. Relatable and perfect for everyday venting.", img: "/Buddy.png", color: "text-emerald-300 border-emerald-400/40 bg-emerald-500/20 shadow-emerald-900/40", glow: "rgba(52,211,153,0.25)" },
+            { title: "Sage", desc: "Deep wisdom citing the Gita and Upanishads to find profound peace in chaos.", img: "/Sage.png", color: "text-orange-300 border-orange-400/40 bg-orange-500/20 shadow-orange-900/40", glow: "rgba(251,146,60,0.25)" },
+            { title: "Mother", desc: "Non-judgmental, unconditional care when you just need to feel safe.", img: "/Mother.png", color: "text-rose-300 border-rose-400/40 bg-rose-500/20 shadow-rose-900/40", glow: "rgba(251,113,133,0.25)" },
+          ] as const).map((feature, i) => (
             <motion.div
               key={i}
               initial={{ opacity: 0, y: 40 }}
               whileInView={{ opacity: 1, y: 0 }}
               viewport={{ once: true, margin: "-100px" }}
               transition={{ duration: 0.8, delay: i * 0.2 }}
-              className={`group p-8 md:p-10 rounded-[2.5rem] bg-white/[0.05] border backdrop-blur-xl hover:bg-white/[0.08] transition-all duration-500 shadow-2xl hover:-translate-y-2 ${feature.color}`}
+              className={`group p-8 md:p-10 rounded-[2.5rem] bg-white/[0.05] border backdrop-blur-xl hover:bg-white/[0.08] transition-all duration-500 shadow-2xl hover:-translate-y-2 ${feature.color} relative overflow-hidden`}
             >
-              <div className="w-16 h-16 rounded-[1.5rem] flex items-center justify-center mb-6 border border-white/10 bg-white/10 shadow-inner group-hover:scale-110 transition-transform duration-500">
-                <feature.icon className="w-8 h-8 drop-shadow-md text-white" />
+              {/* Persona avatar with bg-removal effect */}
+              <div
+                className="relative w-24 h-24 rounded-[1.8rem] mb-6 overflow-hidden group-hover:scale-105 transition-transform duration-500 shadow-2xl"
+                style={{ boxShadow: `0 0 32px ${feature.glow}` }}
+              >
+                <Image
+                  src={feature.img}
+                  alt={feature.title}
+                  fill
+                  className="object-cover object-top"
+                  style={{
+                    filter: 'contrast(1.05) brightness(1.08)',
+                    mixBlendMode: 'luminosity',
+                  }}
+                />
+                {/* Colored tint overlay to brand-match */}
+                <div className="absolute inset-0 rounded-[1.8rem]" style={{ background: `radial-gradient(circle at 60% 40%, transparent 40%, ${feature.glow} 100%)` }} />
               </div>
               <h3 className="text-3xl font-serif font-bold text-white mb-4 drop-shadow-md tracking-wide">{feature.title}</h3>
               <p className="text-white/80 text-lg font-light leading-relaxed group-hover:text-white transition-colors">{feature.desc}</p>

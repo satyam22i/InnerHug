@@ -4,6 +4,7 @@ import { useState, useRef, useEffect } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
 import { Send, Loader2, ArrowLeft, ShieldAlert, Trash2 } from 'lucide-react';
 import Link from 'next/link';
+import Image from 'next/image';
 import ProfileHeader from '@/components/ProfileHeader';
 
 type Message = {
@@ -12,9 +13,9 @@ type Message = {
 };
 
 const personas = [
-  { id: 'BUDDY', name: 'Buddy', color: 'from-green-400 to-emerald-600', activeBg: 'bg-emerald-500/10 border-emerald-500/30', isPremium: false },
-  { id: 'SAGE', name: 'Sage', color: 'from-orange-400 to-yellow-600', activeBg: 'bg-orange-500/10 border-orange-500/30', isPremium: true },
-  { id: 'MOTHER', name: 'Mother', color: 'from-pink-400 to-rose-600', activeBg: 'bg-rose-500/10 border-rose-500/30', isPremium: true },
+  { id: 'BUDDY', name: 'Buddy', img: '/Buddy.png', color: 'from-green-400 to-emerald-600', activeBg: 'bg-emerald-500/10 border-emerald-500/30', isPremium: false },
+  { id: 'SAGE', name: 'Sage', img: '/Sage.png', color: 'from-orange-400 to-yellow-600', activeBg: 'bg-orange-500/10 border-orange-500/30', isPremium: true },
+  { id: 'MOTHER', name: 'Mother', img: '/Mother.png', color: 'from-pink-400 to-rose-600', activeBg: 'bg-rose-500/10 border-rose-500/30', isPremium: true },
 ];
 
 export default function ChatPage() {
@@ -219,8 +220,15 @@ export default function ChatPage() {
                 onClick={() => handlePersonaChange(p.id)}
                 className={`w-full flex items-center gap-4 p-3 rounded-2xl transition-all duration-300 border ${activePersona === p.id ? p.activeBg + ' shadow-lg shadow-black/20' : 'border-transparent hover:bg-white/5 hover:border-white/10'}`}
               >
-                <div className={`w-12 h-12 rounded-2xl bg-gradient-to-br ${p.color} flex items-center justify-center font-bold shadow-inner flex-shrink-0 text-white`}>
-                  {p.name[0]}
+                {/* Persona image with bg-removal effect */}
+                <div className={`relative w-12 h-12 rounded-2xl overflow-hidden flex-shrink-0 bg-gradient-to-br ${p.color}`}>
+                  <Image
+                    src={p.img}
+                    alt={p.name}
+                    fill
+                    className="object-cover object-top"
+                    style={{ filter: 'contrast(1.1) brightness(1.1)', mixBlendMode: 'luminosity' }}
+                  />
                 </div>
                 <div className="flex flex-col items-start">
                   <span className={`font-serif text-lg tracking-wide ${activePersona === p.id ? 'text-white font-bold' : 'text-gray-400'}`}>{p.name}</span>
@@ -311,8 +319,14 @@ export default function ChatPage() {
               onClick={() => handlePersonaChange(p.id)}
               className={`flex flex-col items-center gap-1 ${activePersona === p.id ? 'opacity-100 scale-105 transition-transform' : 'opacity-50 hover:opacity-80 transition-opacity'}`}
             >
-              <div className={`w-10 h-10 rounded-full bg-gradient-to-br ${p.color} flex items-center justify-center font-bold shadow-inner text-white text-sm border-2 ${activePersona === p.id ? 'border-white/40 shadow-[0_0_15px_rgba(255,255,255,0.1)]' : 'border-transparent'}`}>
-                {p.name[0]}
+              <div className={`relative w-10 h-10 rounded-full overflow-hidden bg-gradient-to-br ${p.color} border-2 ${activePersona === p.id ? 'border-white/40 shadow-[0_0_15px_rgba(255,255,255,0.1)]' : 'border-transparent'}`}>
+                <Image
+                  src={p.img}
+                  alt={p.name}
+                  fill
+                  className="object-cover object-top"
+                  style={{ filter: 'contrast(1.1) brightness(1.1)', mixBlendMode: 'luminosity' }}
+                />
               </div>
               <span className="text-[10px] font-medium tracking-wide text-gray-300">{p.name}</span>
             </button>
@@ -352,13 +366,22 @@ export default function ChatPage() {
                   key={i}
                   className={`flex w-full ${m.role === 'user' ? 'justify-end' : 'justify-start'}`}
                 >
-                  {m.role === 'assistant' && (
-                    <div className="w-8 h-8 rounded-full bg-gradient-to-br from-purple-500/20 to-indigo-500/20 border border-white/10 flex items-center justify-center mr-3 mt-1 shadow-sm flex-shrink-0">
-                      <span className="text-xs font-serif font-bold text-white/70">
-                        {personas.find(p => p.id === activePersona)?.name[0]}
-                      </span>
-                    </div>
-                  )}
+                  {m.role === 'assistant' && (() => {
+                    const persona = personas.find(p => p.id === activePersona);
+                    return (
+                      <div className={`relative w-8 h-8 rounded-full overflow-hidden bg-gradient-to-br ${persona?.color} border border-white/10 mr-3 mt-1 shadow-sm flex-shrink-0`}>
+                        {persona && (
+                          <Image
+                            src={persona.img}
+                            alt={persona.name}
+                            fill
+                            className="object-cover object-top"
+                            style={{ filter: 'contrast(1.1) brightness(1.1)', mixBlendMode: 'luminosity' }}
+                          />
+                        )}
+                      </div>
+                    );
+                  })()}
 
                   <div
                     className={`max-w-[90%] md:max-w-[70%] rounded-[1.2rem] md:rounded-[1.5rem] px-5 py-3.5 md:px-6 md:py-4 shadow-sm ${m.role === 'user'
@@ -379,11 +402,22 @@ export default function ChatPage() {
                   animate={{ opacity: 1 }}
                   className="flex justify-start items-center"
                 >
-                  <div className="w-8 h-8 rounded-full bg-gradient-to-br from-purple-500/20 to-indigo-500/20 border border-white/10 flex items-center justify-center mr-3 shadow-sm flex-shrink-0">
-                    <span className="text-xs font-serif font-bold text-white/70">
-                      {personas.find(p => p.id === activePersona)?.name[0]}
-                    </span>
-                  </div>
+                  {(() => {
+                    const persona = personas.find(p => p.id === activePersona);
+                    return (
+                      <div className={`relative w-8 h-8 rounded-full overflow-hidden bg-gradient-to-br ${persona?.color} border border-white/10 mr-3 shadow-sm flex-shrink-0`}>
+                        {persona && (
+                          <Image
+                            src={persona.img}
+                            alt={persona.name}
+                            fill
+                            className="object-cover object-top"
+                            style={{ filter: 'contrast(1.1) brightness(1.1)', mixBlendMode: 'luminosity' }}
+                          />
+                        )}
+                      </div>
+                    );
+                  })()}
                   <div className="bg-white/[0.03] border border-white/5 rounded-2xl rounded-tl-sm px-5 py-3.5 flex items-center gap-3 backdrop-blur-sm">
                     <Loader2 className="w-4 h-4 animate-spin text-purple-400/80" />
                     <span className="text-sm text-gray-400 font-medium tracking-wide">Reflecting...</span>

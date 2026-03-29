@@ -4,6 +4,7 @@ import { useEffect, useState } from 'react';
 import { AnimatePresence, motion } from 'framer-motion';
 import { MessageSquare, Calendar, Activity, Zap, Sparkles, Heart, Ghost } from 'lucide-react';
 import Link from 'next/link';
+import Image from 'next/image';
 import OnboardingModal from '@/components/OnboardingModal';
 import ProfileHeader from '@/components/ProfileHeader';
 
@@ -199,7 +200,11 @@ export default function Dashboard() {
             {/* Buddy */}
             <Link href="/chat?persona=BUDDY" className="block bg-gradient-to-b from-white/[0.05] to-transparent border border-white/10 rounded-[2rem] p-8 relative overflow-hidden group hover:border-emerald-500/30 transition-all duration-500 shadow-xl cursor-pointer">
               <div className="absolute -top-10 -right-10 p-4 opacity-5 group-hover:opacity-10 transition-opacity duration-500 text-emerald-400"><Sparkles className="w-40 h-40" /></div>
-              <div className="w-14 h-14 rounded-2xl bg-gradient-to-br from-emerald-400/20 to-green-600/20 border border-emerald-500/20 flex items-center justify-center font-serif text-2xl font-bold text-emerald-300 mb-6 shadow-inner">B</div>
+              {/* Buddy image with bg-removal */}
+              <div className="relative w-20 h-20 rounded-2xl overflow-hidden mb-6 shadow-[0_0_24px_rgba(52,211,153,0.2)] group-hover:scale-105 transition-transform duration-500">
+                <Image src="/Buddy.png" alt="Buddy" fill className="object-cover object-top" style={{ filter: 'contrast(1.1) brightness(1.1)', mixBlendMode: 'luminosity' }} />
+                <div className="absolute inset-0 bg-gradient-to-br from-emerald-400/10 to-green-600/10 rounded-2xl" />
+              </div>
               <h3 className="text-2xl font-serif font-bold text-white/90 mb-3 tracking-wide">Buddy</h3>
               <p className="text-purple-200/70 text-[15px] font-light leading-relaxed mb-6">A chilled friend to talk to. Relatable, comforting, and always here to just listen.</p>
               <span className="inline-flex items-center gap-2 px-4 py-1.5 rounded-full bg-emerald-500/10 text-emerald-300 text-xs font-bold uppercase tracking-widest border border-emerald-500/20">
@@ -215,7 +220,10 @@ export default function Dashboard() {
                   <span className="text-xs text-orange-200/70 font-medium tracking-wide">Experience wisdom</span>
                 </div>
                 <div className="absolute -top-10 -right-10 p-4 opacity-5 text-orange-400"><Zap className="w-40 h-40" /></div>
-                <div className="w-14 h-14 rounded-2xl bg-gradient-to-br from-orange-400/10 to-yellow-600/10 border border-orange-500/10 flex items-center justify-center font-serif text-2xl font-bold text-orange-300/50 mb-6 group-hover:scale-95 transition-transform">S</div>
+                {/* Sage image dimmed (locked) */}
+                <div className="relative w-20 h-20 rounded-2xl overflow-hidden mb-6 opacity-40 group-hover:scale-95 transition-transform">
+                  <Image src="/Sage.png" alt="Sage" fill className="object-cover object-top" style={{ filter: 'contrast(1.0) brightness(0.8) grayscale(0.4)', mixBlendMode: 'luminosity' }} />
+                </div>
                 <h3 className="text-2xl font-serif font-bold text-gray-500 mb-3 tracking-wide">Sage</h3>
                 <p className="text-gray-600 text-[15px] font-light leading-relaxed mb-6 line-clamp-3">Profound guidance drawing from the timeless wisdom of the Bhagavad Gita and ancient philosophies.</p>
                 <span className="inline-flex items-center gap-2 px-4 py-1.5 rounded-full bg-white/5 text-gray-500 text-xs font-bold uppercase tracking-widest border border-white/10">Core Plan Required</span>
@@ -223,7 +231,11 @@ export default function Dashboard() {
             ) : (
               <Link href="/chat?persona=SAGE" className="block bg-gradient-to-b from-white/[0.05] to-transparent border border-white/10 rounded-[2rem] p-8 relative overflow-hidden group hover:border-orange-500/30 transition-all duration-500 shadow-xl cursor-pointer">
                 <div className="absolute -top-10 -right-10 p-4 opacity-5 group-hover:opacity-10 transition-opacity duration-500 text-orange-400"><Zap className="w-40 h-40" /></div>
-                <div className="w-14 h-14 rounded-2xl bg-gradient-to-br from-orange-400/20 to-yellow-600/20 border border-orange-500/20 flex items-center justify-center font-serif text-2xl font-bold text-orange-300 mb-6 shadow-inner">S</div>
+                {/* Sage image with bg-removal */}
+                <div className="relative w-20 h-20 rounded-2xl overflow-hidden mb-6 shadow-[0_0_24px_rgba(251,146,60,0.2)] group-hover:scale-105 transition-transform duration-500">
+                  <Image src="/Sage.png" alt="Sage" fill className="object-cover object-top" style={{ filter: 'contrast(1.1) brightness(1.1)', mixBlendMode: 'luminosity' }} />
+                  <div className="absolute inset-0 bg-gradient-to-br from-orange-400/10 to-yellow-600/10 rounded-2xl" />
+                </div>
                 <h3 className="text-2xl font-serif font-bold text-white/90 mb-3 tracking-wide">Sage</h3>
                 <p className="text-purple-200/70 text-[15px] font-light leading-relaxed mb-6 line-clamp-3">Profound guidance drawing from the timeless wisdom of the Bhagavad Gita and ancient philosophies.</p>
                 <span className="inline-flex items-center gap-2 px-4 py-1.5 rounded-full bg-orange-500/10 text-orange-300 text-xs font-bold uppercase tracking-widest border border-orange-500/20">
@@ -240,7 +252,10 @@ export default function Dashboard() {
                   <span className="text-xs text-rose-200/70 font-medium tracking-wide">Experience deep care</span>
                 </div>
                 <div className="absolute -top-10 -right-10 p-4 opacity-5 text-rose-400"><Heart className="w-40 h-40" /></div>
-                <div className="w-14 h-14 rounded-2xl bg-gradient-to-br from-pink-400/10 to-rose-600/10 border border-rose-500/10 flex items-center justify-center font-serif text-2xl font-bold text-rose-300/50 mb-6 group-hover:scale-95 transition-transform">M</div>
+                {/* Mother image dimmed (locked) */}
+                <div className="relative w-20 h-20 rounded-2xl overflow-hidden mb-6 opacity-40 group-hover:scale-95 transition-transform">
+                  <Image src="/Mother.png" alt="Mother" fill className="object-cover object-top" style={{ filter: 'contrast(1.0) brightness(0.8) grayscale(0.4)', mixBlendMode: 'luminosity' }} />
+                </div>
                 <h3 className="text-2xl font-serif font-bold text-gray-500 mb-3 tracking-wide">Mother</h3>
                 <p className="text-gray-600 text-[15px] font-light leading-relaxed mb-6 line-clamp-3">Unconditional support and non-judgmental comfort when you just need a warm hug for your mind.</p>
                 <span className="inline-flex items-center gap-2 px-4 py-1.5 rounded-full bg-white/5 text-gray-500 text-xs font-bold uppercase tracking-widest border border-white/10">Core Plan Required</span>
@@ -248,7 +263,11 @@ export default function Dashboard() {
             ) : (
               <Link href="/chat?persona=MOTHER" className="block bg-gradient-to-b from-white/[0.05] to-transparent border border-white/10 rounded-[2rem] p-8 relative overflow-hidden group hover:border-rose-500/30 transition-all duration-500 shadow-xl cursor-pointer">
                 <div className="absolute -top-10 -right-10 p-4 opacity-5 group-hover:opacity-10 transition-opacity duration-500 text-rose-400"><Heart className="w-40 h-40" /></div>
-                <div className="w-14 h-14 rounded-2xl bg-gradient-to-br from-pink-400/20 to-rose-600/20 border border-rose-500/20 flex items-center justify-center font-serif text-2xl font-bold text-rose-300 mb-6 shadow-inner">M</div>
+                {/* Mother image with bg-removal */}
+                <div className="relative w-20 h-20 rounded-2xl overflow-hidden mb-6 shadow-[0_0_24px_rgba(251,113,133,0.2)] group-hover:scale-105 transition-transform duration-500">
+                  <Image src="/Mother.png" alt="Mother" fill className="object-cover object-top" style={{ filter: 'contrast(1.1) brightness(1.1)', mixBlendMode: 'luminosity' }} />
+                  <div className="absolute inset-0 bg-gradient-to-br from-pink-400/10 to-rose-600/10 rounded-2xl" />
+                </div>
                 <h3 className="text-2xl font-serif font-bold text-white/90 mb-3 tracking-wide">Mother</h3>
                 <p className="text-purple-200/70 text-[15px] font-light leading-relaxed mb-6 line-clamp-3">Unconditional support and non-judgmental comfort when you just need a warm hug for your mind.</p>
                 <span className="inline-flex items-center gap-2 px-4 py-1.5 rounded-full bg-rose-500/10 text-rose-300 text-xs font-bold uppercase tracking-widest border border-rose-500/20">
