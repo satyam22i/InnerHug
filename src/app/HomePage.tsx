@@ -282,7 +282,7 @@ export default function LandingPage() {
             transition={{ duration: 1, delay: 0.5 }}
             className="text-sm md:text-base text-white/50 max-w-2xl mb-12 font-light leading-relaxed tracking-wide drop-shadow-lg"
           >
-            India&apos;s most empathetic AI mental wellness companion available 24/7 for emotional support and anxiety relief.
+            India&apos;s most empathetic AI emotional support companion available 24/7 for support and stress management.
           </motion.p>
 
           <motion.div

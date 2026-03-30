@@ -22,18 +22,18 @@ export const metadata: Metadata = {
     siteName: 'InnerHug',
     title: 'InnerHug — Emotional Wellness & AI Support',
     description:
-      'Find emotional support, self-care tools, and an anonymous community on InnerHug — your safe space for mental wellness.',
+      'Find emotional support, self-care tools, and an anonymous community on InnerHug — your safe space for emotional support.',
     images: [{ url: '/og-image.png', width: 1200, height: 630, alt: 'InnerHug — Your Safe Space' }],
   },
   twitter: {
     card: 'summary_large_image',
     title: 'InnerHug — Emotional Wellness & AI Support',
-    description: 'Find your safe space for mental wellness with AI companions Buddy, Sage, and Mother.',
+    description: 'Find your safe space for emotional support with AI companions Buddy, Sage, and Mother.',
     images: ['/og-image.png'],
   },
   robots: { index: true, follow: true },
   keywords: [
-    'mental wellness', 'emotional support', 'AI companion', 'anxiety relief',
+    'emotional support', 'emotional support', 'AI companion', 'anxiety relief',
     'self care', 'mental health', 'InnerHug', 'anonymous community',
   ],
 };

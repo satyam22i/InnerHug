@@ -6,12 +6,12 @@ import Link from 'next/link';
 export const revalidate = 60;
 
 export const metadata: Metadata = {
-  title: 'Mental Wellness Blog',
+  title: 'Emotional Support Blog',
   description:
     'Articles, tips, and guides on emotional wellness, anxiety relief, self-care, and mental health from the InnerHug team.',
   alternates: { canonical: '/blog' },
   openGraph: {
-    title: 'Mental Wellness Blog — InnerHug',
+    title: 'Emotional Support Blog — InnerHug',
     description: 'Articles on emotional wellness, anxiety relief, self-care, and mental health.',
     url: 'https://innerhug.in/blog',
     type: 'website',
@@ -74,7 +74,7 @@ export default async function BlogListPage() {
             InnerHug Blog
           </div>
           <h1 className="text-4xl sm:text-5xl font-serif font-bold text-white mb-4 leading-tight">
-            Mental Wellness{' '}
+            Emotional Support{' '}
             <span className="text-transparent bg-clip-text bg-gradient-to-r from-purple-300 to-indigo-300 italic font-light">
               Insights
             </span>

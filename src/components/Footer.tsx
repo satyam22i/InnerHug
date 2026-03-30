@@ -168,6 +168,13 @@ export default function Footer() {
           </div>
         </div>
 
+        {/* ── Disclaimer ── */}
+        <div className="pt-8 pb-8 border-b border-white/[0.07]">
+          <p className="text-white/40 text-xs text-center max-w-3xl mx-auto leading-relaxed">
+            <strong className="text-white/50 font-medium">Disclaimer:</strong> InnerHug is an AI emotional support tool and not a clinical therapy service. If in crisis, please seek professional help.
+          </p>
+        </div>
+
         {/* ── Bottom bar ── */}
         <div className="pt-6 sm:pt-8 flex flex-col sm:flex-row items-center justify-between gap-3 sm:gap-4">
           <p className="text-white/22 text-xs text-center sm:text-left order-2 sm:order-1">

@@ -119,7 +119,7 @@ export async function scanMediaForNSFW(
       },
     };
 
-    const prompt = `You are a content moderation AI for a mental wellness platform.
+    const prompt = `You are a content moderation AI for a emotional support platform.
 
 Analyze this image and determine if it contains any of the following:
 - Explicit sexual content or nudity

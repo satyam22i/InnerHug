@@ -21,7 +21,7 @@ const foundersJsonLd = {
   '@type': 'Organization',
   name: 'InnerHug',
   url: 'https://innerhug.in',
-  description: 'AI-powered mental wellness companion built for India',
+  description: 'AI-powered emotional support companion built for India',
   founder: [
     { '@type': 'Person', name: 'Satyam Srivastav', jobTitle: 'Co-founder', worksFor: { '@type': 'Organization', name: 'InnerHug' } },
     { '@type': 'Person', name: 'Shivam Rawat', jobTitle: 'Co-founder', worksFor: { '@type': 'Organization', name: 'InnerHug' } },
@@ -101,7 +101,7 @@ export default function AboutPage() {
               Our Story
             </div>
             <h1 className="text-4xl sm:text-5xl lg:text-6xl font-serif font-bold text-white leading-tight mb-6">
-              Mental wellness support{' '}
+              Emotional support support{' '}
               <span className="text-transparent bg-clip-text bg-gradient-to-r from-purple-300 via-pink-300 to-indigo-300 italic font-light">
                 for everyone
               </span>
