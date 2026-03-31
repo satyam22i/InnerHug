@@ -19,6 +19,7 @@ export interface IUser extends Document {
   gender?: 'male' | 'female' | 'other';
   country?: string;
   avatar?: string;
+  avatarPublicId?: string;
   password?: string;
   googleId?: string;
   isVerified: boolean;
@@ -44,6 +45,7 @@ const userSchema = new Schema<IUser>(
     gender: { type: String, enum: ['male', 'female', 'other'] },
     country: { type: String },
     avatar: { type: String },
+    avatarPublicId: { type: String, default: '' },
     password: { type: String }, // Optional if using Google Auth
     googleId: { type: String, sparse: true },
     isVerified: { type: Boolean, default: false },

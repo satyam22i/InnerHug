@@ -9,6 +9,7 @@ import { scanTextForCrisis, scanMediaForNSFW, generateCrisisResponse } from '@/l
 import { encrypt, decrypt } from '@/lib/encryption';
 import { getClientIp, pushIp } from '@/lib/ipHelper';
 import mongoose from 'mongoose';
+import sharp from 'sharp';
 
 // ─── Word limit per plan ───────────────────────────────────────────────
 const WORD_LIMITS: Record<string, number> = {
@@ -154,8 +155,22 @@ export async function POST(req: Request) {
       const mime = file.type || '';
       const resourceType: 'image' | 'video' | 'auto' = mime.startsWith('video') ? 'video' : 'image';
 
+      let finalBuffer = buffer;
+
       if (resourceType === 'image') {
-        const nsfwResult = await scanMediaForNSFW(buffer, mime);
+        try {
+          finalBuffer = await sharp(buffer)
+            .toFormat('webp')
+            .toBuffer();
+        } catch (sharpErr) {
+          console.error('[POST API] Sharp Image Validation Failed:', sharpErr);
+          return NextResponse.json(
+            { error: 'Invalid image file. The file may be corrupt or disguised.' },
+            { status: 400 }
+          );
+        }
+
+        const nsfwResult = await scanMediaForNSFW(finalBuffer, mime);
         if (nsfwResult.isNSFW) {
           console.warn(`[AI Moderator] NSFW image blocked for user ${userId}`);
           if ((global as any).io) {
@@ -171,7 +186,7 @@ export async function POST(req: Request) {
         }
       }
 
-      const uploaded = await uploadMedia(buffer, file.name, resourceType);
+      const uploaded = await uploadMedia(finalBuffer, file.name, resourceType);
       mediaUrl = uploaded.url;
       mediaType = uploaded.type;
     }

@@ -95,3 +95,38 @@ export async function uploadCompressedImage(
       .end(buffer);
   });
 }
+
+/**
+ * Upload an avatar image Buffer to Cloudinary.
+ * Applies quality: 'auto', fetch_format: 'auto', and a smaller width/height for profile pictures.
+ */
+export async function uploadAvatar(
+  buffer: Buffer,
+  filename: string
+): Promise<{ url: string; public_id: string }> {
+  return new Promise((resolve, reject) => {
+    cloudinary.uploader
+      .upload_stream(
+        {
+          resource_type: 'image',
+          folder: 'innerhug_avatars',
+          public_id: `avatar_${Date.now()}_${filename.replace(/[^a-z0-9]/gi, '_')}`,
+          overwrite: false,
+          quality: 'auto',
+          fetch_format: 'auto',
+          width: 500,
+          height: 500,
+          crop: 'fill',
+          gravity: 'face', // Focuses on the face if possible
+        },
+        (error, result) => {
+          if (error || !result) {
+            reject(error || new Error('Cloudinary avatar upload failed'));
+            return;
+          }
+          resolve({ url: result.secure_url, public_id: result.public_id });
+        }
+      )
+      .end(buffer);
+  });
+}

@@ -17,6 +17,7 @@ export default function ProfileHeader() {
   const [editName, setEditName] = useState('');
   const [editAge, setEditAge] = useState('');
   const [editAvatar, setEditAvatar] = useState('');
+  const [editAvatarFile, setEditAvatarFile] = useState<File | null>(null);
   const [saving, setSaving] = useState(false);
   const fileInputRef = useRef<HTMLInputElement>(null);
 
@@ -25,9 +26,12 @@ export default function ProfileHeader() {
   const handleFileChange = (e: React.ChangeEvent<HTMLInputElement>) => {
     const file = e.target.files?.[0];
     if (file) {
-      if (file.size > 2 * 1024 * 1024) { alert('File size must be less than 2MB'); return; }
+      if (file.size > 3 * 1024 * 1024) { alert('File size must be less than 3MB'); return; }
       const reader = new FileReader();
-      reader.onloadend = () => setEditAvatar(reader.result as string);
+      reader.onloadend = () => {
+        setEditAvatar(reader.result as string);
+        setEditAvatarFile(file);
+      };
       reader.readAsDataURL(file);
     }
   };
@@ -43,6 +47,7 @@ export default function ProfileHeader() {
         setEditName(data.name || '');
         setEditAge(data.age || '');
         setEditAvatar(data.avatar || '');
+        setEditAvatarFile(null);
       }
     } catch (e) { console.error(e); }
     finally { setLoading(false); }
@@ -52,15 +57,31 @@ export default function ProfileHeader() {
     e.preventDefault();
     setSaving(true);
     try {
+      let body: FormData | string;
+      let headers: HeadersInit = {};
+      
+      if (editAvatarFile) {
+        const formData = new FormData();
+        formData.append('name', editName);
+        formData.append('avatar', editAvatarFile);
+        body = formData;
+      } else {
+        headers = { 'Content-Type': 'application/json' };
+        body = JSON.stringify({ name: editName, avatar: editAvatar });
+      }
+
       const res = await fetch('/api/user/profile', {
         method: 'PUT',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ name: editName, avatar: editAvatar }),
+        headers,
+        body,
       });
       if (res.ok) {
         const { user: updated } = await res.json();
         setUser(updated);
         setShowModal(false);
+      } else {
+        const errorData = await res.json();
+        alert(errorData.error || 'Failed to update profile');
       }
     } catch (err) { console.error(err); }
     finally { setSaving(false); }
@@ -169,7 +190,7 @@ export default function ProfileHeader() {
                     {editAvatar ? 'Change Photo' : 'Upload Photo'}
                   </button>
                   {editAvatar && (
-                    <button type="button" onClick={() => setEditAvatar('')}
+                    <button type="button" onClick={() => { setEditAvatar(''); setEditAvatarFile(null); }}
                       className="w-full mt-2 text-xs text-rose-400 hover:text-rose-300 transition-colors">
                       Remove Photo
                     </button>
