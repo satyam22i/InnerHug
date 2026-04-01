@@ -56,7 +56,7 @@ export async function POST(
           } 
         } 
       },
-      { new: true }
+      { returnDocument: 'after' }
     );
 
     if (!updatedPost) {
@@ -106,7 +106,7 @@ export async function POST(
         const withAI = await Post.findByIdAndUpdate(
           pid,
           { $push: { comments: { authorId: AI_AUTHOR_ID, content: aiMessage } } },
-          { new: true }
+          { returnDocument: 'after' }
         );
 
         if (withAI) {

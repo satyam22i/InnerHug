@@ -201,7 +201,7 @@ export default function Dashboard() {
             <Link href="/chat?persona=BUDDY" className="block bg-white/[0.02] border border-white/5 rounded-[2rem] p-8 relative overflow-hidden group hover:border-emerald-500/30 transition-all duration-500 shadow-[0_0_30px_rgba(168,85,247,0.15)] hover:shadow-[0_0_60px_rgba(168,85,247,0.4)] cursor-pointer min-h-[320px] flex flex-col justify-end">
               {/* Buddy full background */}
               <div className="absolute inset-0 z-0 opacity-20 group-hover:opacity-40 group-hover:scale-105 transition-all duration-700">
-                <Image src="/Buddy.png" alt="Buddy" fill className="object-cover object-center" style={{ mixBlendMode: 'luminosity' }} />
+                <Image src="/Buddy.png" alt="Buddy" fill sizes="(max-width: 768px) 100vw, 50vw" priority className="object-cover object-center" style={{ mixBlendMode: 'luminosity' }} />
                 <div className="absolute inset-0 bg-gradient-to-t from-[#0a0710] via-[#0a0710]/60 to-transparent" />
                 <div className="absolute inset-0 bg-emerald-500/5" />
               </div>
@@ -227,7 +227,7 @@ export default function Dashboard() {
                 
                 {/* Sage full background (locked) */}
                 <div className="absolute inset-0 z-0 opacity-10 group-hover:opacity-5 transition-all duration-700">
-                  <Image src="/Sage.png" alt="Sage" fill className="object-cover object-center" style={{ filter: 'grayscale(1)', mixBlendMode: 'luminosity' }} />
+                  <Image src="/Sage.png" alt="Sage" fill sizes="(max-width: 768px) 100vw, 50vw" priority className="object-cover object-center" style={{ filter: 'grayscale(1)', mixBlendMode: 'luminosity' }} />
                   <div className="absolute inset-0 bg-gradient-to-t from-[#0a0710] via-[#0a0710]/80 to-transparent" />
                 </div>
 
@@ -243,7 +243,7 @@ export default function Dashboard() {
               <Link href="/chat?persona=SAGE" className="block bg-white/[0.02] border border-white/5 rounded-[2rem] p-8 relative overflow-hidden group hover:border-orange-500/30 transition-all duration-500 shadow-[0_0_30px_rgba(59,130,246,0.15)] hover:shadow-[0_0_60px_rgba(59,130,246,0.4)] cursor-pointer min-h-[320px] flex flex-col justify-end">
                 {/* Sage full background */}
                 <div className="absolute inset-0 z-0 opacity-20 group-hover:opacity-40 group-hover:scale-105 transition-all duration-700">
-                  <Image src="/Sage.png" alt="Sage" fill className="object-cover object-center" style={{ mixBlendMode: 'luminosity' }} />
+                  <Image src="/Sage.png" alt="Sage" fill sizes="(max-width: 768px) 100vw, 50vw" priority className="object-cover object-center" style={{ mixBlendMode: 'luminosity' }} />
                   <div className="absolute inset-0 bg-gradient-to-t from-[#0a0710] via-[#0a0710]/60 to-transparent" />
                   <div className="absolute inset-0 bg-orange-500/5" />
                 </div>
@@ -270,7 +270,7 @@ export default function Dashboard() {
 
                 {/* Mother full background (locked) */}
                 <div className="absolute inset-0 z-0 opacity-10 group-hover:opacity-5 transition-all duration-700">
-                  <Image src="/Mother.png" alt="Mother" fill className="object-cover object-center" style={{ filter: 'grayscale(1)', mixBlendMode: 'luminosity' }} />
+                  <Image src="/Mother.png" alt="Mother" fill sizes="(max-width: 768px) 100vw, 50vw" priority className="object-cover object-center" style={{ filter: 'grayscale(1)', mixBlendMode: 'luminosity' }} />
                   <div className="absolute inset-0 bg-gradient-to-t from-[#0a0710] via-[#0a0710]/80 to-transparent" />
                 </div>
 
@@ -286,7 +286,7 @@ export default function Dashboard() {
               <Link href="/chat?persona=MOTHER" className="block bg-white/[0.02] border border-white/5 rounded-[2rem] p-8 relative overflow-hidden group hover:border-rose-500/30 transition-all duration-500 shadow-[0_0_30px_rgba(255,255,255,0.1)] hover:shadow-[0_0_60px_rgba(255,255,255,0.35)] cursor-pointer min-h-[320px] flex flex-col justify-end">
                 {/* Mother full background */}
                 <div className="absolute inset-0 z-0 opacity-20 group-hover:opacity-40 group-hover:scale-105 transition-all duration-700">
-                  <Image src="/Mother.png" alt="Mother" fill className="object-cover object-center" style={{ mixBlendMode: 'luminosity' }} />
+                  <Image src="/Mother.png" alt="Mother" fill sizes="(max-width: 768px) 100vw, 50vw" priority className="object-cover object-center" style={{ mixBlendMode: 'luminosity' }} />
                   <div className="absolute inset-0 bg-gradient-to-t from-[#0a0710] via-[#0a0710]/60 to-transparent" />
                   <div className="absolute inset-0 bg-rose-500/5" />
                 </div>

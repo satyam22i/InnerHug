@@ -323,6 +323,7 @@ export default function LandingPage() {
                   src={feature.img}
                   alt={feature.title}
                   fill
+                  sizes="(max-width: 768px) 100vw, 50vw"
                   className="object-cover object-center"
                   style={{ mixBlendMode: 'luminosity' }}
                 />

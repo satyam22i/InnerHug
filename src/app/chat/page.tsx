@@ -226,6 +226,8 @@ export default function ChatPage() {
                     src={p.img}
                     alt={p.name}
                     fill
+                    sizes="(max-width: 768px) 100vw, 50vw"
+                    priority
                     className="object-cover object-top"
                     style={{ filter: 'contrast(1.1) brightness(1.1)', mixBlendMode: 'luminosity' }}
                   />
@@ -324,6 +326,8 @@ export default function ChatPage() {
                   src={p.img}
                   alt={p.name}
                   fill
+                  sizes="(max-width: 768px) 100vw, 50vw"
+                  priority
                   className="object-cover object-top"
                   style={{ filter: 'contrast(1.1) brightness(1.1)', mixBlendMode: 'luminosity' }}
                 />
@@ -375,6 +379,7 @@ export default function ChatPage() {
                             src={persona.img}
                             alt={persona.name}
                             fill
+                            sizes="(max-width: 768px) 100vw, 50vw"
                             className="object-cover object-top"
                             style={{ filter: 'contrast(1.1) brightness(1.1)', mixBlendMode: 'luminosity' }}
                           />
@@ -411,6 +416,7 @@ export default function ChatPage() {
                             src={persona.img}
                             alt={persona.name}
                             fill
+                            sizes="(max-width: 768px) 100vw, 50vw"
                             className="object-cover object-top"
                             style={{ filter: 'contrast(1.1) brightness(1.1)', mixBlendMode: 'luminosity' }}
                           />

@@ -234,7 +234,7 @@ export async function POST(req: Request) {
         const updatedPost = await Post.findByIdAndUpdate(
           post._id,
           { $push: { comments: { authorId: AI_AUTHOR_ID, content: aiMessage } } },
-          { new: true }
+          { returnDocument: 'after' }
         );
 
         if (updatedPost) {

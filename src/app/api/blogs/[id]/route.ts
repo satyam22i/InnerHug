@@ -56,7 +56,7 @@ export async function PATCH(req: Request, { params }: { params: Promise<{ id: st
       if (existing && !existing.published) body.publishedAt = new Date();
     }
 
-    const updated = await Blog.findByIdAndUpdate(id, body, { new: true, runValidators: true });
+    const updated = await Blog.findByIdAndUpdate(id, body, { returnDocument: 'after', runValidators: true });
     if (!updated) return NextResponse.json({ error: 'Post not found' }, { status: 404 });
 
     return NextResponse.json({ post: updated });
