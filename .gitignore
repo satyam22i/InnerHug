@@ -39,3 +39,9 @@ yarn-error.log*
 # typescript
 *.tsbuildinfo
 next-env.d.ts
+
+# Security omissions
+temp_key.txt
+*.txt
+replace.js
+fix-env.js

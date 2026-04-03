@@ -340,7 +340,7 @@ export default function TermsConditions() {
                         <h2 className="text-2xl font-semibold text-white mt-8 mb-4">13. Blog &amp; Educational Content</h2>
                         <p>
                             InnerHug publishes blog articles and educational content related to emotional support,
-                            emotional health, anxiety, and self-care. All content is written by our team for
+                            emotional health, and self-care. All content is written by our team for
                             <strong className="text-white"> informational and educational purposes only.</strong>
                         </p>
                         <div className="mt-4 p-4 rounded-2xl border border-red-500/20 bg-red-500/5">

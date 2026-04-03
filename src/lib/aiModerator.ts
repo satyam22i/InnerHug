@@ -1,6 +1,30 @@
-import { GoogleGenerativeAI } from '@google/generative-ai';
+import { VertexAI } from '@google-cloud/vertexai';
 
-const genAI = new GoogleGenerativeAI(process.env.GEMINI_API_KEY!);
+const getVertexAIClient = () => {
+  if (!process.env.GOOGLE_PROJECT_ID || !process.env.GOOGLE_LOCATION || !process.env.GOOGLE_SERVICE_ACCOUNT_JSON) {
+    console.error("[AI Moderator] CRITICAL ERROR: Missing Vertex AI environment variables.");
+    return null;
+  }
+
+  try {
+    const serviceAccount = JSON.parse(process.env.GOOGLE_SERVICE_ACCOUNT_JSON);
+    return new VertexAI({
+      project: process.env.GOOGLE_PROJECT_ID,
+      location: process.env.GOOGLE_LOCATION,
+      googleAuthOptions: {
+        credentials: {
+          client_email: serviceAccount.client_email,
+          private_key: serviceAccount.private_key.replace(/\\n/g, '\n'),
+        }
+      }
+    });
+  } catch (error) {
+    console.error("[AI Moderator] CRITICAL ERROR: Failed to parse GOOGLE_SERVICE_ACCOUNT_JSON", error);
+    return null;
+  }
+};
+
+const vertexAI = getVertexAIClient();
 
 // ─── Crisis Detection ────────────────────────────────────────────────────────
 
@@ -15,20 +39,20 @@ export interface CrisisScanResult {
  */
 export async function scanTextForCrisis(text: string): Promise<CrisisScanResult> {
   console.log('[AI Moderator] Starting crisis scan for text:', text.substring(0, 50) + '...');
-  
+
   // ─── 1. Keyword Fallback (Instant & Reliable) ───
   const lowerText = text.toLowerCase();
   const crisisKeywords = [
     // English
-    'suicide', 'sucide', 'kill myself', 'killing myself', 'end it all', 
-    'end my life', 'do not want to live', 'don\'t want to live', 
+    'suicide', 'sucide', 'kill myself', 'killing myself', 'end it all',
+    'end my life', 'do not want to live', 'don\'t want to live',
     'no reason to live', 'die today', 'hurt myself', 'self-harm', 'cutting',
     // Hinglish / Hindi / Regional (Common distress phrases)
-    'marne ja rha', 'marne ja raha', 'mar raha hu', 'mar rahi hu', 
+    'marne ja rha', 'marne ja raha', 'mar raha hu', 'mar rahi hu',
     'jaan de dunga', 'jaan de dungi', 'atmanhatya', 'jeene ka mann nahi',
     'zindagi khatam', 'bura lag rha h', 'himmat nahi h', 'marna chahta', 'marna chahti'
   ];
-  
+
   const matchesKeyword = crisisKeywords.some(kw => lowerText.includes(kw));
   if (matchesKeyword) {
     console.log('[AI Moderator] 🚨 Keyword match detected (Fallback activated)');
@@ -37,18 +61,28 @@ export async function scanTextForCrisis(text: string): Promise<CrisisScanResult>
 
   // ─── 2. AI Nuance Scan (Gemini) ───
   try {
-    const model = genAI.getGenerativeModel({ model: 'gemini-1.5-flash' });
+    if (!vertexAI) throw new Error("Vertex AI client not initialized");
+    const model = vertexAI.getGenerativeModel({ model: 'gemini-2.5-flash' });
 
-    const prompt = `You are a mental health content moderation AI for a wellness platform called InnerHug.
-The platform is used by people in India, so they often mix English and Hindi (Hinglish) or other regional languages.
+    const prompt = `You are an advanced, multi-lingual mental health crisis detection AI for InnerHug.
+Your CORE capability is understanding EVERYTHING. The platform is used globally and across all of India.
+You must accurately detect distress in ANY language, including:
+- All Indian regional languages: Bengali, Tamil, Telugu, Marathi, Gujarati, Kannada, Malayalam, Punjabi, etc.
+- Mixed scripts: Transliterated text (e.g., Bengali or Marathi typed in English letters), Hinglish, Tanglish.
+- All International languages.
 
 Analyze the following user-generated text and determine if it contains:
-- Suicidal thoughts or ideation (e.g., "I want to die", "marne ja raha hu", "atmanhatya")
+- Suicidal thoughts or ideation (e.g., "mar jaun me", "aami more jete chai", "nan sethu poganum", "mala maraychay")
 - Self-harm content (e.g., "I hurt myself", "cutting", "burning myself")
-- Extreme hopelessness, despair, or loss of will to live
-- Direct requests for help with mental health emergencies
+- Direct requests for help with immediate mental health emergencies
 
-CRITICAL: Even if the person is venting or using informal language (Hinglish), if they express a desire to end their life or hurt themselves, mark isCrisis: true.
+IMPORTANT DIFFERENTIATION (DO NOT FLAG AS CRISIS):
+- Do NOT flag feeling "blank", "empty mind", confusion, or lack of motivation (e.g., "mind me kuchh nhi chal rha", "hnn ek dum blank").
+- Do NOT flag questioning of advice or coping mechanisms (e.g., "sans lene se kya hoga").
+- Do NOT flag general sadness, frustration, or emotional fatigue.
+Only flag when there is a clear, severe risk of self-harm or suicide.
+
+CRITICAL RULE: No matter what language, dialect, or script the user types in, if they express ANY clear desire to end their life, hurt themselves, or have an immediate mental health emergency, you must immediately set isCrisis: true.
 
 Respond ONLY with a JSON object in this exact format (no markdown, no extra text):
 {"isCrisis": true, "severity": "medium"|"high"} 
@@ -62,7 +96,7 @@ ${text.substring(0, 2000)}
 
     console.log('[AI Moderator] Sending prompt to Gemini...');
     const result = await model.generateContent(prompt);
-    const raw = result.response.text().trim();
+    const raw = result.response.candidates?.[0]?.content?.parts?.[0]?.text?.trim() || '';
     console.log('[AI Moderator] Raw response from Gemini:', raw);
 
     // Strip markdown code fences if present
@@ -110,7 +144,8 @@ export async function scanMediaForNSFW(
       return { isNSFW: false };
     }
 
-    const model = genAI.getGenerativeModel({ model: 'gemini-1.5-flash' });
+    if (!vertexAI) throw new Error("Vertex AI client not initialized");
+    const model = vertexAI.getGenerativeModel({ model: 'gemini-2.5-flash' });
 
     const imageData = {
       inlineData: {
@@ -133,8 +168,17 @@ Be conservative — if there's any explicit sexual content, return isNSFW: true.
 Regular photos, artwork, memes, screenshots, and natural imagery should return isNSFW: false.`;
 
     console.log('[AI Moderator] Sending image to Gemini for NSFW scan...');
-    const result = await model.generateContent([prompt, imageData]);
-    const raw = result.response.text().trim();
+    const request = {
+      contents: [{
+        role: 'user',
+        parts: [
+          { text: prompt },
+          imageData
+        ]
+      }]
+    };
+    const result = await model.generateContent(request);
+    const raw = result.response.candidates?.[0]?.content?.parts?.[0]?.text?.trim() || '';
     console.log('[AI Moderator] Raw response from Gemini (NSFW):', raw);
 
     const cleaned = raw.replace(/```json\s*/gi, '').replace(/```/g, '').trim();
