@@ -3,13 +3,31 @@ import bcrypt from 'bcrypt';
 import dbConnect from '@/lib/mongodb';
 import { User } from '@/models/User';
 
+import { z } from 'zod';
+import { setupRateLimit } from '@/lib/rateLimit';
+
+const resetPasswordLimiter = setupRateLimit({ max: 5, ttl: 60 * 1000 });
+
+const resetSchema = z.object({
+  email: z.string().email('Invalid email format').max(255),
+  otp: z.string().length(6, 'OTP must be 6 characters'),
+  newPassword: z.string().min(8, 'Password must be at least 8 characters').max(1024),
+});
+
 export async function POST(req: Request) {
   try {
-    const { email, otp, newPassword } = await req.json();
-
-    if (!email || !otp || !newPassword) {
-      return NextResponse.json({ error: 'Email, OTP, and new password are required' }, { status: 400 });
+    if (!resetPasswordLimiter.check(req)) {
+      return NextResponse.json({ error: 'Too many requests. Please try again later.' }, { status: 429 });
     }
+
+    const body = await req.json();
+    const parsed = resetSchema.safeParse(body);
+
+    if (!parsed.success) {
+      return NextResponse.json({ error: parsed.error.issues[0].message }, { status: 400 });
+    }
+
+    const { email, otp, newPassword } = parsed.data;
 
     await dbConnect();
 

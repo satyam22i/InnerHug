@@ -4,19 +4,42 @@ import bcrypt from 'bcrypt';
 import dbConnect from '@/lib/mongodb';
 import { User } from '@/models/User';
 import { sendOTPEmail } from '@/lib/mailer';
+import { z } from 'zod';
+import { setupRateLimit } from '@/lib/rateLimit';
+
+const sendOtpLimiter = setupRateLimit({ max: 5, ttl: 60 * 1000 });
+
+const signupSchema = z.object({
+  name: z.string().min(1, 'Name is required').max(100),
+  email: z.string().email('Invalid email format').max(255),
+  dob: z.string()
+    .length(8, 'DOB must be in DDMMYYYY format')
+    .regex(/^\d{8}$/, 'DOB must contain only numbers'),
+  password: z.string().min(8, 'Password must be at least 8 characters').max(1024),
+  gender: z.enum(['male', 'female', 'other'], {
+    message: 'Invalid gender'
+  }),
+});
 
 export async function POST(req: Request) {
   try {
-    const { name, email, dob, password, gender } = await req.json();
+    if (!sendOtpLimiter.check(req)) {
+      return NextResponse.json({ error: 'Too many requests. Please try again later.' }, { status: 429 });
+    }
+
+    const body = await req.json();
+    const parsed = signupSchema.safeParse(body);
+
+    if (!parsed.success) {
+      return NextResponse.json({ error: parsed.error.issues[0].message }, { status: 400 });
+    }
+
+    const { name, email, dob, password, gender } = parsed.data;
     const countryHeader = req.headers.get('x-vercel-ip-country') || req.headers.get('cf-ipcountry') || '';
     let country = countryHeader === 'IN' ? 'India' : 'Other';
 
     if (process.env.NODE_ENV === 'development') {
       country = 'India';
-    }
-
-    if (!email) {
-      return NextResponse.json({ error: 'Email is required' }, { status: 400 });
     }
 
     let calculatedAge = 0;

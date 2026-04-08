@@ -4,13 +4,29 @@ import dbConnect from '@/lib/mongodb';
 import { User } from '@/models/User';
 import { sendOTPEmail } from '@/lib/mailer';
 
+import { z } from 'zod';
+import { setupRateLimit } from '@/lib/rateLimit';
+
+const forgotPasswordLimiter = setupRateLimit({ max: 5, ttl: 60 * 1000 }); // 5 attempts per minute
+
+const emailSchema = z.object({
+  email: z.string().email('Invalid email format').max(255),
+});
+
 export async function POST(req: Request) {
   try {
-    const { email } = await req.json();
-
-    if (!email) {
-      return NextResponse.json({ error: 'Email is required' }, { status: 400 });
+    if (!forgotPasswordLimiter.check(req)) {
+      return NextResponse.json({ error: 'Too many requests. Please try again later.' }, { status: 429 });
     }
+
+    const body = await req.json();
+    const parsed = emailSchema.safeParse(body);
+
+    if (!parsed.success) {
+      return NextResponse.json({ error: parsed.error.issues[0].message }, { status: 400 });
+    }
+
+    const { email } = parsed.data;
 
     await dbConnect();
     const user = await User.findOne({ email });

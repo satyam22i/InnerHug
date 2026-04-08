@@ -318,11 +318,10 @@ export default function AuthForm() {
                     key={g}
                     type="button"
                     onClick={() => setGender(g)}
-                    className={`py-2 rounded-xl text-sm font-semibold border transition-all capitalize ${
-                      gender === g
-                        ? 'bg-purple-600/70 border-purple-400 text-white shadow-lg shadow-purple-500/20'
-                        : 'bg-white/5 border-white/10 text-white/50 hover:bg-white/10 hover:text-white/80'
-                    }`}
+                    className={`py-2 rounded-xl text-sm font-semibold border transition-all capitalize ${gender === g
+                      ? 'bg-purple-600/70 border-purple-400 text-white shadow-lg shadow-purple-500/20'
+                      : 'bg-white/5 border-white/10 text-white/50 hover:bg-white/10 hover:text-white/80'
+                      }`}
                   >
                     {g === 'male' ? '♂ Male' : g === 'female' ? '♀ Female' : '⚧ Other'}
                   </button>
@@ -335,7 +334,7 @@ export default function AuthForm() {
                 <Lock className="absolute left-3 top-1/2 -translate-y-1/2 w-5 h-5 text-white/40" />
                 <input type="password" required value={password} onChange={(e) => setPassword(e.target.value)}
                   className="w-full bg-white/5 border border-white/10 rounded-xl py-2.5 pl-10 pr-4 text-white placeholder-white/30 focus:outline-none focus:ring-2 focus:ring-purple-500/50 transition-all font-sans"
-                  placeholder="Minimum 6 characters" minLength={6} />
+                  placeholder="Minimum 8 characters" minLength={8} />
               </div>
             </div>
             <div className="flex items-start mt-2 mb-3">
@@ -391,7 +390,7 @@ export default function AuthForm() {
                 <Lock className="absolute left-3 top-1/2 -translate-y-1/2 w-5 h-5 text-white/40" />
                 <input type="password" required value={newPassword} onChange={(e) => setNewPassword(e.target.value)}
                   className="w-full bg-white/5 border border-white/10 rounded-xl py-3 pl-10 pr-4 text-white placeholder-white/30 focus:outline-none focus:ring-2 focus:ring-purple-500/50 transition-all font-sans"
-                  placeholder="Minimum 6 characters" minLength={6} />
+                  placeholder="Minimum 8 characters" minLength={8} />
               </div>
             </div>
             <button type="submit" disabled={loading} className="w-full bg-emerald-500 text-white hover:bg-emerald-600 font-bold py-3 rounded-xl transition-all shadow-xl shadow-emerald-500/20 flex items-center justify-center gap-2">
@@ -421,11 +420,10 @@ export default function AuthForm() {
                     key={g}
                     type="button"
                     onClick={() => setGender(g)}
-                    className={`py-2 rounded-xl text-sm font-semibold border transition-all capitalize ${
-                      gender === g
-                        ? 'bg-purple-600/70 border-purple-400 text-white shadow-lg shadow-purple-500/20'
-                        : 'bg-white/5 border-white/10 text-white/50 hover:bg-white/10 hover:text-white/80'
-                    }`}
+                    className={`py-2 rounded-xl text-sm font-semibold border transition-all capitalize ${gender === g
+                      ? 'bg-purple-600/70 border-purple-400 text-white shadow-lg shadow-purple-500/20'
+                      : 'bg-white/5 border-white/10 text-white/50 hover:bg-white/10 hover:text-white/80'
+                      }`}
                   >
                     {g === 'male' ? '♂ Male' : g === 'female' ? '♀ Female' : '⚧ Other'}
                   </button>

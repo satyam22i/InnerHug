@@ -1,17 +1,33 @@
 import { NextResponse } from 'next/server';
 import dbConnect from '@/lib/mongodb';
-import { User } from '@/models/User';
+import { User, PlanType } from '@/models/User';
 import { signToken } from '@/lib/auth';
 import { cookies } from 'next/headers';
+import { z } from 'zod';
 import { getClientIp, pushIp } from '@/lib/ipHelper';
+import { setupRateLimit } from '@/lib/rateLimit';
+
+const verifySignupLimiter = setupRateLimit({ max: 5, ttl: 60 * 1000 });
+
+const verifySchema = z.object({
+  email: z.string().email('Invalid email format').max(255),
+  otp: z.string().length(6, 'OTP must be 6 characters'),
+});
 
 export async function POST(req: Request) {
   try {
-    const { email, otp } = await req.json();
-
-    if (!email || !otp) {
-      return NextResponse.json({ error: 'Email and OTP are required' }, { status: 400 });
+    if (!verifySignupLimiter.check(req)) {
+      return NextResponse.json({ error: 'Too many requests. Please try again later.' }, { status: 429 });
     }
+
+    const body = await req.json();
+    const parsed = verifySchema.safeParse(body);
+
+    if (!parsed.success) {
+      return NextResponse.json({ error: parsed.error.issues[0].message }, { status: 400 });
+    }
+
+    const { email, otp } = parsed.data;
 
     await dbConnect();
 

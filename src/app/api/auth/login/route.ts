@@ -7,13 +7,30 @@ import { cookies } from 'next/headers';
 import { getClientIp, pushIp } from '@/lib/ipHelper';
 import { checkAndDowngradeSubscription } from '@/lib/subscriptionHelper';
 
+import { z } from 'zod';
+import { setupRateLimit } from '@/lib/rateLimit';
+
+const loginLimiter = setupRateLimit({ max: 10, ttl: 60 * 1000 }); // 10 attempts per minute
+
+const loginSchema = z.object({
+  email: z.string().email('Invalid email format').max(255),
+  password: z.string().min(1, 'Password is required').max(1024),
+});
+
 export async function POST(req: Request) {
   try {
-    const { email, password } = await req.json();
-
-    if (!email || !password) {
-      return NextResponse.json({ error: 'Email and password are required' }, { status: 400 });
+    if (!loginLimiter.check(req)) {
+      return NextResponse.json({ error: 'Too many login attempts. Please try again later.' }, { status: 429 });
     }
+
+    const body = await req.json();
+    const parsed = loginSchema.safeParse(body);
+
+    if (!parsed.success) {
+      return NextResponse.json({ error: 'Invalid email or password format' }, { status: 400 });
+    }
+
+    const { email, password } = parsed.data;
 
     await dbConnect();
 
