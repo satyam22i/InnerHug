@@ -6,6 +6,8 @@ const inter = Inter({ subsets: ['latin'], variable: '--font-inter' });
 const playfair = Playfair_Display({ subsets: ['latin'], variable: '--font-playfair' });
 const caveat = Caveat({ subsets: ['latin'], variable: '--font-caveat' });
 
+import Script from 'next/script';
+
 export const metadata: Metadata = {
   title: {
     default: 'InnerHug — Emotional Wellness & AI Support',
@@ -52,6 +54,11 @@ export default function RootLayout({
           {children}
         </main>
         <Footer />
+        <Script 
+          src="https://app.referralrocket.io/widget/widgetIndex.js"
+          strategy="afterInteractive"
+          data-campaign-id="TlYCm59e"
+        />
       </body>
     </html>
   );

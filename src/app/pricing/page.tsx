@@ -253,7 +253,7 @@ export default function PricingPage() {
               <div className="mb-8 relative">
                 <span className="text-4xl font-extrabold text-white">{calculatePrice(199, 5.99, 'CORE')}</span>
                 <span className="text-purple-300">/{isAnnual ? 'yr' : 'mo'}</span>
-                
+
                 {/* Coupon Section */}
                 {isMounted && (
                   <div className="mt-3">
@@ -262,7 +262,7 @@ export default function PricingPage() {
                         + Add coupon
                       </button>
                     )}
-                    
+
                     {!coupon && showCouponInputFor === 'CORE' && (
                       <div className="mt-2 text-sm flex flex-col gap-2">
                         <div className="flex items-center gap-2">
@@ -332,7 +332,7 @@ export default function PricingPage() {
             <div className="mb-8 relative">
               <span className="text-4xl font-extrabold text-white">{calculatePrice(399, 9.99, 'PRO')}</span>
               <span className="text-gray-400">/{isAnnual ? 'yr' : 'mo'}</span>
-              
+
               {/* Coupon Section */}
               {isMounted && (
                 <div className="mt-3">
@@ -341,7 +341,7 @@ export default function PricingPage() {
                       + Add coupon
                     </button>
                   )}
-                  
+
                   {!coupon && showCouponInputFor === 'PRO' && (
                     <div className="mt-2 text-sm flex flex-col gap-2">
                       <div className="flex items-center gap-2">
