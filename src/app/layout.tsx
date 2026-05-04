@@ -54,11 +54,7 @@ export default function RootLayout({
           {children}
         </main>
         <Footer />
-        <Script
-          src="https://app.referralrocket.io/widget/widgetIndex.js"
-          strategy="afterInteractive"
-          data-campaign-id="TlYCm59e"
-        />
+
         {/* Clear old MongoDB user cache from localStorage */}
         <Script id="clear-stale-user-cache" strategy="beforeInteractive">
           {`
