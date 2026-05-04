@@ -1,21 +1,36 @@
-import { createClient } from '@supabase/supabase-js';
+import { createClient, SupabaseClient } from '@supabase/supabase-js';
 import * as redisService from './redisService';
 import { randomUUID } from 'crypto';
 
-const supabaseUrl = process.env.NEXT_PUBLIC_SUPABASE_URL;
-const supabaseKey = process.env.SUPABASE_SERVICE_ROLE_KEY;
+// Lazy singleton — evaluated at runtime (first request), NOT at build time.
+// A module-level throw crashes the entire Vercel build when env vars are
+// missing from the dashboard. The lazy approach enforces the same security
+// requirement but only when the DB is actually accessed.
+let _supabase: SupabaseClient | null = null;
 
-// Hard-fail: SUPABASE_SERVICE_ROLE_KEY must always be present.
-// Falling back to the publishable key bypasses all RLS policies —
-// any user would be able to read/write every row in every table.
-if (!supabaseUrl || !supabaseKey) {
-  throw new Error(
-    'CRITICAL: NEXT_PUBLIC_SUPABASE_URL and SUPABASE_SERVICE_ROLE_KEY are required. ' +
-    'Never fall back to the publishable key on the server — it bypasses Row Level Security.'
-  );
+function getSupabase(): SupabaseClient {
+  if (_supabase) return _supabase;
+
+  const supabaseUrl = process.env.NEXT_PUBLIC_SUPABASE_URL;
+  const supabaseKey = process.env.SUPABASE_SERVICE_ROLE_KEY;
+
+  if (!supabaseUrl || !supabaseKey) {
+    throw new Error(
+      'CRITICAL: NEXT_PUBLIC_SUPABASE_URL and SUPABASE_SERVICE_ROLE_KEY must be set in ' +
+      'Vercel environment variables. Never fall back to the publishable key — it bypasses RLS.'
+    );
+  }
+
+  _supabase = createClient(supabaseUrl, supabaseKey);
+  return _supabase;
 }
 
-export const supabase = createClient(supabaseUrl, supabaseKey);
+// Named export kept for backward compatibility with any direct imports
+export const supabase = new Proxy({} as SupabaseClient, {
+  get(_target, prop) {
+    return (getSupabase() as any)[prop];
+  },
+});
 
 
 
