@@ -465,3 +465,255 @@ export async function sendMidnightWallLimitEmail(email: string) {
     return { success: false, error };
   }
 }
+
+// ─── Free Trial Start Email ─────────────────────────────────────────────────
+export async function sendFreeTrialStartEmail(
+  email: string,
+  plan: string,
+  trialEndDate: Date
+) {
+  try {
+    const planName = plan.toUpperCase() === 'PRO' ? 'Pro' : 'Core';
+    const endDateStr = trialEndDate.toLocaleDateString('en-IN', {
+      weekday: 'long', year: 'numeric', month: 'long', day: 'numeric',
+    });
+
+    const html = `
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Your 7-Day Free Trial has started</title>
+</head>
+<body style="margin:0;padding:0;background-color:#0a0612;font-family:'Helvetica Neue',Helvetica,Arial,sans-serif;">
+  <table width="100%" cellpadding="0" cellspacing="0" style="background-color:#0a0612;padding:40px 0;">
+    <tr><td align="center">
+      <table width="560" cellpadding="0" cellspacing="0" style="max-width:560px;width:100%;background:#130e24;border:1px solid #2a1659;border-radius:20px;overflow:hidden;box-shadow:0 4px 32px rgba(109,40,217,0.20);">
+        <tr>
+          <td style="background:linear-gradient(135deg,#059669 0%,#6d28d9 100%);padding:36px 40px 32px;text-align:center;">
+            <div style="display:inline-block;background:rgba(255,255,255,0.15);border-radius:16px;padding:10px 18px;margin-bottom:14px;">
+              <img src="https://www.innerhug.in/logo.png" alt="InnerHug" width="130" style="display:block;height:auto;border:0;" />
+            </div>
+            <p style="margin:0;font-size:13px;color:rgba(255,255,255,0.9);letter-spacing:0.5px;text-transform:uppercase;">🎉 Free Trial Activated</p>
+          </td>
+        </tr>
+        <tr>
+          <td style="padding:40px 40px 32px;">
+            <h2 style="margin:0 0 20px;font-size:24px;color:#f3f4f6;">Welcome to your ${planName} free trial!</h2>
+            <p style="margin:0 0 20px;font-size:15px;color:#d1d5db;line-height:1.7;">
+              You now have <strong>7 days of full ${planName} access</strong> — completely free. Explore all premium features, talk to all companions, and experience InnerHug at its best.
+            </p>
+            <table width="100%" cellpadding="0" cellspacing="0" style="margin-bottom:24px;">
+              <tr>
+                <td style="background:#1e1438;border:1px solid #3b2065;border-radius:12px;padding:20px;">
+                  <p style="margin:0 0 8px;font-size:12px;color:#a78bfa;text-transform:uppercase;letter-spacing:0.5px;">Trial Details</p>
+                  <p style="margin:0 0 6px;font-size:14px;color:#e5e7eb;">📅 Trial ends: <strong>${endDateStr}</strong></p>
+                  <p style="margin:0 0 6px;font-size:14px;color:#e5e7eb;">💳 First charge: Day 8 (auto-pay)</p>
+                  <p style="margin:0;font-size:14px;color:#e5e7eb;">🚫 Cancel anytime from your profile settings</p>
+                </td>
+              </tr>
+            </table>
+            <table width="100%" cellpadding="0" cellspacing="0">
+              <tr>
+                <td style="background:#1e1438;border-left:3px solid #059669;border-radius:0 8px 8px 0;padding:16px;">
+                  <p style="margin:0;font-size:14px;color:#c4b5fd;line-height:1.6;">
+                    Ready to explore?
+                    <a href="https://innerhug.in/dashboard" style="color:#10b981;font-weight:bold;text-decoration:none;">Go to Dashboard →</a>
+                  </p>
+                </td>
+              </tr>
+            </table>
+          </td>
+        </tr>
+        <tr><td style="padding:0 40px;"><div style="height:1px;background:#2a1659;"></div></td></tr>
+        <tr>
+          <td style="padding:24px 40px 32px;text-align:center;">
+            <p style="margin:0 0 10px;font-size:12px;color:#9ca3af;">
+              For any support, reach us at <a href="mailto:support@innerhug.in" style="color:#a855f7;text-decoration:none;">support@innerhug.in</a>
+            </p>
+            <p style="margin:0;font-size:12px;color:#6b7280;">© ${new Date().getFullYear()} InnerHug · A sanctuary for your peace of mind</p>
+          </td>
+        </tr>
+      </table>
+    </td></tr>
+  </table>
+</body>
+</html>`;
+
+    await createTransporter().sendMail({
+      from: `"InnerHug" <${process.env.EMAIL_USER}>`,
+      to: email,
+      subject: `🎉 Your 7-Day ${planName} Free Trial has started!`,
+      html,
+    });
+    return { success: true };
+  } catch (error) {
+    console.error('Error sending free trial start email:', error);
+    return { success: false, error };
+  }
+}
+
+// ─── Trial Ending Reminder Email ────────────────────────────────────────────
+export async function sendTrialEndingReminderEmail(
+  email: string,
+  plan: string,
+  daysRemaining: number
+) {
+  try {
+    const planName = plan.toUpperCase() === 'PRO' ? 'Pro' : 'Core';
+    const isToday = daysRemaining === 0;
+    const headline = isToday
+      ? 'Your free trial ends today'
+      : 'Your free trial ends tomorrow';
+    const subtext = isToday
+      ? 'Your first payment will be processed tomorrow. If you wish to cancel, head to your profile settings now.'
+      : 'Just a heads-up — your trial is almost over. Your first payment will be processed in 2 days.';
+
+    const html = `
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>${headline}</title>
+</head>
+<body style="margin:0;padding:0;background-color:#0a0612;font-family:'Helvetica Neue',Helvetica,Arial,sans-serif;">
+  <table width="100%" cellpadding="0" cellspacing="0" style="background-color:#0a0612;padding:40px 0;">
+    <tr><td align="center">
+      <table width="560" cellpadding="0" cellspacing="0" style="max-width:560px;width:100%;background:#130e24;border:1px solid #2a1659;border-radius:20px;overflow:hidden;box-shadow:0 4px 32px rgba(109,40,217,0.20);">
+        <tr>
+          <td style="background:linear-gradient(135deg,#d97706 0%,#6d28d9 100%);padding:36px 40px 32px;text-align:center;">
+            <div style="display:inline-block;background:rgba(255,255,255,0.15);border-radius:16px;padding:10px 18px;margin-bottom:14px;">
+              <img src="https://www.innerhug.in/logo.png" alt="InnerHug" width="130" style="display:block;height:auto;border:0;" />
+            </div>
+            <p style="margin:0;font-size:13px;color:rgba(255,255,255,0.9);letter-spacing:0.5px;text-transform:uppercase;">⏳ Trial Reminder</p>
+          </td>
+        </tr>
+        <tr>
+          <td style="padding:40px 40px 32px;">
+            <h2 style="margin:0 0 20px;font-size:24px;color:#f3f4f6;">${headline}</h2>
+            <p style="margin:0 0 20px;font-size:15px;color:#d1d5db;line-height:1.7;">
+              ${subtext}
+            </p>
+            <table width="100%" cellpadding="0" cellspacing="0" style="margin-bottom:24px;">
+              <tr>
+                <td style="background:#1e1438;border:1px solid #3b2065;border-radius:12px;padding:20px;">
+                  <p style="margin:0 0 8px;font-size:14px;color:#fbbf24;font-weight:bold;">What happens next?</p>
+                  <p style="margin:0 0 6px;font-size:14px;color:#e5e7eb;">• Your ${planName} plan continues seamlessly</p>
+                  <p style="margin:0 0 6px;font-size:14px;color:#e5e7eb;">• Payment auto-deducts after the trial</p>
+                  <p style="margin:0;font-size:14px;color:#e5e7eb;">• Cancel anytime from profile settings</p>
+                </td>
+              </tr>
+            </table>
+            <table width="100%" cellpadding="0" cellspacing="0">
+              <tr>
+                <td style="background:#fdf4ff;border-left:3px solid #d97706;border-radius:0 8px 8px 0;padding:16px;">
+                  <p style="margin:0;font-size:13px;color:#6b21a8;line-height:1.6;">
+                    Want to cancel? Go to <a href="https://innerhug.in/dashboard" style="color:#d97706;font-weight:bold;text-decoration:none;">Profile Settings</a> and click "Cancel Free Trial".
+                  </p>
+                </td>
+              </tr>
+            </table>
+          </td>
+        </tr>
+        <tr><td style="padding:0 40px;"><div style="height:1px;background:#2a1659;"></div></td></tr>
+        <tr>
+          <td style="padding:24px 40px 32px;text-align:center;">
+            <p style="margin:0 0 10px;font-size:12px;color:#9ca3af;">
+              For any support, reach us at <a href="mailto:support@innerhug.in" style="color:#a855f7;text-decoration:none;">support@innerhug.in</a>
+            </p>
+            <p style="margin:0;font-size:12px;color:#6b7280;">© ${new Date().getFullYear()} InnerHug · A sanctuary for your peace of mind</p>
+          </td>
+        </tr>
+      </table>
+    </td></tr>
+  </table>
+</body>
+</html>`;
+
+    await createTransporter().sendMail({
+      from: `"InnerHug" <${process.env.EMAIL_USER}>`,
+      to: email,
+      subject: isToday
+        ? `⏳ Your InnerHug ${planName} trial ends today`
+        : `⏳ Your InnerHug ${planName} trial ends tomorrow`,
+      html,
+    });
+    return { success: true };
+  } catch (error) {
+    console.error('Error sending trial reminder email:', error);
+    return { success: false, error };
+  }
+}
+
+// ─── Trial Cancelled Email ──────────────────────────────────────────────────
+export async function sendTrialCancelledEmail(email: string) {
+  try {
+    const html = `
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Your free trial has been cancelled</title>
+</head>
+<body style="margin:0;padding:0;background-color:#0a0612;font-family:'Helvetica Neue',Helvetica,Arial,sans-serif;">
+  <table width="100%" cellpadding="0" cellspacing="0" style="background-color:#0a0612;padding:40px 0;">
+    <tr><td align="center">
+      <table width="560" cellpadding="0" cellspacing="0" style="max-width:560px;width:100%;background:#130e24;border:1px solid #2a1659;border-radius:20px;overflow:hidden;box-shadow:0 4px 32px rgba(109,40,217,0.20);">
+        <tr>
+          <td style="background:#1e1438;padding:36px 40px 32px;text-align:center;border-bottom:1px solid #2a1659;">
+            <div style="display:inline-block;background:rgba(255,255,255,0.05);border-radius:16px;padding:10px 18px;margin-bottom:14px;">
+              <img src="https://www.innerhug.in/logo.png" alt="InnerHug" width="130" style="display:block;height:auto;border:0;" />
+            </div>
+            <p style="margin:0;font-size:13px;color:rgba(255,255,255,0.7);letter-spacing:0.5px;text-transform:uppercase;">Free Trial Cancelled</p>
+          </td>
+        </tr>
+        <tr>
+          <td style="padding:40px 40px 32px;">
+            <h2 style="margin:0 0 20px;font-size:20px;color:#f3f4f6;">Your free trial has been cancelled</h2>
+            <p style="margin:0 0 20px;font-size:15px;color:#d1d5db;line-height:1.7;">
+              Your free trial has been cancelled and your account has been moved back to the <strong>Free Plan</strong>. No charges have been made.
+            </p>
+            <p style="margin:0 0 20px;font-size:15px;color:#d1d5db;line-height:1.7;">
+              You can still use InnerHug with the Buddy companion and basic features. If you change your mind, you can always upgrade from the pricing page.
+            </p>
+            <table width="100%" cellpadding="0" cellspacing="0">
+              <tr>
+                <td style="background:#fdf4ff;border-left:3px solid #a855f7;border-radius:0 8px 8px 0;padding:16px;">
+                  <p style="margin:0;font-size:13px;color:#6b21a8;line-height:1.6;">
+                    We'll always be here when you need us. Your sanctuary is just a click away.
+                  </p>
+                </td>
+              </tr>
+            </table>
+          </td>
+        </tr>
+        <tr><td style="padding:0 40px;"><div style="height:1px;background:#2a1659;"></div></td></tr>
+        <tr>
+          <td style="padding:24px 40px 32px;text-align:center;">
+            <p style="margin:0 0 10px;font-size:12px;color:#9ca3af;">
+              For any support, reach us at <a href="mailto:support@innerhug.in" style="color:#a855f7;text-decoration:none;">support@innerhug.in</a>
+            </p>
+            <p style="margin:0;font-size:12px;color:#6b7280;">© ${new Date().getFullYear()} InnerHug · A sanctuary for your peace of mind</p>
+          </td>
+        </tr>
+      </table>
+    </td></tr>
+  </table>
+</body>
+</html>`;
+
+    await createTransporter().sendMail({
+      from: `"InnerHug Support" <${process.env.EMAIL_USER}>`,
+      to: email,
+      subject: 'Your InnerHug free trial has been cancelled',
+      html,
+    });
+    return { success: true };
+  } catch (error) {
+    console.error('Error sending trial cancelled email:', error);
+    return { success: false, error };
+  }
+}

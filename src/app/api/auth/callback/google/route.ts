@@ -1,6 +1,7 @@
 import { NextResponse } from 'next/server';
-import dbConnect from '@/lib/mongodb';
-import { User } from '@/models/User';
+
+import { findUserByEmail, createUser } from '@/lib/supabaseService';
+import * as redisService from '@/lib/redisService';
 import { signToken } from '@/lib/auth';
 import { cookies } from 'next/headers';
 import { getClientIp, pushIp } from '@/lib/ipHelper';
@@ -51,8 +52,8 @@ export async function GET(req: Request) {
     if (!userRes.ok) throw new Error('Failed to fetch user data');
 
     // 3. Find or Create User
-    await dbConnect();
-    let user = await User.findOne({ email: userData.email });
+
+    let user: any = await findUserByEmail(userData.email);
 
     const clientIp = getClientIp(req);
     const countryHeader = req.headers.get('x-vercel-ip-country') || req.headers.get('cf-ipcountry') || '';
@@ -63,7 +64,7 @@ export async function GET(req: Request) {
     }
 
     if (!user) {
-      user = new User({
+      user = await createUser({
         name: userData.name || userData.email.split('@')[0],
         email: userData.email,
         googleId: userData.id,
@@ -71,7 +72,6 @@ export async function GET(req: Request) {
         isVerified: true,
         ipHistory: [{ ip: clientIp, action: 'signup', at: new Date() }],
       });
-      await user.save();
     } else if (!user.googleId) {
       user.googleId = userData.id;
       if (!user.country) user.country = userCountry;
@@ -82,10 +82,12 @@ export async function GET(req: Request) {
       // Returning Google user
       if (!user.country) user.country = userCountry;
       pushIp(user, clientIp, 'login');
+      await user.save();
     }
 
     // Check and Downgrade Subscription if expired
     await checkAndDowngradeSubscription(user);
+    // Already saved above if it's an existing user, but we can save again safely
     await user.save();
 
     const needsProfileCompletion = !user.age || !user.gender;
@@ -96,6 +98,9 @@ export async function GET(req: Request) {
       email: user.email,
       plan: user.plan
     });
+
+    // ── FIXED: setSession(userId, token) — userId FIRST, token SECOND ─────────
+    await redisService.setSession(user._id.toString(), token);
 
     // 5. Set Cookie
     const cookieStore = await cookies();

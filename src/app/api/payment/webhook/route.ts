@@ -30,7 +30,7 @@ export async function POST(req: Request) {
 
         const payload = JSON.parse(rawBody);
 
-        // Listen for refund events
+        // Listen for refund events only
         if (payload.event === 'refund.processed' || payload.event === 'payment.refunded') {
             // Attempt to get email directly from payload
             let email = payload.payload?.payment?.entity?.email || payload.payload?.refund?.entity?.notes?.email;
@@ -54,13 +54,27 @@ export async function POST(req: Request) {
                 const user = await User.findOne({ email });
 
                 if (user) {
-                    user.plan = PlanType.FREE;
-                    user.subscriptionEndsAt = undefined;
-                    await user.save();
-                    console.log(`[Webhook] Refund processed for ${email}. Plan downgraded to FREE.`);
+                    const refundEntity = payload.payload?.refund?.entity;
+                    const paymentEntity = payload.payload?.payment?.entity;
+                    const refundAmount = refundEntity?.amount || paymentEntity?.amount_refunded || paymentEntity?.amount || 0;
 
-                    // Trigger Refund Email async (fire-and-forget)
-                    sendRefundProcessedEmail(email).catch(console.error);
+                    // Razorpay uses small authentication charges (e.g., INR 5) for setting up AutoPay, 
+                    // which are auto-refunded. More importantly, ALL subscription lifecycles (cancellations/halts)
+                    // are managed by `api/subscription/webhook`. So if the user has an active 
+                    // subscription ID, we must ignore individual payment refunds to prevent false downgrades.
+                    if (user.razorpaySubscriptionId) {
+                        console.log(`[Webhook] Ignoring payment refund for user ${email} because they have an active subscription. (Subscription webhooks handle their plan state).`);
+                    } else if (refundAmount <= 1500) {
+                        console.log(`[Webhook] Ignoring authentication refund (${refundAmount} paise) for user ${email}. Trial/Subscription unaffected.`);
+                    } else {
+                        user.plan = PlanType.FREE;
+                        user.subscriptionEndsAt = undefined;
+                        await user.save();
+                        console.log(`[Webhook] Refund processed for ${email}. Plan downgraded to FREE.`);
+
+                        // Trigger Refund Email async (fire-and-forget)
+                        sendRefundProcessedEmail(email).catch(console.error);
+                    }
                 } else {
                     console.warn(`[Webhook] User with email ${email} not found for refund downgrade.`);
                 }

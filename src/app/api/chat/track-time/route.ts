@@ -1,36 +1,31 @@
 import { NextResponse } from 'next/server';
-import dbConnect from '@/lib/mongodb';
-import { User, PlanType } from '@/models/User';
-import { cookies } from 'next/headers';
-import { jwtVerify } from 'jose';
+import { PlanType } from '@/models/User';
 import { checkAndDowngradeSubscription } from '@/lib/subscriptionHelper';
+import { getUserIdFromRequest } from '@/lib/authMiddleware';
+import { findUserById } from '@/lib/supabaseService';
 
 export async function POST(req: Request) {
     try {
-        let userId = req.headers.get('x-user-id');
-
-        if (!userId) {
-            const cookieStore = await cookies();
-            const token = cookieStore.get('authToken')?.value;
-            if (token) {
-                try {
-                    const JWT_SECRET = new TextEncoder().encode(process.env.JWT_SECRET || 'supersecretjwtkey_replace_in_production');
-                    const { payload } = await jwtVerify(token, JWT_SECRET);
-                    userId = payload.userId as string;
-                } catch (e) {
-                    console.error("Direct JWT verify error in track-time:", e);
-                }
-            }
-        }
+        const userId = await getUserIdFromRequest(req);
 
         if (!userId) {
             return NextResponse.json({ error: 'Unauthorized' }, { status: 401 });
         }
 
-        await dbConnect();
-        const user = await User.findById(userId);
+        const user = await findUserById(userId);
         if (!user) {
             return NextResponse.json({ error: 'User not found' }, { status: 404 });
+        }
+
+        let isFamilyMode = false;
+        try {
+            const bodyText = await req.text();
+            if (bodyText) {
+                const body = JSON.parse(bodyText);
+                isFamilyMode = !!body.isFamilyMode;
+            }
+        } catch (e) {
+            // Ignore parse errors if body is empty
         }
 
         // Check and Downgrade Subscription if expired
@@ -39,32 +34,40 @@ export async function POST(req: Request) {
             await user.save();
         }
 
-        // Only CORE plan uses actual time tracking. FREE uses messages, PRO is unlimited.
-        if (user.plan !== PlanType.CORE) {
-            return NextResponse.json({
-                timeUsed: user.dailyTimeUsedMinutes,
-                messagesUsed: user.dailyMessagesCount
-            }, { status: 200 });
-        }
-
         const todayUTC = new Date().toISOString().split('T')[0];
         const userLastChatDateUTC = user.lastChatDate ? new Date(user.lastChatDate).toISOString().split('T')[0] : '';
-
         if (todayUTC !== userLastChatDateUTC) {
             user.dailyTimeUsedMinutes = 0;
+            user.dailyFamilyTimeUsedMinutes = 0;
             user.dailyMessagesCount = 0;
             user.lastChatDate = new Date();
         }
 
-        if (user.dailyTimeUsedMinutes < 180) {
+        let needsSave = false;
+
+        if (user.plan === PlanType.CORE && user.dailyTimeUsedMinutes < 180) {
             user.dailyTimeUsedMinutes += 1;
+            needsSave = true;
+        }
+
+        if (isFamilyMode) {
+            const familyLimit = user.plan === PlanType.PRO ? 180 : (user.plan === PlanType.CORE ? 30 : 0);
+            if (user.dailyFamilyTimeUsedMinutes < familyLimit) {
+                user.dailyFamilyTimeUsedMinutes += 1;
+                needsSave = true;
+            }
+        }
+
+        if (needsSave) {
             await user.save();
         }
 
         return NextResponse.json({
             timeUsed: user.dailyTimeUsedMinutes,
+            familyTimeUsed: user.dailyFamilyTimeUsedMinutes,
             messagesUsed: user.dailyMessagesCount,
-            limitReached: user.dailyTimeUsedMinutes >= 180
+            limitReached: user.plan === PlanType.CORE && user.dailyTimeUsedMinutes >= 180,
+            familyLimitReached: isFamilyMode && (user.plan === PlanType.PRO ? user.dailyFamilyTimeUsedMinutes >= 180 : (user.plan === PlanType.CORE ? user.dailyFamilyTimeUsedMinutes >= 30 : user.dailyFamilyTimeUsedMinutes >= 0))
         }, { status: 200 });
 
     } catch (error: any) {

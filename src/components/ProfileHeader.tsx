@@ -3,7 +3,7 @@
 import { useState, useEffect, useRef } from 'react';
 import { createPortal } from 'react-dom';
 import { motion, AnimatePresence } from 'framer-motion';
-import { User as UserIcon, LogOut, Settings, Camera, Loader2, X } from 'lucide-react';
+import { User as UserIcon, LogOut, Settings, Camera, Loader2, X, AlertTriangle } from 'lucide-react';
 
 export default function ProfileHeader() {
   const [isOpen, setIsOpen] = useState(false);
@@ -19,6 +19,9 @@ export default function ProfileHeader() {
   const [editAvatar, setEditAvatar] = useState('');
   const [editAvatarFile, setEditAvatarFile] = useState<File | null>(null);
   const [saving, setSaving] = useState(false);
+  const [cancellingTrial, setCancellingTrial] = useState(false);
+  const [trialPlan, setTrialPlan] = useState<string | null>(null);
+  const [trialEndsAt, setTrialEndsAt] = useState<string | null>(null);
   const fileInputRef = useRef<HTMLInputElement>(null);
 
   useEffect(() => { setMounted(true); }, []);
@@ -48,6 +51,8 @@ export default function ProfileHeader() {
         setEditAge(data.age || '');
         setEditAvatar(data.avatar || '');
         setEditAvatarFile(null);
+        setTrialPlan(data.freeTrialPlan || null);
+        setTrialEndsAt(data.freeTrialEndsAt || null);
       }
     } catch (e) { console.error(e); }
     finally { setLoading(false); }
@@ -217,6 +222,59 @@ export default function ProfileHeader() {
                   <input type="text" value={user?.email ?? ''} disabled
                     className="w-full bg-white/5 border border-white/5 rounded-xl py-2.5 px-4 text-white/40 text-sm font-light cursor-not-allowed" />
                 </div>
+
+                {/* Cancel Free Trial — small text */}
+                {trialPlan && trialEndsAt && new Date(trialEndsAt) > new Date() && user?.plan !== 'FREE' && (
+                  <div className="pt-3 border-t border-white/5">
+                    <div className="flex items-center justify-between">
+                      <div>
+                        <p className="text-[11px] text-white/40 leading-tight">
+                          {trialPlan} trial · ends {new Date(trialEndsAt).toLocaleDateString('en-IN', { day: 'numeric', month: 'short' })}
+                        </p>
+                      </div>
+                      <button
+                        type="button"
+                        disabled={cancellingTrial}
+                        onClick={async () => {
+                          if (!confirm('Cancel your free trial? You\'ll be moved to the Free plan immediately. You can resume if days remain.')) return;
+                          setCancellingTrial(true);
+                          try {
+                            const res = await fetch('/api/payment/cancel-trial', { method: 'POST' });
+                            if (res.ok) {
+                              await fetchProfile();
+                              window.location.reload();
+                            } else {
+                              const d = await res.json();
+                              alert(d.error || 'Failed to cancel trial');
+                            }
+                          } catch (e) { console.error(e); }
+                          finally { setCancellingTrial(false); }
+                        }}
+                        className="text-[11px] text-rose-400/70 hover:text-rose-300 transition-colors flex items-center gap-1 disabled:opacity-50"
+                      >
+                        {cancellingTrial ? <Loader2 className="w-3 h-3 animate-spin" /> : <AlertTriangle className="w-3 h-3" />}
+                        cancel free trial
+                      </button>
+                    </div>
+                  </div>
+                )}
+
+                {/* Resume Free Trial — show if cancelled but days remain */}
+                {trialPlan && trialEndsAt && new Date(trialEndsAt) > new Date() && user?.plan === 'FREE' && (
+                  <div className="pt-3 border-t border-white/5">
+                    <div className="flex items-center justify-between">
+                      <p className="text-[11px] text-white/40 leading-tight">
+                        {trialPlan} trial paused · {Math.ceil((new Date(trialEndsAt).getTime() - Date.now()) / (24 * 60 * 60 * 1000))}d left
+                      </p>
+                      <a
+                        href="/pricing"
+                        className="text-[11px] text-emerald-400/80 hover:text-emerald-300 transition-colors"
+                      >
+                        resume trial →
+                      </a>
+                    </div>
+                  </div>
+                )}
 
                 {/* Actions */}
                 <div className="pt-4 flex gap-3 pb-2">

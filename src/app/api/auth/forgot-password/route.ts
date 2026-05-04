@@ -1,24 +1,19 @@
 import { NextResponse } from 'next/server';
+import bcrypt from 'bcrypt';
 import crypto from 'crypto';
-import dbConnect from '@/lib/mongodb';
-import { User } from '@/models/User';
+
+import { findUserByEmail } from '@/lib/supabaseService';
+import * as redisService from '@/lib/redisService';
 import { sendOTPEmail } from '@/lib/mailer';
-
+import { withRateLimit } from '@/lib/withRateLimit';
 import { z } from 'zod';
-import { setupRateLimit } from '@/lib/rateLimit';
-
-const forgotPasswordLimiter = setupRateLimit({ max: 5, ttl: 60 * 1000 }); // 5 attempts per minute
 
 const emailSchema = z.object({
   email: z.string().email('Invalid email format').max(255),
 });
 
-export async function POST(req: Request) {
+async function forgotPasswordHandler(req: Request): Promise<Response> {
   try {
-    if (!forgotPasswordLimiter.check(req)) {
-      return NextResponse.json({ error: 'Too many requests. Please try again later.' }, { status: 429 });
-    }
-
     const body = await req.json();
     const parsed = emailSchema.safeParse(body);
 
@@ -28,28 +23,27 @@ export async function POST(req: Request) {
 
     const { email } = parsed.data;
 
-    await dbConnect();
-    const user = await User.findOne({ email });
+    const user = await findUserByEmail(email);
 
-    // Still return success even if user not found to prevent email enumeration,
-    // though in our app we might just return an error for better UX. Let's return error.
+    // Return success even if user not found to prevent email enumeration
     if (!user) {
-      return NextResponse.json({ error: 'No account found with this email' }, { status: 404 });
+      return NextResponse.json(
+        { message: 'If an account with that email exists, an OTP has been sent.' },
+        { status: 200 }
+      );
     }
 
-    // Generate 6 digit OTP
+    // Generate 6-digit OTP and bcrypt hash it before storing
     const otp = crypto.randomInt(100000, 999999).toString();
-    const otpExpiry = new Date(Date.now() + 10 * 60 * 1000); // 10 minutes
+    const salt = await bcrypt.genSalt(10);
+    const hashedOtp = await bcrypt.hash(otp, salt);
 
-    user.resetPasswordOtp = otp;
-    user.resetPasswordExpires = otpExpiry;
-    await user.save();
+    // Store hash in Redis (TTL: 10 min)
+    await redisService.setOTP(email, hashedOtp);
 
-    // Send email with 'reset' template
     const mailResult = await sendOTPEmail(email, otp, 'reset');
-
     if (!mailResult.success) {
-      return NextResponse.json({ error: 'Failed to send reset email. Check configuration.' }, { status: 500 });
+      return NextResponse.json({ error: 'Failed to send reset email.' }, { status: 500 });
     }
 
     return NextResponse.json({ message: 'Password reset OTP sent successfully' }, { status: 200 });
@@ -58,3 +52,6 @@ export async function POST(req: Request) {
     return NextResponse.json({ error: 'Internal Server Error' }, { status: 500 });
   }
 }
+
+// 3 password reset attempts per minute per IP
+export const POST = withRateLimit(forgotPasswordHandler, { max: 3, windowSeconds: 60 });

@@ -139,10 +139,10 @@ export default function TermsConditions() {
                                 grievances by contacting our designated Grievance Officer:
                             </p>
                             <ul className="mt-3 space-y-1">
-                                <li><strong className="text-white/70">Name:</strong> Shivam Rawat</li>
+                                <li><strong className="text-white/70">Name:</strong> Satyam Srivastav</li>
                                 <li><strong className="text-white/70">Email:</strong>{' '}
-                                    <a href="mailto:shivam@innerhug.in" className="text-purple-400 hover:underline">
-                                        shivam@innerhug.in
+                                    <a href="mailto:support@innerhug.in" className="text-purple-400 hover:underline">
+                                        support@innerhug.in
                                     </a>
                                 </li>
                                 <li><strong className="text-white/70">Response Time:</strong> Within 24 hours of receipt</li>
@@ -375,13 +375,28 @@ export default function TermsConditions() {
                         </p>
                     </section>
 
+                    <section>
+                        <h2 className="text-2xl font-semibold text-white mt-8 mb-4">15. Refund, Cancellation & Cookie Policy</h2>
+                        <p>
+                            By using InnerHug, you also agree to our{" "}
+                            <a href="/refund-cancellation" className="text-purple-400 hover:text-purple-300 underline">
+                                Refund &amp; Cancellation Policy
+                            </a>{" "}
+                            and our{" "}
+                            <a href="/cookies" className="text-purple-400 hover:text-purple-300 underline">
+                                Cookie Policy
+                            </a>
+                            . These policies are maintained separately but are equally binding and form an integral part of these Terms and Conditions.
+                        </p>
+                    </section>
+
 
 
 
 
                     {/* 12 */}
                     <section>
-                        <h2 className="text-2xl font-semibold text-white mt-8 mb-4">15. Changes to Terms</h2>
+                        <h2 className="text-2xl font-semibold text-white mt-8 mb-4">16. Changes to Terms</h2>
                         <p>
                             We may revise these Terms and Conditions from time to time. The most current version will
                             always be available on this page with the updated date noted at the top. By continuing to

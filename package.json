@@ -3,7 +3,7 @@
   "version": "0.1.0",
   "private": true,
   "scripts": {
-    "dev": "next dev",
+    "dev": "next dev -H 0.0.0.0",
     "build": "next build",
     "start": "next start",
     "lint": "eslint"
@@ -13,9 +13,13 @@
     "@dnd-kit/sortable": "^10.0.0",
     "@dnd-kit/utilities": "^3.2.2",
     "@google-cloud/vertexai": "^1.10.4",
+    "@google/genai": "^1.50.1",
+    "@supabase/supabase-js": "^2.104.0",
     "bcrypt": "^6.0.0",
     "cloudinary": "^2.9.0",
+    "dotenv": "^17.4.2",
     "framer-motion": "^12.35.1",
+    "google-auth-library": "^10.6.2",
     "jose": "^6.2.0",
     "jsonwebtoken": "^9.0.3",
     "lru-cache": "^11.3.2",
@@ -26,8 +30,10 @@
     "razorpay": "^2.9.6",
     "react": "^19.2.4",
     "react-dom": "^19.2.4",
+    "redis": "^5.12.1",
     "socket.io": "^4.8.3",
     "socket.io-client": "^4.8.3",
+    "ws": "^8.20.0",
     "zod": "^4.3.6"
   },
   "devDependencies": {
@@ -38,6 +44,7 @@
     "@types/nodemailer": "^7.0.11",
     "@types/react": "^19",
     "@types/react-dom": "^19",
+    "@types/ws": "^8.18.1",
     "eslint": "^9",
     "eslint-config-next": "16.1.6",
     "tailwindcss": "^4",

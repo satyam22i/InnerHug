@@ -1,9 +1,12 @@
 import { NextResponse } from 'next/server';
 import Razorpay from 'razorpay';
 import dbConnect from '@/lib/mongodb';
-import { User } from '@/models/User';
 import { Coupon } from '@/models/Coupon';
+import { getUserIdFromRequest } from '@/lib/authMiddleware';
+import { setupRateLimit } from '@/lib/rateLimit';
+import { findUserById } from '@/lib/supabaseService';
 
+const orderLimiter = setupRateLimit({ max: 5, windowSeconds: 60 });
 const razorpay = new Razorpay({
   key_id: process.env.RAZORPAY_KEY_ID || '',
   key_secret: process.env.RAZORPAY_KEY_SECRET || '',
@@ -11,7 +14,11 @@ const razorpay = new Razorpay({
 
 export async function POST(req: Request) {
   try {
-    const userId = req.headers.get('x-user-id');
+    if (!await orderLimiter.check(req)) {
+      return NextResponse.json({ error: 'Too many requests. Please slow down.' }, { status: 429 });
+    }
+
+    const userId = await getUserIdFromRequest(req);
     if (!userId) {
       return NextResponse.json({ error: 'Unauthorized' }, { status: 401 });
     }
@@ -22,8 +29,7 @@ export async function POST(req: Request) {
       return NextResponse.json({ error: 'Invalid plan' }, { status: 400 });
     }
 
-    await dbConnect();
-    const user = await User.findById(userId);
+    const user = await findUserById(userId);
     if (!user) {
       return NextResponse.json({ error: 'User not found' }, { status: 404 });
     }
@@ -48,9 +54,10 @@ export async function POST(req: Request) {
     }
 
     if (couponCode) {
-      const activeCoupon = await Coupon.findOne({ 
-        code: couponCode.toUpperCase(), 
-        isActive: true 
+      await dbConnect(); // Only establish MongoDB connection if legacy Coupon constraints are specifically queried
+      const activeCoupon = await Coupon.findOne({
+        code: couponCode.toUpperCase(),
+        isActive: true
       });
       if (activeCoupon) {
         amount = amount * (1 - activeCoupon.discountPercentage / 100);

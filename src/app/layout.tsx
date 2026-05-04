@@ -54,11 +54,51 @@ export default function RootLayout({
           {children}
         </main>
         <Footer />
-        <Script 
+        <Script
           src="https://app.referralrocket.io/widget/widgetIndex.js"
           strategy="afterInteractive"
           data-campaign-id="TlYCm59e"
         />
+        {/* Clear old MongoDB user cache from localStorage */}
+        <Script id="clear-stale-user-cache" strategy="beforeInteractive">
+          {`
+            try {
+              var staleUser = localStorage.getItem('user');
+              if (staleUser) {
+                var parsed = JSON.parse(staleUser);
+                if (parsed && parsed._id && parsed._id.length === 24) {
+                  localStorage.removeItem('user');
+                }
+              }
+            } catch(e) {}
+          `}
+        </Script>
+        <Script id="console-warning" strategy="afterInteractive">
+          {`
+    setTimeout(function() {
+      console.log(
+        "%c Hey, Stop",
+        "color: #a855f7; font-family: sans-serif; font-size: 48px; font-weight: 900;"
+      );
+      console.log(
+        "%c just looking around here won't do anything.",
+        "font-size: 17px; font-family: sans-serif; font-weight: bold; color: #ffffff;"
+      );
+      console.log(
+        "%cThis is a developer tool built into your browser. It's completely harmless to open — but if anyone asked you to paste or type something here, please don't. That's the only way things can go wrong, and it's a common trick scammers use to get into accounts.",
+        "font-size: 15px; font-family: sans-serif; color: #d1d5db; line-height: 1.8;"
+      );
+      console.log(
+        "%cInnerHug will never ask you to use this console for anything.",
+        "font-size: 15px; font-family: sans-serif; color: #a855f7; font-weight: bold;"
+      );
+      console.log(
+        "%c🔒 You're safe. Close this and carry on!",
+        "font-size: 13px; font-family: sans-serif; color: #9ca3af; font-style: italic;"
+      );
+    }, 800);
+  `}
+        </Script>
       </body>
     </html>
   );

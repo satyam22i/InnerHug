@@ -86,7 +86,8 @@ export default function AuthForm() {
       const data = await res.json();
       if (!res.ok) throw new Error(data.error);
 
-      window.location.href = '/dashboard';
+      const redirect = searchParams?.get('redirect') || '/dashboard';
+      window.location.href = redirect;
     } catch (err: any) {
       setError(err.message || 'Failed to login. Please check credentials.');
     } finally {
@@ -130,7 +131,8 @@ export default function AuthForm() {
       const data = await res.json();
       if (!res.ok) throw new Error(data.error);
 
-      window.location.href = '/dashboard';
+      const redirect = searchParams?.get('redirect') || '/dashboard';
+      window.location.href = redirect;
     } catch (err: any) {
       setError(err.message || 'Failed to verify OTP');
     } finally {
@@ -206,7 +208,8 @@ export default function AuthForm() {
       const data = await res.json();
       if (!res.ok) throw new Error(data.error);
 
-      window.location.href = '/dashboard';
+      const redirect = searchParams?.get('redirect') || '/dashboard';
+      window.location.href = redirect;
     } catch (err: any) {
       setError(err.message || 'Failed to complete profile.');
     } finally {

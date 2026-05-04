@@ -1,13 +1,13 @@
 import { NextResponse } from 'next/server';
 import crypto from 'crypto';
 import bcrypt from 'bcrypt';
-import dbConnect from '@/lib/mongodb';
-import { User } from '@/models/User';
-import { sendOTPEmail } from '@/lib/mailer';
-import { z } from 'zod';
-import { setupRateLimit } from '@/lib/rateLimit';
 
-const sendOtpLimiter = setupRateLimit({ max: 5, ttl: 60 * 1000 });
+import { findUserByEmail, createUser, updateUser } from '@/lib/supabaseService';
+import * as redisService from '@/lib/redisService';
+import { sendOTPEmail } from '@/lib/mailer';
+import { withRateLimit } from '@/lib/withRateLimit';
+import { z } from 'zod';
+
 
 const signupSchema = z.object({
   name: z.string().min(1, 'Name is required').max(100),
@@ -21,11 +21,8 @@ const signupSchema = z.object({
   }),
 });
 
-export async function POST(req: Request) {
+async function sendOtpHandler(req: Request): Promise<Response> {
   try {
-    if (!sendOtpLimiter.check(req)) {
-      return NextResponse.json({ error: 'Too many requests. Please try again later.' }, { status: 429 });
-    }
 
     const body = await req.json();
     const parsed = signupSchema.safeParse(body);
@@ -47,7 +44,7 @@ export async function POST(req: Request) {
       const dd = parseInt(dob.substring(0, 2), 10);
       const mm = parseInt(dob.substring(2, 4), 10);
       const yyyy = parseInt(dob.substring(4, 8), 10);
-      
+
       const today = new Date();
       const birthDate = new Date(yyyy, mm - 1, dd);
       calculatedAge = today.getFullYear() - birthDate.getFullYear();
@@ -55,7 +52,7 @@ export async function POST(req: Request) {
       if (m < 0 || (m === 0 && today.getDate() < birthDate.getDate())) {
         calculatedAge--;
       }
-      
+
       if (calculatedAge < 18) {
         return NextResponse.json({ error: 'InnerHug is not available for users under 18 years of age.' }, { status: 400 });
       }
@@ -63,9 +60,9 @@ export async function POST(req: Request) {
       return NextResponse.json({ error: 'Invalid Date of Birth format. Please use DDMMYYYY.' }, { status: 400 });
     }
 
-    await dbConnect();
 
-    let user = await User.findOne({ email });
+
+    let user = await findUserByEmail(email);
 
     // If the user already exists AND is verified, they should just login.
     if (user && user.isVerified) {
@@ -74,7 +71,9 @@ export async function POST(req: Request) {
 
     // Generate 6 digit OTP
     const otp = crypto.randomInt(100000, 999999).toString();
-    const otpExpiry = new Date(Date.now() + 10 * 60 * 1000); // 10 minutes
+
+    const otpSalt = await bcrypt.genSalt(10);
+    const hashedOtp = await bcrypt.hash(otp, otpSalt);
 
     let hashedPassword = undefined;
     if (password) {
@@ -83,29 +82,29 @@ export async function POST(req: Request) {
     }
 
     if (!user) {
-      user = new User({
+      user = await createUser({
         name: name || email.split('@')[0],
         email,
         age: calculatedAge,
         gender: gender || undefined,
         country,
         password: hashedPassword,
-        otp,
-        otpExpiry,
+        otp: hashedOtp,
         isVerified: false
       });
     } else {
-      if (name) user.name = name;
-      user.age = calculatedAge;
-      if (gender) user.gender = gender;
-      if (country) user.country = country;
-      if (hashedPassword) user.password = hashedPassword;
-      user.otp = otp;
-      user.otpExpiry = otpExpiry;
-      user.isVerified = false; // reset verification if they are signing up again
+      const updates: any = {
+        age: calculatedAge,
+        isVerified: false
+      };
+      if (name) updates.name = name;
+      if (gender) updates.gender = gender;
+      if (country) updates.country = country;
+      if (hashedPassword) updates.password = hashedPassword;
+      
+      user = await updateUser(user._id, updates);
+      await redisService.setOTP(email, hashedOtp);
     }
-
-    await user.save();
 
     // Send email specifying signup type
     const mailResult = await sendOTPEmail(email, otp, 'signup');
@@ -120,3 +119,6 @@ export async function POST(req: Request) {
     return NextResponse.json({ error: 'Internal Server Error' }, { status: 500 });
   }
 }
+
+// 3 OTP sends per minute per IP — prevent email spam
+export const POST = withRateLimit(sendOtpHandler, { max: 3, windowSeconds: 60 });

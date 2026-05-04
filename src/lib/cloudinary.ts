@@ -1,11 +1,27 @@
 import { v2 as cloudinary } from 'cloudinary';
 
-cloudinary.config({
-  cloud_name: process.env.CLOUDINARY_CLOUD_NAME,
-  api_key:    process.env.CLOUDINARY_API_KEY,
-  api_secret: process.env.CLOUDINARY_API_SECRET,
-  secure:     true,
-});
+/**
+ * Returns a freshly-configured Cloudinary instance.
+ * Calling config() here (instead of at module load time) ensures
+ * process.env values are always read at the moment of the actual
+ * upload — not at import time, which can fire before Next.js has
+ * fully resolved .env.local.
+ */
+function getCloudinary() {
+  const cloud_name  = process.env.CLOUDINARY_CLOUD_NAME;
+  const api_key     = process.env.CLOUDINARY_API_KEY;
+  const api_secret  = process.env.CLOUDINARY_API_SECRET;
+
+  // DEBUG — remove after fix is confirmed
+  console.log('[Cloudinary] ENV CHECK →', {
+    cloud_name,
+    api_key,
+    api_secret: api_secret ? `${api_secret.slice(0, 4)}****` : 'MISSING',
+  });
+
+  cloudinary.config({ cloud_name, api_key, api_secret, secure: true });
+  return cloudinary;
+}
 
 /**
  * Delete a media asset from Cloudinary by its public_id or full URL.
@@ -23,7 +39,7 @@ export async function deleteMedia(
       const match = publicIdOrUrl.match(/\/upload\/(?:v\d+\/)?(.+?)(?:\.[a-z0-9]+)?$/i);
       if (match) publicId = match[1];
     }
-    await cloudinary.uploader.destroy(publicId, { resource_type: resourceType });
+    await getCloudinary().uploader.destroy(publicId, { resource_type: resourceType });
     console.log(`[Cloudinary] Deleted NSFW media: ${publicId}`);
   } catch (err) {
     console.error('[Cloudinary] Failed to delete media:', err);
@@ -40,7 +56,7 @@ export async function uploadMedia(
   resourceType: 'image' | 'video' | 'auto' = 'auto'
 ): Promise<{ url: string; type: 'image' | 'video' }> {
   return new Promise((resolve, reject) => {
-    cloudinary.uploader
+    getCloudinary().uploader
       .upload_stream(
         {
           resource_type: resourceType,
@@ -72,7 +88,7 @@ export async function uploadCompressedImage(
   filename: string
 ): Promise<{ url: string }> {
   return new Promise((resolve, reject) => {
-    cloudinary.uploader
+    getCloudinary().uploader
       .upload_stream(
         {
           resource_type: 'image',
@@ -105,7 +121,7 @@ export async function uploadAvatar(
   filename: string
 ): Promise<{ url: string; public_id: string }> {
   return new Promise((resolve, reject) => {
-    cloudinary.uploader
+    getCloudinary().uploader
       .upload_stream(
         {
           resource_type: 'image',
@@ -130,3 +146,4 @@ export async function uploadAvatar(
       .end(buffer);
   });
 }
+

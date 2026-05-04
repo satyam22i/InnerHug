@@ -1,4 +1,4 @@
-import { NextResponse } from 'next/server';
+﻿import { NextResponse } from 'next/server';
 import { cookies } from 'next/headers';
 import { jwtVerify } from 'jose';
 import dbConnect from '@/lib/mongodb';
@@ -108,10 +108,10 @@ export async function PATCH(
     await post.save();
 
     const responseData = {
-      _id:         post._id,
-      likeCount:   post.likes.length,
+      _id: post._id,
+      likeCount: post.likes.length,
       upvoteCount: post.upvotes.length,
-      likedByMe:   post.likes.some((oid: mongoose.Types.ObjectId) => oid.equals(uid)),
+      likedByMe: post.likes.some((oid: mongoose.Types.ObjectId) => oid.equals(uid)),
       upvotedByMe: post.upvotes.some((oid: mongoose.Types.ObjectId) => oid.equals(uid)),
     };
 
@@ -119,8 +119,8 @@ export async function PATCH(
     if ((global as any).io) {
       console.log(`[Socket] Emitting postUpdate (like/upvote): ${post._id}`);
       (global as any).io.emit('postUpdate', {
-        _id:         post._id.toString(),
-        likeCount:   post.likes.length,
+        _id: post._id.toString(),
+        likeCount: post.likes.length,
         upvoteCount: post.upvotes.length,
       });
     }

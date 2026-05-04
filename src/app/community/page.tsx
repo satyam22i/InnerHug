@@ -10,6 +10,7 @@ import {
   ArrowLeft, Home, Ghost, AlertCircle, Feather, ShieldAlert, Sparkles,
 } from 'lucide-react';
 import { getSocket } from '@/lib/socket';
+import FreeTrialAdvisoryModal from '@/components/FreeTrialAdvisoryModal';
 
 // ─── Types ──────────────────────────────────────────────────────────────────
 
@@ -777,6 +778,7 @@ export default function CommunityPage() {
           <span className="text-[10px] font-medium">Upgrade</span>
         </Link>
       </nav>
+      <FreeTrialAdvisoryModal />
     </div>
   );
 }

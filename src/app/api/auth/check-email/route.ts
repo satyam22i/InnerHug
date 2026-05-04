@@ -1,20 +1,15 @@
 import { NextResponse } from 'next/server';
-import dbConnect from '@/lib/mongodb';
-import { User } from '@/models/User';
-import { z } from 'zod';
-import { setupRateLimit } from '@/lib/rateLimit';
 
-const checkEmailLimiter = setupRateLimit({ max: 5, ttl: 60 * 1000 }); // 5 per minute
+import { findUserByEmail } from '@/lib/supabaseService';
+import { z } from 'zod';
+import { withRateLimit } from '@/lib/withRateLimit';
 
 const emailSchema = z.object({
   email: z.string().email('Invalid email format').max(255, 'Email is too long'),
 });
 
-export async function POST(req: Request) {
+async function checkEmailHandler(req: Request): Promise<Response> {
   try {
-    if (!checkEmailLimiter.check(req)) {
-      return NextResponse.json({ error: 'Too many requests. Please try again later.' }, { status: 429 });
-    }
 
     const body = await req.json();
     const parsed = emailSchema.safeParse(body);
@@ -25,8 +20,7 @@ export async function POST(req: Request) {
 
     const { email } = parsed.data;
 
-    await dbConnect();
-    const existingUser = await User.findOne({ email });
+    const existingUser = await findUserByEmail(email);
 
     if (existingUser) {
       // User exists, they should log in
@@ -40,3 +34,5 @@ export async function POST(req: Request) {
     return NextResponse.json({ error: 'Failed to verify email' }, { status: 500 });
   }
 }
+
+export const POST = withRateLimit(checkEmailHandler, { max: 5, windowSeconds: 60 });

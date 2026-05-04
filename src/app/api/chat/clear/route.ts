@@ -1,28 +1,12 @@
 import { NextResponse } from 'next/server';
 import dbConnect from '@/lib/mongodb';
-import { User } from '@/models/User';
 import { ChatSession } from '@/models/ChatSession';
-import { cookies } from 'next/headers';
-import { jwtVerify } from 'jose';
+import { getUserIdFromRequest } from '@/lib/authMiddleware';
+import { findUserById } from '@/lib/supabaseService';
 
 export async function DELETE(req: Request) {
     try {
-        let userId = req.headers.get('x-user-id');
-
-        // Fallback: Manually extract and verify JWT from cookies if header was dropped
-        if (!userId) {
-            const cookieStore = await cookies();
-            const token = cookieStore.get('authToken')?.value;
-            if (token) {
-                try {
-                    const JWT_SECRET = new TextEncoder().encode(process.env.JWT_SECRET || 'supersecretjwtkey_replace_in_production');
-                    const { payload } = await jwtVerify(token, JWT_SECRET);
-                    userId = payload.userId as string;
-                } catch (e) {
-                    console.error("Direct JWT verify error in chat clear API:", e);
-                }
-            }
-        }
+        const userId = await getUserIdFromRequest(req);
 
         if (!userId) {
             return NextResponse.json({ error: 'Unauthorized' }, { status: 401 });
@@ -36,14 +20,14 @@ export async function DELETE(req: Request) {
 
         await dbConnect();
 
-        // Verify user exists
-        const user = await User.findById(userId);
+        // Verify user exists in Supabase
+        const user = await findUserById(userId);
         if (!user) {
             return NextResponse.json({ error: 'User not found' }, { status: 404 });
         }
 
         // Clear the chat session messages
-        const session = await ChatSession.findOne({ userId: user._id, persona });
+        const session = await ChatSession.findOne({ userId, persona });
         if (session) {
             session.messages = [];
             await session.save();

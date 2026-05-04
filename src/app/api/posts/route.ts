@@ -1,15 +1,19 @@
 import { NextResponse } from 'next/server';
 import { cookies } from 'next/headers';
-import { jwtVerify } from 'jose';
 import dbConnect from '@/lib/mongodb';
 import { Post } from '@/models/Post';
-import { User } from '@/models/User';
+import { findUserById } from '@/lib/supabaseService';
 import { uploadMedia } from '@/lib/cloudinary';
 import { scanTextForCrisis, scanMediaForNSFW, generateCrisisResponse } from '@/lib/aiModerator';
 import { encrypt, decrypt } from '@/lib/encryption';
 import { getClientIp, pushIp } from '@/lib/ipHelper';
+import { getUserIdFromRequest } from '@/lib/authMiddleware';
 import mongoose from 'mongoose';
 import sharp from 'sharp';
+import { setupRateLimit } from '@/lib/rateLimit';
+
+const postsReadLimiter = setupRateLimit({ max: 60, windowSeconds: 60 });
+const postsWriteLimiter = setupRateLimit({ max: 10, windowSeconds: 60 });
 
 // ─── Word limit per plan ───────────────────────────────────────────────
 const WORD_LIMITS: Record<string, number> = {
@@ -18,28 +22,18 @@ const WORD_LIMITS: Record<string, number> = {
   PRO: Infinity,
 };
 
-// ─── Auth helper ───────────────────────────────────────────────────────
-async function getUserId(): Promise<string | null> {
-  const cookieStore = await cookies();
-  const token = cookieStore.get('authToken')?.value;
-  if (!token) return null;
-  try {
-    const secret = new TextEncoder().encode(
-      process.env.JWT_SECRET || 'supersecretjwtkey_replace_in_production'
-    );
-    const { payload } = await jwtVerify(token, secret);
-    return payload.userId as string;
-  } catch {
-    return null;
-  }
-}
-
 // ─────────────────────────────────────────────────────────────────────
 // GET /api/posts — Return all posts (newest first), anonymised
 // ─────────────────────────────────────────────────────────────────────
 export async function GET(req: Request) {
   try {
-    const userId = await getUserId();
+    if (!await postsReadLimiter.check(req)) {
+      return NextResponse.json({ error: 'Too many requests. Please slow down.' }, { status: 429 });
+    }
+    const userId = await getUserIdFromRequest(req);
+    if (!userId) {
+      return NextResponse.json({ error: 'Unauthorized' }, { status: 401 });
+    }
     const { searchParams } = new URL(req.url);
     const filter = searchParams.get('filter'); // 'mine' or null
 
@@ -47,7 +41,8 @@ export async function GET(req: Request) {
 
     const query: any = {};
     if (filter === 'mine' && userId) {
-      query.authorId = new mongoose.Types.ObjectId(userId);
+      // userId is a Supabase UUID (string) — compare as string, not ObjectId
+      query.authorId = userId;
     }
 
     const posts = await Post.find(query)
@@ -55,7 +50,7 @@ export async function GET(req: Request) {
       .limit(100)
       .lean();
 
-    const currentId = userId ? new mongoose.Types.ObjectId(userId) : null;
+    const currentId = userId || null;
 
     // Defensive mapping to handle older posts that lack arrays
     const AI_AUTHOR_ID = '000000000000000000000000';
@@ -82,14 +77,14 @@ export async function GET(req: Request) {
         likeCount: likes.length,
         upvoteCount: upvotes.length,
         commentCount: comments.length,
-        likedByMe: currentId ? likes.some((id: any) => id.toString() === currentId.toString()) : false,
-        upvotedByMe: currentId ? upvotes.some((id: any) => id.toString() === currentId.toString()) : false,
-        isOwner: currentId ? p.authorId?.toString() === currentId.toString() : false,
+        likedByMe: currentId ? likes.some((id: any) => id.toString() === currentId) : false,
+        upvotedByMe: currentId ? upvotes.some((id: any) => id.toString() === currentId) : false,
+        isOwner: currentId ? p.authorId?.toString() === currentId : false,
         comments: comments.map((c: any) => ({
           _id: c._id.toString(),
           content: c.content,
           isAI: c.authorId?.toString() === AI_AUTHOR_ID,
-          isOwner: c.authorId?.toString() === AI_AUTHOR_ID ? false : (currentId ? c.authorId?.toString() === currentId.toString() : false),
+          isOwner: c.authorId?.toString() === AI_AUTHOR_ID ? false : (currentId ? c.authorId?.toString() === currentId : false),
           createdAt: c.createdAt,
         })),
         createdAt: p.createdAt,
@@ -109,13 +104,16 @@ export async function GET(req: Request) {
 // ─────────────────────────────────────────────────────────────────────
 export async function POST(req: Request) {
   try {
-    const userId = await getUserId();
+    if (!await postsWriteLimiter.check(req)) {
+      return NextResponse.json({ error: 'Too many requests. Please slow down.' }, { status: 429 });
+    }
+    const userId = await getUserIdFromRequest(req);
     if (!userId) {
       return NextResponse.json({ error: 'Unauthorized' }, { status: 401 });
     }
 
     await dbConnect();
-    const user = await User.findById(userId).select('plan');
+    const user = await findUserById(userId);
     if (!user) {
       return NextResponse.json({ error: 'User not found' }, { status: 404 });
     }
@@ -208,12 +206,12 @@ export async function POST(req: Request) {
 
     // ─── Record post IP ────────────────────────────────────────────────
     // Fire-and-forget: don't block the response if this fails
-    User.findById(userId).then((u) => {
+    findUserById(userId).then((u) => {
       if (u) {
-        pushIp(u, getClientIp(req), 'post');
-        u.save().catch(() => {});
+        pushIp(u as any, getClientIp(req), 'post');
+        u.save().catch(() => { });
       }
-    }).catch(() => {});
+    }).catch(() => { });
 
     // ─── AI Crisis Detection ───────────────────────────────────────────
     // Run SYNCHRONOUSLY here and include result in response.

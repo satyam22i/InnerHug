@@ -5,12 +5,12 @@ import GlobalHeader from '@/components/GlobalHeader';
 export const metadata: Metadata = {
   title: 'Who We Are',
   description:
-    'InnerHug is an AI-powered emotional wellness platform built by Satyam Srivastav, Shivam Rawat and Anurag — giving everyone access to compassionate mental health support, anytime, anonymously and affordably.',
+    'InnerHug is an AI-powered emotional wellness platform built by Satyam Srivastav — giving everyone access to compassionate mental health support, anytime, anonymously and affordably.',
   alternates: { canonical: '/about' },
   openGraph: {
     title: 'Who We Are — InnerHug',
     description:
-      'InnerHug is built by Satyam Srivastav, Shivam Rawat and Anurag — an AI-powered emotional wellness platform for compassionate mental health support.',
+      'InnerHug is built by Satyam Srivastav — an AI-powered emotional wellness platform for compassionate mental health support.',
     url: 'https://innerhug.in/about',
   },
 };
@@ -23,33 +23,11 @@ const foundersJsonLd = {
   url: 'https://innerhug.in',
   description: 'AI-powered emotional support companion built for India',
   founder: [
-    { '@type': 'Person', name: 'Satyam Srivastav', jobTitle: 'Co-founder', worksFor: { '@type': 'Organization', name: 'InnerHug' } },
-    { '@type': 'Person', name: 'Shivam Rawat', jobTitle: 'Co-founder', worksFor: { '@type': 'Organization', name: 'InnerHug' } },
-    { '@type': 'Person', name: 'Anurag Kumar', jobTitle: 'Co-founder', worksFor: { '@type': 'Organization', name: 'InnerHug' } },
+    { '@type': 'Person', name: 'Satyam Srivastav', jobTitle: 'Founder', worksFor: { '@type': 'Organization', name: 'InnerHug' } },
   ],
   foundingLocation: { '@type': 'Place', name: 'India' },
 };
 
-const founders = [
-  {
-    name: 'Satyam Srivastav',
-    image: '/Satyam.png',
-    linkedin: 'https://www.linkedin.com/in/satyam-srivastav-824a33288',
-    quote: "Technology is at its best when it brings us closer to our own humanity. We built InnerHug to ensure no one ever has to face their darkest moments completely alone.",
-  },
-  {
-    name: 'Shivam Rawat',
-    image: '/Shivam.png',
-    linkedin: 'https://www.linkedin.com/in/shivam-rawat-1b393928a',
-    quote: "True innovation isn't just about faster algorithms; it's about deeper empathy. Our goal was to create a safe space where technology serves as a bridge to emotional well-being.",
-  },
-  {
-    name: 'Anurag Kumar',
-    image: '/Anurag.png',
-    linkedin: 'https://www.linkedin.com/in/anurag-kumar-1-811an',
-    quote: "In a hyper-connected world, true connection is often what we lack the most. InnerHug is our promise to make compassionate, judgment-free support accessible to everyone.",
-  },
-];
 
 const values = [
   {
@@ -172,48 +150,6 @@ export default function AboutPage() {
                 <div>
                   <h3 className="text-white font-semibold text-sm mb-1">{title}</h3>
                   <p className="text-white/45 text-sm leading-relaxed">{desc}</p>
-                </div>
-              </div>
-            ))}
-          </div>
-        </div>
-
-        {/* ── Founders ─────────────────────────────────────────────────────── */}
-        <div className="max-w-5xl mx-auto px-6 py-16">
-          <div className="text-center mb-12">
-            <span className="text-[11px] font-black uppercase tracking-widest text-purple-400/70 mb-3 block">
-              The People Behind InnerHug
-            </span>
-            <h2 className="text-3xl font-serif font-bold text-white">Meet the Founders</h2>
-          </div>
-
-          <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
-            {founders.map(({ name, image, linkedin, quote }) => (
-              <div key={name} className="relative p-8 rounded-3xl bg-white/[0.03] border border-white/[0.08] hover:bg-white/[0.06] hover:border-purple-500/30 transition-all duration-300 group flex flex-col justify-between overflow-hidden">
-                {/* Background ambient glow effect */}
-                <div className="absolute top-0 right-0 w-40 h-40 bg-purple-500/10 rounded-full blur-[60px] group-hover:bg-purple-500/20 transition-all duration-500 opacity-0 group-hover:opacity-100 translate-x-10 -translate-y-10" />
-
-                {/* Quote section */}
-                <div className="relative z-10 mb-8">
-                  <div className="text-5xl text-purple-400/20 font-serif leading-none mb-2 group-hover:text-purple-400/40 transition-colors duration-300">"</div>
-                  <p className="text-white/60 text-[15px] leading-relaxed italic font-medium">
-                    {quote}
-                  </p>
-                </div>
-
-                {/* Profile section bottom */}
-                <div className="flex items-center gap-4 relative z-10 pt-6 border-t border-white/[0.06]">
-                  <img
-                    src={image}
-                    alt={name}
-                    className="w-14 h-14 rounded-full object-cover bg-white/5 border border-white/10 shrink-0"
-                  />
-                  <div>
-                    <h3 className="text-white font-bold text-[15px] mb-0.5 group-hover:text-purple-100 transition-colors">{name}</h3>
-                    <a href={linkedin} target="_blank" rel="noreferrer" className="text-purple-400/80 text-xs font-semibold hover:text-purple-300 transition-colors inline-block">
-                      LinkedIn Profile ↗
-                    </a>
-                  </div>
                 </div>
               </div>
             ))}

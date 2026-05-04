@@ -1,0 +1,15 @@
+
+--- setupVoiceSockets called ---
+New client connected: dlaAhfMflh9anX9aAAAB
+New client connected: bjIFSbBaNg_CsF7jAAAD
+New client connected: yTM6O6JFQPaxvXIeAAAF
+New client connected: BfEqDm0HRnflnLgyAAAH
+New client connected: oxlsoPJ8gkhiriLAAAAJ
+Server received voice_start data: {"userId":"test","prompt":"Hello world"}
+Fetching access token...
+Obtained token.
+Connecting to Vertex WS: wss://asia-southeast1-aiplatform.googleapis.com/ws...
+Vertex WS Connection Opened!
+Setup message sent, emitting voice_ready
+New client connected: kY1XWwjKRitF654qAAAL
+New client connected: _5edWenHHfSDSiDkAAAN

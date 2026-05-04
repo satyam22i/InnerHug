@@ -17,7 +17,7 @@ const ioHandler = (req: NextApiRequest, res: NextApiResponse) => {
       addTrailingSlash: false,
     });
     (res.socket as any).server.io = io;
-    (global as any).io = io; // Store globally for App Router access
+    (global as any).io = io;
   }
   res.end();
 };

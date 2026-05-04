@@ -1,45 +1,67 @@
 import { NextResponse } from 'next/server';
-import { cookies } from 'next/headers';
-import dbConnect from '@/lib/mongodb';
-import { User } from '@/models/User';
-import { jwtVerify } from 'jose';
+
+import { findUserById } from '@/lib/supabaseService';
 import { uploadAvatar, deleteMedia } from '@/lib/cloudinary';
 import sharp from 'sharp';
+import { getUserIdFromRequest } from '@/lib/authMiddleware';
+import { setupRateLimit } from '@/lib/rateLimit';
 
-// Helper to extract user ID from auth cookie
-async function getUserIdFromRequest(req: Request) {
-  let userId = req.headers.get('x-user-id');
-  if (!userId) {
-    const cookieStore = await cookies();
-    const token = cookieStore.get('authToken')?.value;
-    if (token) {
-      try {
-        const JWT_SECRET = new TextEncoder().encode(process.env.JWT_SECRET || 'supersecretjwtkey_replace_in_production');
-        const { payload } = await jwtVerify(token, JWT_SECRET);
-        userId = payload.userId as string;
-      } catch (e) {
-        // invalid token
-      }
+// 30 profile reads per minute per IP
+const profileReadLimiter = setupRateLimit({ max: 30, windowSeconds: 60 });
+// 10 profile updates per minute per IP
+const profileWriteLimiter = setupRateLimit({ max: 10, windowSeconds: 60 });
+
+// The exact fields a logged-in user is allowed to see about themselves.
+// NEVER return: password, otp, otpExpiry, resetPasswordOtp, resetPasswordExpires,
+//               ipHistory, googleAccessToken, googleRefreshToken, googleId,
+//               razorpaySubscriptionId, avatarPublicId, mongoId, isVerified, etc.
+const SAFE_PROFILE_FIELDS = [
+  'name',
+  'email',
+  'age',
+  'country',
+  'avatar',
+  'plan',
+  'dailyTimeUsedMinutes',
+  'dailyFamilyTimeUsedMinutes',
+  'dailyMessagesCount',
+  'freeTrialPlan',
+  'freeTrialStartedAt',
+  'freeTrialEndsAt',
+  'freeTrialUsed',
+] as const;
+
+type SafeProfile = Pick<Record<string, any>, (typeof SAFE_PROFILE_FIELDS)[number]>;
+
+function buildSafeProfile(user: Record<string, any>): SafeProfile {
+  const safe: Partial<SafeProfile> = {};
+  for (const field of SAFE_PROFILE_FIELDS) {
+    if (user[field] !== undefined) {
+      (safe as any)[field] = user[field];
     }
   }
-  return userId;
+  return safe as SafeProfile;
 }
 
 export async function GET(req: Request) {
   try {
+    if (!await profileReadLimiter.check(req)) {
+      return NextResponse.json({ error: 'Too many requests. Please slow down.' }, { status: 429 });
+    }
+
     const userId = await getUserIdFromRequest(req);
     if (!userId) {
       return NextResponse.json({ error: 'Unauthorized' }, { status: 401 });
     }
 
-    await dbConnect();
-    const user = await User.findById(userId).select('name email age country avatar plan dailyTimeUsedMinutes dailyMessagesCount maxChats');
+    const user = await findUserById(userId);
 
     if (!user) {
       return NextResponse.json({ error: 'User not found' }, { status: 404 });
     }
 
-    return NextResponse.json(user, { status: 200 });
+    // Return only whitelisted safe fields — never raw DB row
+    return NextResponse.json(buildSafeProfile(user), { status: 200 });
   } catch (error) {
     console.error('Fetch Profile Error:', error);
     return NextResponse.json({ error: 'Internal Server Error' }, { status: 500 });
@@ -48,6 +70,10 @@ export async function GET(req: Request) {
 
 export async function PUT(req: Request) {
   try {
+    if (!await profileWriteLimiter.check(req)) {
+      return NextResponse.json({ error: 'Too many requests. Please slow down.' }, { status: 429 });
+    }
+
     const userId = await getUserIdFromRequest(req);
     if (!userId) {
       return NextResponse.json({ error: 'Unauthorized' }, { status: 401 });
@@ -75,10 +101,8 @@ export async function PUT(req: Request) {
 
       const file = formData.get('avatar') as File | null;
       if (file) {
-        // MIME type check karo — extension pe mat jao
-        // Kyun? Hacker file ka naam badal sakta hai
         if (!allowedTypes.includes(file.type)) {
-          return NextResponse.json({ error: 'Sirf JPG, PNG, WEBP allowed hai' }, { status: 400 });
+          return NextResponse.json({ error: 'Only JPG, PNG, WEBP are allowed' }, { status: 400 });
         }
         if (file.size > MAX_MB_SIZE) {
           return NextResponse.json({ error: 'Image size must not be greater than 3 MB' }, { status: 400 });
@@ -87,12 +111,12 @@ export async function PUT(req: Request) {
         const bytes = await file.arrayBuffer();
         const buffer = Buffer.from(bytes);
 
-        // Security Check: Re-process with sharp to strip EXIF and verify it's a real image
+        // Re-process with sharp to strip EXIF and verify it's a real image
         let processedBuffer: Buffer;
         try {
           processedBuffer = await sharp(buffer)
-            .resize(500, 500, { fit: 'cover' }) // Also fixes size early
-            .toFormat('webp') // Convert to webp for better optimization
+            .resize(500, 500, { fit: 'cover' })
+            .toFormat('webp')
             .toBuffer();
         } catch (sharpErr) {
           console.error('Sharp Image Validation Failed:', sharpErr);
@@ -114,8 +138,8 @@ export async function PUT(req: Request) {
       gender = body.gender;
 
       if (body.avatar !== undefined) {
-        avatarUrlToSave = body.avatar; // usually empty string to delete
-        avatarPublicIdToSave = ''; // clear public id too
+        avatarUrlToSave = body.avatar;
+        avatarPublicIdToSave = '';
       }
     }
 
@@ -138,8 +162,7 @@ export async function PUT(req: Request) {
       }
     }
 
-    await dbConnect();
-    const user = await User.findById(userId);
+    const user = await findUserById(userId);
 
     if (!user) {
       return NextResponse.json({ error: 'User not found' }, { status: 404 });
@@ -147,10 +170,9 @@ export async function PUT(req: Request) {
 
     if (name) user.name = name;
     if (calculatedAge !== undefined) user.age = calculatedAge;
-    if (gender) user.gender = gender;
+    if (gender) user.gender = gender as any;
 
     if (avatarUrlToSave !== undefined) {
-      // If user had an old Cloudinary avatar (and it's changing), proactively delete it to save space
       if (user.avatarPublicId && user.avatar !== avatarUrlToSave) {
         deleteMedia(user.avatarPublicId).catch((err) => console.error('Failed to clear old avatar by publicId:', err));
       } else if (user.avatar && user.avatar.includes('cloudinary.com') && user.avatar !== avatarUrlToSave) {
@@ -162,7 +184,11 @@ export async function PUT(req: Request) {
 
     await user.save();
 
-    return NextResponse.json({ message: 'Profile updated successfully', user }, { status: 200 });
+    // Return only safe fields — never echo back the full DB row
+    return NextResponse.json({
+      message: 'Profile updated successfully',
+      user: buildSafeProfile(user),
+    }, { status: 200 });
 
   } catch (error) {
     console.error('Update Profile Error:', error);

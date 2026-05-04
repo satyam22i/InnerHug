@@ -2,11 +2,12 @@
 
 import { useEffect, useState } from 'react';
 import { AnimatePresence, motion } from 'framer-motion';
-import { MessageSquare, Calendar, Activity, Zap, Sparkles, Heart, Ghost } from 'lucide-react';
+import { MessageSquare, Calendar, Activity, Zap, Sparkles, Heart, Ghost, Gift } from 'lucide-react';
 import Link from 'next/link';
 import Image from 'next/image';
 import OnboardingModal from '@/components/OnboardingModal';
 import ProfileHeader from '@/components/ProfileHeader';
+import FreeTrialAdvisoryModal from '@/components/FreeTrialAdvisoryModal';
 
 export default function Dashboard() {
   const [showOnboarding, setShowOnboarding] = useState(false);
@@ -15,30 +16,61 @@ export default function Dashboard() {
   const [userName, setUserName] = useState<string>('Friend');
   const [dailyTimeUsed, setDailyTimeUsed] = useState<number>(0);
   const [dailyMessages, setDailyMessages] = useState<number>(0);
+  const [freeTrialPlan, setFreeTrialPlan] = useState<string | null>(null);
+  const [freeTrialEndsAt, setFreeTrialEndsAt] = useState<string | null>(null);
+  const [loading, setLoading] = useState(true);
 
   useEffect(() => {
-    fetch('/api/user/profile')
-      .then(r => r.json())
-      .then(data => {
-        if (data.name) setUserName(data.name);
-        if (data.plan) setUserPlan(data.plan);
-        if (data.dailyTimeUsedMinutes !== undefined) setDailyTimeUsed(data.dailyTimeUsedMinutes);
-        if (data.dailyMessagesCount !== undefined) setDailyMessages(data.dailyMessagesCount);
-      })
-      .catch(console.error);
-
-    fetch('/api/mood').then(r => r.json()).then(data => {
-      if (data.moodEntries) {
-        setMoods(data.moodEntries);
-        if (data.moodEntries.length === 0) {
-          setShowOnboarding(true);
-        } else {
-          const last = new Date(data.moodEntries[0].createdAt);
-          const today = new Date();
-          if (last.toDateString() !== today.toDateString()) setShowOnboarding(true);
+    // Clear legacy MongoDB object from localStorage if present
+    try {
+      const staleUser = localStorage.getItem('user');
+      if (staleUser) {
+        const parsed = JSON.parse(staleUser);
+        if (parsed && parsed._id && parsed._id.length === 24) {
+          localStorage.removeItem('user');
         }
       }
-    });
+    } catch (e) {}
+
+    Promise.all([
+      fetch('/api/user/profile', { credentials: 'include' }).then(async (r) => {
+        if (!r.ok) {
+          if (r.status === 401) {
+            window.location.href = '/login';
+            return null;
+          }
+          throw new Error('Failed to fetch profile');
+        }
+        return r.json();
+      }),
+      fetch('/api/mood', { credentials: 'include' }).then(r => r.ok ? r.json() : null)
+    ])
+      .then(([userData, moodData]) => {
+        if (userData) {
+          if (userData.name) {
+            setUserName(userData.name);
+          } else if (userData.email) {
+            setUserName(String(userData.email).split('@')[0]);
+          }
+          if (userData.plan) setUserPlan(userData.plan);
+          if (userData.dailyTimeUsedMinutes !== undefined) setDailyTimeUsed(userData.dailyTimeUsedMinutes);
+          if (userData.dailyMessagesCount !== undefined) setDailyMessages(userData.dailyMessagesCount);
+          if (userData.freeTrialPlan) setFreeTrialPlan(userData.freeTrialPlan);
+          if (userData.freeTrialEndsAt) setFreeTrialEndsAt(userData.freeTrialEndsAt);
+        }
+        if (moodData && moodData.moodEntries) {
+          setMoods(moodData.moodEntries);
+          if (moodData.moodEntries.length === 0) {
+            setShowOnboarding(true);
+          } else {
+            const last = new Date(moodData.moodEntries[0].createdAt);
+            const today = new Date();
+            if (last.toDateString() !== today.toDateString()) setShowOnboarding(true);
+          }
+        }
+      })
+      .catch(console.error)
+      .finally(() => setLoading(false));
   }, []);
 
   return (
@@ -57,7 +89,7 @@ export default function Dashboard() {
         <div className="max-w-7xl mx-auto px-6 lg:px-8 h-20 flex items-center justify-between">
           <Link href="/" className="flex items-center gap-3 group">
             <img src="/logo.png" alt="InnerHug Logo" className="h-8 md:h-10 w-auto object-contain drop-shadow-md group-hover:scale-105 transition-transform duration-500" />
-            {userPlan === 'PRO' && (
+            {!loading && userPlan === 'PRO' && (
               <span style={{
                 fontSize: '10px',
                 fontWeight: 700,
@@ -72,7 +104,7 @@ export default function Dashboard() {
                 userSelect: 'none',
               }}>Premium</span>
             )}
-            {userPlan === 'CORE' && (
+            {!loading && userPlan === 'CORE' && (
               <span style={{
                 fontSize: '10px',
                 fontWeight: 700,
@@ -89,7 +121,7 @@ export default function Dashboard() {
             )}
           </Link>
           <nav className="flex items-center gap-8">
-            {userPlan !== 'PRO' && (
+            {!loading && userPlan !== 'PRO' && (
               <Link href="/pricing" className="text-sm font-medium text-purple-200/80 hover:text-white transition-colors relative after:absolute after:bottom-[-4px] after:left-0 after:w-0 after:h-px after:bg-white after:transition-all hover:after:w-full">
                 Upgrade
               </Link>
@@ -101,29 +133,53 @@ export default function Dashboard() {
 
       {/* Main */}
       <main className="relative z-10 max-w-7xl mx-auto px-6 lg:px-8 py-12 md:py-20">
-
-        {/* Welcome */}
-        <div className="flex flex-col md:flex-row justify-between items-start md:items-center gap-8 mb-16">
-          <motion.div initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.6 }}>
-            <h1 className="text-4xl md:text-5xl font-serif font-bold mb-3 text-white">Welcome {userName}.</h1>
-            <p className="text-purple-200/80 text-lg md:text-xl font-light tracking-wide">Your peaceful space is ready for you.</p>
-          </motion.div>
-          <motion.div initial={{ opacity: 0, scale: 0.95 }} animate={{ opacity: 1, scale: 1 }} transition={{ duration: 0.6, delay: 0.2 }}
-            className="flex flex-wrap items-center gap-3">
-            {/* Community Whispers link */}
-            <Link href="/community"
-              className="px-6 py-4 rounded-2xl bg-white/[0.05] border border-purple-500/30 text-white font-bold tracking-wide hover:bg-white/[0.08] hover:border-purple-500/50 hover:shadow-[0_0_25px_rgba(147,51,234,0.2)] transition-all flex items-center gap-2.5 group">
-              <Ghost className="w-5 h-5 text-purple-400 group-hover:scale-110 transition-transform" />
-              Community Whispers
-            </Link>
-            {/* Enter Sanctuary */}
-            <Link href="/chat"
-              className="px-8 py-4 rounded-2xl bg-gradient-to-r from-purple-600 to-indigo-600 text-white font-bold tracking-wide shadow-[0_0_30px_rgba(147,51,234,0.3)] hover:shadow-[0_0_40px_rgba(147,51,234,0.5)] transition-all flex items-center gap-3 group">
-              <MessageSquare className="w-5 h-5 group-hover:-translate-y-0.5 group-hover:scale-105 transition-transform" />
-              Enter Sanctuary
-            </Link>
-          </motion.div>
-        </div>
+        {loading ? (
+          <div className="animate-pulse flex flex-col gap-8">
+            <div className="flex flex-col md:flex-row justify-between items-start md:items-center gap-8 mb-16">
+              <div>
+                <div className="h-12 w-64 bg-white/5 rounded-lg mb-4"></div>
+                <div className="h-6 w-48 bg-white/5 rounded-lg"></div>
+              </div>
+              <div className="flex gap-4">
+                <div className="h-14 w-48 bg-white/5 rounded-2xl"></div>
+                <div className="h-14 w-48 bg-white/5 rounded-2xl"></div>
+              </div>
+            </div>
+            <div className="grid grid-cols-1 md:grid-cols-3 gap-6 mb-16">
+              <div className="h-56 bg-white/5 rounded-[2rem]"></div>
+              <div className="h-56 bg-white/5 rounded-[2rem] md:col-span-2"></div>
+            </div>
+            <div className="h-10 w-48 bg-white/5 rounded-lg mb-6"></div>
+            <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
+              <div className="h-80 bg-white/5 rounded-[2rem]"></div>
+              <div className="h-80 bg-white/5 rounded-[2rem]"></div>
+              <div className="h-80 bg-white/5 rounded-[2rem]"></div>
+            </div>
+          </div>
+        ) : (
+          <>
+            {/* Welcome */}
+            <div className="flex flex-col md:flex-row justify-between items-start md:items-center gap-8 mb-16">
+              <motion.div initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.6 }}>
+                <h1 className="text-4xl md:text-5xl font-serif font-bold mb-3 text-white">Welcome {userName}.</h1>
+                <p className="text-purple-200/80 text-lg md:text-xl font-light tracking-wide">Your peaceful space is ready for you.</p>
+              </motion.div>
+              <motion.div initial={{ opacity: 0, scale: 0.95 }} animate={{ opacity: 1, scale: 1 }} transition={{ duration: 0.6, delay: 0.2 }}
+                className="flex flex-wrap items-center gap-3">
+                {/* Community Whispers link */}
+                <Link href="/community"
+                  className="px-6 py-4 rounded-2xl bg-white/[0.05] border border-purple-500/30 text-white font-bold tracking-wide hover:bg-white/[0.08] hover:border-purple-500/50 hover:shadow-[0_0_25px_rgba(147,51,234,0.2)] transition-all flex items-center gap-2.5 group">
+                  <Ghost className="w-5 h-5 text-purple-400 group-hover:scale-110 transition-transform" />
+                  Community Whispers
+                </Link>
+                {/* Enter Sanctuary */}
+                <Link href="/chat"
+                  className="px-8 py-4 rounded-2xl bg-gradient-to-r from-purple-600 to-indigo-600 text-white font-bold tracking-wide shadow-[0_0_30px_rgba(147,51,234,0.3)] hover:shadow-[0_0_40px_rgba(147,51,234,0.5)] transition-all flex items-center gap-3 group">
+                  <MessageSquare className="w-5 h-5 group-hover:-translate-y-0.5 group-hover:scale-105 transition-transform" />
+                  Enter Sanctuary
+                </Link>
+              </motion.div>
+            </div>
 
         {/* Stats Grid */}
         <div className="grid grid-cols-1 md:grid-cols-3 gap-6 mb-16">
@@ -145,14 +201,43 @@ export default function Dashboard() {
             </div>
             {userPlan !== 'FREE' ? (
               <>
-                <div className="w-full bg-black/40 rounded-full h-2 mt-2 overflow-hidden shadow-inner flex mb-1">
-                  <div className="bg-gradient-to-r from-purple-500 to-indigo-500 h-2 rounded-full shadow-[0_0_10px_rgba(168,85,247,0.5)] transition-all duration-500"
-                    style={{ width: `${userPlan === 'PRO' ? 100 : Math.min((dailyTimeUsed / 180) * 100, 100)}%` }} />
-                </div>
-                <p className="text-xs text-purple-200/60 mt-3 font-medium tracking-wide">
-                  {userPlan === 'PRO' ? <span>Unlimited Usage</span> : <span>{dailyTimeUsed} of 180 mins used</span>}
-                </p>
+                {/* Active Trial Status */}
+                {freeTrialPlan && freeTrialEndsAt && new Date(freeTrialEndsAt) > new Date() ? (
+                  <>
+                    <div className="flex items-center gap-2 mt-2 mb-1">
+                      <Gift className="w-4 h-4 text-emerald-400" />
+                      <span className="text-xs font-bold text-emerald-300 uppercase tracking-wider">Free Trial</span>
+                    </div>
+                    <div className="w-full bg-black/40 rounded-full h-2 overflow-hidden shadow-inner flex mb-1">
+                      <div className="bg-gradient-to-r from-emerald-500 to-teal-500 h-2 rounded-full shadow-[0_0_10px_rgba(16,185,129,0.5)] transition-all duration-500"
+                        style={{ width: `${Math.max(0, Math.min(100, (1 - (new Date(freeTrialEndsAt).getTime() - Date.now()) / (7 * 24 * 60 * 60 * 1000)) * 100))}%` }} />
+                    </div>
+                    <p className="text-xs text-emerald-200/60 mt-2 font-medium tracking-wide">
+                      {Math.max(0, Math.ceil((new Date(freeTrialEndsAt).getTime() - Date.now()) / (24 * 60 * 60 * 1000)))} days remaining · ends {new Date(freeTrialEndsAt).toLocaleDateString('en-IN', { day: 'numeric', month: 'short' })}
+                    </p>
+                  </>
+                ) : (
+                  <>
+                    <div className="w-full bg-black/40 rounded-full h-2 mt-2 overflow-hidden shadow-inner flex mb-1">
+                      <div className="bg-gradient-to-r from-purple-500 to-indigo-500 h-2 rounded-full shadow-[0_0_10px_rgba(168,85,247,0.5)] transition-all duration-500"
+                        style={{ width: `${userPlan === 'PRO' ? 100 : Math.min((dailyTimeUsed / 180) * 100, 100)}%` }} />
+                    </div>
+                    <p className="text-xs text-purple-200/60 mt-3 font-medium tracking-wide">
+                      {userPlan === 'PRO' ? <span>Unlimited Usage</span> : <span>{dailyTimeUsed} of 180 mins used</span>}
+                    </p>
+                  </>
+                )}
               </>
+            ) : freeTrialPlan && freeTrialEndsAt && new Date(freeTrialEndsAt) > new Date() ? (
+              /* Cancelled trial with days remaining */
+              <div className="mt-4 bg-emerald-500/5 rounded-xl p-3 border border-emerald-500/10">
+                <p className="text-xs text-emerald-300/80 font-medium tracking-wide">
+                  Trial paused · {Math.ceil((new Date(freeTrialEndsAt).getTime() - Date.now()) / (24 * 60 * 60 * 1000))}d left
+                </p>
+                <Link href="/pricing" className="text-[11px] text-emerald-400 hover:text-emerald-300 mt-1 inline-block">
+                  Resume trial →
+                </Link>
+              </div>
             ) : (
               <div className="mt-4 bg-white/[0.02] rounded-xl p-3 border border-white/5">
                 <p className="text-xs text-purple-300/80 font-medium tracking-wide">Free Plan Limits Apply</p>
@@ -326,12 +411,16 @@ export default function Dashboard() {
             </div>
           </Link>
         </motion.div>
-
+          </>
+        )}
       </main>
 
       <AnimatePresence>
         {showOnboarding && <OnboardingModal userName={userName} onClose={() => setShowOnboarding(false)} />}
       </AnimatePresence>
+
+      {/* Show Free Trial Advisory for Free Plan users who never had a trial */}
+      {!showOnboarding && <FreeTrialAdvisoryModal />}
     </div>
   );
 }

@@ -1,14 +1,15 @@
 import { NextResponse } from 'next/server';
 import crypto from 'crypto';
-import dbConnect from '@/lib/mongodb';
-import { User, PlanType } from '@/models/User';
+import { PlanType } from '@/models/User';
 import { cookies } from 'next/headers';
 import { signToken } from '@/lib/auth';
 import { sendSubscriptionSuccessEmail } from '@/lib/mailer';
+import { getUserIdFromRequest } from '@/lib/authMiddleware';
+import { findUserById } from '@/lib/supabaseService';
 
 export async function POST(req: Request) {
   try {
-    const userId = req.headers.get('x-user-id');
+    const userId = await getUserIdFromRequest(req);
     if (!userId) {
       return NextResponse.json({ error: 'Unauthorized' }, { status: 401 });
     }
@@ -24,8 +25,7 @@ export async function POST(req: Request) {
       return NextResponse.json({ error: 'Invalid signature' }, { status: 400 });
     }
 
-    await dbConnect();
-    const user = await User.findById(userId);
+    const user = await findUserById(userId);
 
     if (!user) {
       return NextResponse.json({ error: 'User not found' }, { status: 404 });

@@ -2,13 +2,13 @@ import mongoose, { Document, Schema, Types } from 'mongoose';
 
 export interface IComment {
   _id: Types.ObjectId;
-  authorId: Types.ObjectId;  // internal only — NEVER expose
+  authorId: string;  // internal only — NEVER expose
   content: string;
   createdAt: Date;
 }
 
 export interface IPost extends Document {
-  authorId: Types.ObjectId;        // internal only — NEVER expose in API responses
+  authorId: string;        // internal only — NEVER expose in API responses
   content?: string;               // legacy plaintext — not written for new posts
   encryptedContent: string;        // AES-256-GCM encrypted content (required for new posts)
   mediaUrl?: string;
@@ -22,7 +22,7 @@ export interface IPost extends Document {
 
 const commentSchema = new Schema<IComment>(
   {
-    authorId: { type: Schema.Types.ObjectId, ref: 'User', required: true },
+    authorId: { type: String, ref: 'User', required: true },
     content:  { type: String, required: true, maxlength: 1000 },
   },
   { timestamps: true }
@@ -30,7 +30,7 @@ const commentSchema = new Schema<IComment>(
 
 const postSchema = new Schema<IPost>(
   {
-    authorId:         { type: Schema.Types.ObjectId, ref: 'User', required: true, index: true },
+    authorId:         { type: String, ref: 'User', required: true, index: true },
     content:          { type: String, maxlength: 5000 },             // legacy only — not written for new posts
     encryptedContent: { type: String, required: true },            // AES-256-GCM ciphertext
     mediaUrl:         { type: String },

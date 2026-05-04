@@ -89,15 +89,7 @@ function FloatingCard({
 // ─── Anonymous Feature Section ────────────────────────────────────────────────
 
 function AnonymousFeatureSection() {
-  const [posts, setPosts] = useState<PublicPost[]>([]);
-
-  useEffect(() => {
-    fetch('/api/posts/public').then(r => r.json()).then(d => { if (d.posts) setPosts(d.posts); }).catch(() => { });
-  }, []);
-
-  const displayPosts = posts.length >= 3
-    ? posts.slice(0, 3)
-    : PLACEHOLDER_POSTS.map((p, i) => ({ ...p, _id: String(i), upvoteCount: p.upvoteCount, createdAt: '' }));
+  const displayPosts = PLACEHOLDER_POSTS.map((p, i) => ({ ...p, _id: String(i), upvoteCount: p.upvoteCount, createdAt: '' }));
 
   return (
     <section className="relative z-10 w-full overflow-hidden py-24 px-6">
@@ -215,7 +207,7 @@ function AnonymousFeatureSection() {
           transition={{ duration: 0.6, delay: 0.6 }}
           className="text-white/15 text-xs mt-14"
         >
-          {posts.length >= 3 ? '↑ Real posts from your community — all anonymous & encrypted' : '↑ What your community whispers look like inside the app'}
+          ↑ What your community whispers look like inside the app
         </motion.p>
       </div>
     </section>

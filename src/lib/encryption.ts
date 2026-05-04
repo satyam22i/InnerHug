@@ -1,13 +1,9 @@
 import crypto from 'crypto';
 
-const ALGORITHM = 'aes-256-gcm'; // ✅ GCM: authenticated encryption (tamper-proof)
-const IV_LENGTH = 12;            // GCM standard IV length
-const AUTH_TAG_LENGTH = 16;      // GCM authentication tag length
+const ALGORITHM = 'aes-256-gcm'; 
+const IV_LENGTH = 12;            
+const AUTH_TAG_LENGTH = 16;      
 
-// ─────────────────────────────────────────────
-// Per-user key derived from master key + userId
-// If no userId passed, falls back to master key
-// ─────────────────────────────────────────────
 function getKey(userId?: string): Buffer {
     const masterKey = process.env.MESSAGE_ENCRYPTION_KEY;
 
@@ -16,7 +12,7 @@ function getKey(userId?: string): Buffer {
     }
 
     // Derive a unique key per user using HMAC
-    // This way: one user's key leaking doesn't expose others
+   
     if (userId) {
         return crypto
             .createHmac('sha256', masterKey)
@@ -32,10 +28,7 @@ function getKey(userId?: string): Buffer {
     return crypto.createHash('sha256').update(masterKey).digest();
 }
 
-// ─────────────────────────────────────────────
-// encrypt(text, userId?)
-// userId pass karo per-user encryption ke liye
-// ─────────────────────────────────────────────
+
 export function encrypt(text: string, userId?: string): string {
     if (!text) return text;
 
@@ -60,13 +53,12 @@ export function encrypt(text: string, userId?: string): string {
 
 // ─────────────────────────────────────────────
 // decrypt(text, userId?)
-// Same userId pass karo jo encrypt mein diya tha
 // ─────────────────────────────────────────────
 export function decrypt(text: string, userId?: string): string {
     if (!text) return text;
 
-    // Old format (no auth tag — 1 colon): legacy CBC data
-    // New format (2 colons): GCM with auth tag
+
+    //  GCM with auth tag
     const parts = text.split(':');
 
     // ── Legacy CBC format (iv:encryptedData) ──────────────────────────────
@@ -85,7 +77,7 @@ export function decrypt(text: string, userId?: string): string {
         const decipher = crypto.createDecipheriv(ALGORITHM, key, iv) as crypto.DecipherGCM;
         decipher.setAuthTag(authTag);
 
-        // ✅ If data was tampered with, GCM throws here — we don't silently return garbage
+        //  If data was tampered with, GCM throws here — we don't silently return garbage
         let decrypted = decipher.update(encryptedText);
         decrypted = Buffer.concat([decrypted, decipher.final()]);
 
@@ -96,10 +88,7 @@ export function decrypt(text: string, userId?: string): string {
     throw new Error('Invalid encrypted format');
 }
 
-// ─────────────────────────────────────────────
-// Legacy CBC decryption — for old messages in DB
-// Only used during transition period
-// ─────────────────────────────────────────────
+
 function decryptLegacyCBC(parts: string[], userId?: string): string {
     const iv            = Buffer.from(parts[0], 'hex');
     const encryptedText = Buffer.from(parts[1], 'hex');
