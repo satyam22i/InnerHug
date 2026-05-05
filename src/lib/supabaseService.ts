@@ -52,7 +52,7 @@ function transformToDB(updates: any) {
     freeTrialStartedAt: 'free_trial_started_at',
     freeTrialEndsAt: 'free_trial_ends_at',
     freeTrialUsed: 'free_trial_used',
-    freeTrialDuration: 'free_trial_duration',
+    // freeTrialDuration: 'free_trial_duration',  // Uncomment after running supabase_migration_v2.sql
     razorpaySubscriptionId: 'razorpay_subscription_id',
     subscriptionEndsAt: 'subscription_ends_at',
     maxChats: 'max_chats',
@@ -67,7 +67,8 @@ function transformToDB(updates: any) {
     'google_id', 'google_access_token', 'google_refresh_token',
     'ip_history', 'avatar',
     'free_trial_plan', 'free_trial_started_at', 'free_trial_ends_at',
-    'free_trial_used', 'free_trial_duration',
+    'free_trial_used',
+    // 'free_trial_duration',  // Uncomment after running supabase_migration_v2.sql
     'razorpay_subscription_id', 'subscription_ends_at',
     'max_chats', 'created_at', 'updated_at',
   ]);
