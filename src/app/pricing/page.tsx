@@ -247,30 +247,41 @@ export default function PricingPage() {
   const renderTrialButton = (plan: 'CORE' | 'PRO') => {
     if (canResumeTrial && freeTrialPlan === plan) {
       return (
-        <button
-          onClick={() => handleStartTrial(plan, true)}
-          disabled={trialLoading === plan}
-          className="w-full py-3 rounded-xl font-semibold text-emerald-300 bg-emerald-500/10 border border-emerald-500/25 hover:bg-emerald-500/20 transition-all text-sm flex items-center justify-center gap-2"
-        >
-          {trialLoading === plan ? <Loader2 className="w-4 h-4 animate-spin" /> : <RotateCcw className="w-4 h-4" />}
-          Resume trial · {trialDaysLeft}d left
-        </button>
+        <div className="flex flex-col items-center gap-1">
+          <button
+            onClick={() => handleStartTrial(plan, true)}
+            disabled={trialLoading === plan}
+            className="w-full py-3 rounded-xl font-semibold text-emerald-300 bg-emerald-500/10 border border-emerald-500/25 hover:bg-emerald-500/20 transition-all text-sm flex items-center justify-center gap-2"
+          >
+            {trialLoading === plan ? <Loader2 className="w-4 h-4 animate-spin" /> : <RotateCcw className="w-4 h-4" />}
+            Resume trial · {trialDaysLeft}d left
+          </button>
+          <p className="text-[10px] text-gray-500 text-center leading-tight">
+            Charged automatically after trial · Cancel anytime
+          </p>
+        </div>
       );
     }
     if (canStartNewTrial) {
       return (
-        <button
-          onClick={() => handleStartTrial(plan)}
-          disabled={trialLoading === plan}
-          className="w-full py-3 rounded-xl font-semibold text-emerald-300 bg-emerald-500/10 border border-emerald-500/25 hover:bg-emerald-500/20 transition-all text-sm flex items-center justify-center gap-2"
-        >
-          {trialLoading === plan ? <Loader2 className="w-4 h-4 animate-spin" /> : <Gift className="w-3.5 h-3.5" />}
-          Try free for 7 days
-        </button>
+        <div className="flex flex-col items-center gap-1">
+          <button
+            onClick={() => handleStartTrial(plan)}
+            disabled={trialLoading === plan}
+            className="w-full py-3 rounded-xl font-semibold text-emerald-300 bg-emerald-500/10 border border-emerald-500/25 hover:bg-emerald-500/20 transition-all text-sm flex items-center justify-center gap-2"
+          >
+            {trialLoading === plan ? <Loader2 className="w-4 h-4 animate-spin" /> : <Gift className="w-3.5 h-3.5" />}
+            Try free for 7 days
+          </button>
+          <p className="text-[10px] text-gray-500 text-center leading-tight">
+            Charged automatically after trial ends · Cancel anytime
+          </p>
+        </div>
       );
     }
     return null;
   };
+
 
   return (
     <div className="min-h-screen bg-[#0a0612] text-white py-12 px-4 sm:px-6 lg:px-8 relative overflow-hidden">
