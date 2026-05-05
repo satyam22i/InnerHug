@@ -52,6 +52,9 @@ function transformToDB(updates: any) {
     freeTrialStartedAt: 'free_trial_started_at',
     freeTrialEndsAt: 'free_trial_ends_at',
     freeTrialUsed: 'free_trial_used',
+    freeTrialDuration: 'free_trial_duration',
+    razorpaySubscriptionId: 'razorpay_subscription_id',
+    subscriptionEndsAt: 'subscription_ends_at',
     maxChats: 'max_chats',
   };
 
@@ -60,12 +63,18 @@ function transformToDB(updates: any) {
   const VALID_COLUMNS = new Set([
     'id', 'name', 'email', 'age', 'gender', 'country', 'avatar_public_id',
     'password', 'is_verified', 'plan', 'daily_time_used_minutes',
-    'daily_messages_count', 'last_chat_date', 'google_id', 'created_at', 'updated_at'
+    'daily_family_time_used_minutes', 'daily_messages_count', 'last_chat_date',
+    'google_id', 'google_access_token', 'google_refresh_token',
+    'ip_history', 'avatar',
+    'free_trial_plan', 'free_trial_started_at', 'free_trial_ends_at',
+    'free_trial_used', 'free_trial_duration',
+    'razorpay_subscription_id', 'subscription_ends_at',
+    'max_chats', 'created_at', 'updated_at',
   ]);
 
   const dbUpdates: any = {};
   for (const [key, value] of Object.entries(updates)) {
-    if (ignoredFields.includes(key)) continue; // Prevent internal/Mongo params from touching Postgres
+    if (ignoredFields.includes(key)) continue;
     const dbKey = mapping[key] || key;
     if (VALID_COLUMNS.has(dbKey)) {
       dbUpdates[dbKey] = value;
@@ -104,6 +113,7 @@ function formatUser(row: any) {
     freeTrialPlan: row.free_trial_plan,
     freeTrialStartedAt: row.free_trial_started_at ? new Date(row.free_trial_started_at) : undefined,
     freeTrialEndsAt: row.free_trial_ends_at ? new Date(row.free_trial_ends_at) : undefined,
+    freeTrialUsed: row.free_trial_used ?? false,
     freeTrialDuration: row.free_trial_duration,
     razorpaySubscriptionId: row.razorpay_subscription_id,
     createdAt: row.created_at ? new Date(row.created_at) : undefined,
