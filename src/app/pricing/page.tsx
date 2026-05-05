@@ -243,11 +243,11 @@ export default function PricingPage() {
   // Remaining trial days (for resume badge)
   const trialDaysLeft = freeTrialEndsAt ? Math.max(0, Math.ceil((new Date(freeTrialEndsAt).getTime() - Date.now()) / (24 * 60 * 60 * 1000))) : 0;
 
-  // ─── Trial button for a specific plan card ────────────────────────────────
+  // ─── Trial button + disclaimer for a specific plan card ───────────────────
   const renderTrialButton = (plan: 'CORE' | 'PRO') => {
     if (canResumeTrial && freeTrialPlan === plan) {
       return (
-        <div className="flex flex-col items-center gap-1">
+        <div className="flex flex-col gap-1">
           <button
             onClick={() => handleStartTrial(plan, true)}
             disabled={trialLoading === plan}
@@ -256,15 +256,15 @@ export default function PricingPage() {
             {trialLoading === plan ? <Loader2 className="w-4 h-4 animate-spin" /> : <RotateCcw className="w-4 h-4" />}
             Resume trial · {trialDaysLeft}d left
           </button>
-          <p className="text-[10px] text-gray-500 text-center leading-tight">
-            Charged automatically after trial · Cancel anytime
+          <p className="text-center text-[11px] text-gray-500 leading-snug px-1">
+            Auto-charged after trial ends · Cancel anytime
           </p>
         </div>
       );
     }
     if (canStartNewTrial) {
       return (
-        <div className="flex flex-col items-center gap-1">
+        <div className="flex flex-col gap-1">
           <button
             onClick={() => handleStartTrial(plan)}
             disabled={trialLoading === plan}
@@ -273,15 +273,14 @@ export default function PricingPage() {
             {trialLoading === plan ? <Loader2 className="w-4 h-4 animate-spin" /> : <Gift className="w-3.5 h-3.5" />}
             Try free for 7 days
           </button>
-          <p className="text-[10px] text-gray-500 text-center leading-tight">
-            Charged automatically after trial ends · Cancel anytime
+          <p className="text-center text-[11px] text-gray-500 leading-snug px-1">
+            Auto-charged after trial ends · Cancel anytime
           </p>
         </div>
       );
     }
     return null;
   };
-
 
   return (
     <div className="min-h-screen bg-[#0a0612] text-white py-12 px-4 sm:px-6 lg:px-8 relative overflow-hidden">

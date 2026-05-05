@@ -255,12 +255,12 @@ export default function AuthForm() {
               <label className="block text-sm font-medium text-white/80 mb-1">Email Address</label>
               <div className="relative">
                 <Mail className="absolute left-3 top-1/2 -translate-y-1/2 w-5 h-5 text-white/40" />
-                <input type="email" required value={email} onChange={(e) => setEmail(e.target.value)}
+                <input suppressHydrationWarning type="email" required value={email} onChange={(e) => setEmail(e.target.value)}
                   className="w-full bg-white/5 border border-white/10 rounded-xl py-2.5 pl-10 pr-4 text-white placeholder-white/30 focus:outline-none focus:ring-2 focus:ring-purple-500/50 transition-all font-sans"
                   placeholder="name@example.com" />
               </div>
             </div>
-            <button type="submit" disabled={loading} className="w-full bg-white text-[#0a0710] hover:bg-gray-200 font-bold py-2.5 rounded-xl transition-all shadow-xl shadow-white/10 flex items-center justify-center gap-2">
+            <button suppressHydrationWarning type="submit" disabled={loading} className="w-full bg-white text-[#0a0710] hover:bg-gray-200 font-bold py-2.5 rounded-xl transition-all shadow-xl shadow-white/10 flex items-center justify-center gap-2">
               {loading ? <Loader2 className="w-5 h-5 animate-spin" /> : <ArrowRight className="w-5 h-5" />} Continue
             </button>
           </motion.form>
@@ -274,15 +274,15 @@ export default function AuthForm() {
               <label className="block text-sm font-medium text-white/80 mb-1">Password</label>
               <div className="relative">
                 <Lock className="absolute left-3 top-1/2 -translate-y-1/2 w-5 h-5 text-white/40" />
-                <input type="password" required value={password} onChange={(e) => setPassword(e.target.value)}
+                <input suppressHydrationWarning type="password" required value={password} onChange={(e) => setPassword(e.target.value)}
                   className="w-full bg-white/5 border border-white/10 rounded-xl py-2.5 pl-10 pr-4 text-white placeholder-white/30 focus:outline-none focus:ring-2 focus:ring-purple-500/50 transition-all font-sans"
                   placeholder="Enter your password" />
               </div>
               <div className="mt-4 text-right">
-                <button type="button" onClick={handleForgotPassword} className="text-sm font-semibold text-purple-400 hover:text-purple-300 transition-colors hover:underline">Forgot Password?</button>
+                <button suppressHydrationWarning type="button" onClick={handleForgotPassword} className="text-sm font-semibold text-purple-400 hover:text-purple-300 transition-colors hover:underline">Forgot Password?</button>
               </div>
             </div>
-            <button type="submit" disabled={loading} className="w-full bg-white text-[#0a0710] hover:bg-gray-200 font-bold py-2.5 rounded-xl transition-all shadow-xl shadow-white/10 flex items-center justify-center gap-2">
+            <button suppressHydrationWarning type="submit" disabled={loading} className="w-full bg-white text-[#0a0710] hover:bg-gray-200 font-bold py-2.5 rounded-xl transition-all shadow-xl shadow-white/10 flex items-center justify-center gap-2">
               {loading && <Loader2 className="w-5 h-5 animate-spin" />} Sign In
             </button>
           </motion.form>
@@ -297,7 +297,7 @@ export default function AuthForm() {
                 <label className="block text-sm font-medium text-white/80 mb-1">First Name</label>
                 <div className="relative">
                   <User className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-white/40" />
-                  <input type="text" required value={name} onChange={(e) => setName(e.target.value)}
+                  <input suppressHydrationWarning type="text" required value={name} onChange={(e) => setName(e.target.value)}
                     className="w-full bg-white/5 border border-white/10 rounded-xl py-2.5 pl-9 pr-3 text-white placeholder-white/30 focus:outline-none focus:ring-2 focus:ring-purple-500/50 transition-all font-sans"
                     placeholder="Alex" />
                 </div>
@@ -306,7 +306,7 @@ export default function AuthForm() {
                 <label className="block text-sm font-medium text-white/80 mb-1">Date of Birth</label>
                 <div className="relative">
                   <Calendar className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-white/40" />
-                  <input type="date" required value={age} onChange={(e) => setAge(e.target.value)}
+                  <input suppressHydrationWarning type="date" required value={age} onChange={(e) => setAge(e.target.value)}
                     className="w-full bg-white/5 border border-white/10 rounded-xl py-2.5 pl-9 pr-3 text-white placeholder-white/30 focus:outline-none focus:ring-2 focus:ring-purple-500/50 transition-all font-sans [color-scheme:dark]"
                   />
                 </div>
@@ -335,15 +335,14 @@ export default function AuthForm() {
               <label className="block text-sm font-medium text-white/80 mb-1">Create Password</label>
               <div className="relative">
                 <Lock className="absolute left-3 top-1/2 -translate-y-1/2 w-5 h-5 text-white/40" />
-                <input type="password" required value={password} onChange={(e) => setPassword(e.target.value)}
+                <input suppressHydrationWarning type="password" required value={password} onChange={(e) => setPassword(e.target.value)}
                   className="w-full bg-white/5 border border-white/10 rounded-xl py-2.5 pl-10 pr-4 text-white placeholder-white/30 focus:outline-none focus:ring-2 focus:ring-purple-500/50 transition-all font-sans"
                   placeholder="Minimum 8 characters" minLength={8} />
               </div>
             </div>
             <div className="flex items-start mt-2 mb-3">
               <div className="flex items-center h-5">
-                <input
-                  id="terms"
+                <input suppressHydrationWarning id="terms"
                   type="checkbox"
                   required
                   checked={termsAccepted}
@@ -358,7 +357,7 @@ export default function AuthForm() {
               </div>
             </div>
 
-            <button type="submit" disabled={loading || !termsAccepted || !gender} className="w-full bg-white text-[#0a0710] hover:bg-gray-200 font-bold py-2.5 rounded-xl transition-all shadow-xl shadow-white/10 flex items-center justify-center gap-2 disabled:opacity-50 disabled:cursor-not-allowed">
+            <button suppressHydrationWarning type="submit" disabled={loading || !termsAccepted || !gender} className="w-full bg-white text-[#0a0710] hover:bg-gray-200 font-bold py-2.5 rounded-xl transition-all shadow-xl shadow-white/10 flex items-center justify-center gap-2 disabled:opacity-50 disabled:cursor-not-allowed">
               {loading ? <Loader2 className="w-5 h-5 animate-spin" /> : <ArrowRight className="w-5 h-5" />} Create Account
             </button>
           </motion.form>
@@ -373,12 +372,12 @@ export default function AuthForm() {
               <p className="text-xs text-white/50 mb-3">Sent to {email}</p>
               <div className="relative">
                 <KeyRound className="absolute left-3 top-1/2 -translate-y-1/2 w-5 h-5 text-white/40" />
-                <input type="text" required maxLength={6} value={otp} onChange={(e) => setOtp(e.target.value)}
+                <input suppressHydrationWarning type="text" required maxLength={6} value={otp} onChange={(e) => setOtp(e.target.value)}
                   className="w-full bg-white/5 border border-white/10 rounded-xl py-2.5 pl-10 pr-4 text-white placeholder-white/30 focus:outline-none focus:ring-2 focus:ring-purple-500/50 transition-all text-center tracking-widest text-lg font-sans shadow-inner"
                   placeholder="000000" />
               </div>
             </div>
-            <button type="submit" disabled={loading || otp.length < 6} className="w-full bg-white text-[#0a0710] hover:bg-gray-200 font-bold py-3 rounded-xl transition-all shadow-xl flex items-center justify-center gap-2">
+            <button suppressHydrationWarning type="submit" disabled={loading || otp.length < 6} className="w-full bg-white text-[#0a0710] hover:bg-gray-200 font-bold py-3 rounded-xl transition-all shadow-xl flex items-center justify-center gap-2">
               {loading && <Loader2 className="w-5 h-5 animate-spin" />} Verify Email
             </button>
           </motion.form>
@@ -391,12 +390,12 @@ export default function AuthForm() {
               <label className="block text-sm font-medium text-white/80 mb-1">New Password</label>
               <div className="relative">
                 <Lock className="absolute left-3 top-1/2 -translate-y-1/2 w-5 h-5 text-white/40" />
-                <input type="password" required value={newPassword} onChange={(e) => setNewPassword(e.target.value)}
+                <input suppressHydrationWarning type="password" required value={newPassword} onChange={(e) => setNewPassword(e.target.value)}
                   className="w-full bg-white/5 border border-white/10 rounded-xl py-3 pl-10 pr-4 text-white placeholder-white/30 focus:outline-none focus:ring-2 focus:ring-purple-500/50 transition-all font-sans"
                   placeholder="Minimum 8 characters" minLength={8} />
               </div>
             </div>
-            <button type="submit" disabled={loading} className="w-full bg-emerald-500 text-white hover:bg-emerald-600 font-bold py-3 rounded-xl transition-all shadow-xl shadow-emerald-500/20 flex items-center justify-center gap-2">
+            <button suppressHydrationWarning type="submit" disabled={loading} className="w-full bg-emerald-500 text-white hover:bg-emerald-600 font-bold py-3 rounded-xl transition-all shadow-xl shadow-emerald-500/20 flex items-center justify-center gap-2">
               {loading && <Loader2 className="w-5 h-5 animate-spin" />} Save Password
             </button>
           </motion.form>
@@ -409,7 +408,7 @@ export default function AuthForm() {
               <label className="block text-sm font-medium text-white/80 mb-1">Date of Birth</label>
               <div className="relative">
                 <Calendar className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-white/40" />
-                <input type="date" required value={age} onChange={(e) => setAge(e.target.value)}
+                <input suppressHydrationWarning type="date" required value={age} onChange={(e) => setAge(e.target.value)}
                   className="w-full bg-white/5 border border-white/10 rounded-xl py-2.5 pl-9 pr-3 text-white placeholder-white/30 focus:outline-none focus:ring-2 focus:ring-purple-500/50 transition-all font-sans [color-scheme:dark]"
                 />
               </div>
@@ -435,8 +434,7 @@ export default function AuthForm() {
             </div>
             <div className="flex items-start mt-4 mb-4">
               <div className="flex items-center h-5">
-                <input
-                  id="terms_google"
+                <input suppressHydrationWarning id="terms_google"
                   type="checkbox"
                   required
                   checked={termsAccepted}
@@ -451,7 +449,7 @@ export default function AuthForm() {
               </div>
             </div>
 
-            <button type="submit" disabled={loading || !termsAccepted || !gender} className="w-full bg-white text-[#0a0710] hover:bg-gray-200 font-bold py-3 rounded-xl transition-all shadow-xl shadow-white/10 flex items-center justify-center gap-2 disabled:opacity-50 disabled:cursor-not-allowed">
+            <button suppressHydrationWarning type="submit" disabled={loading || !termsAccepted || !gender} className="w-full bg-white text-[#0a0710] hover:bg-gray-200 font-bold py-3 rounded-xl transition-all shadow-xl shadow-white/10 flex items-center justify-center gap-2 disabled:opacity-50 disabled:cursor-not-allowed">
               {loading ? <Loader2 className="w-5 h-5 animate-spin" /> : <ArrowRight className="w-5 h-5" />} Complete Setup
             </button>
           </motion.form>
@@ -465,7 +463,7 @@ export default function AuthForm() {
         <div className="flex-1 h-px bg-white/10"></div>
       </div>
 
-      <button
+      <button suppressHydrationWarning
         onClick={handleGoogleLogin}
         className="mt-6 w-full bg-white/5 border border-white/10 text-white font-semibold py-3 rounded-xl transition-all flex items-center justify-center gap-3 hover:bg-white/10 shadow-lg group"
       >

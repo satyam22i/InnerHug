@@ -65,7 +65,7 @@ function transformToDB(updates: any) {
     'password', 'is_verified', 'plan', 'daily_time_used_minutes',
     'daily_family_time_used_minutes', 'daily_messages_count', 'last_chat_date',
     'google_id', 'google_access_token', 'google_refresh_token',
-    'ip_history', 'avatar',
+    'avatar',
     'free_trial_plan', 'free_trial_started_at', 'free_trial_ends_at',
     'free_trial_used',
     // 'free_trial_duration',  // Uncomment after running supabase_migration_v2.sql
