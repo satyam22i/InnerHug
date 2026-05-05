@@ -4,60 +4,70 @@ import { sendTrialEndingReminderEmail } from '@/lib/mailer';
 
 export async function GET(req: Request) {
   try {
-    // Verify cron secret
-    const { searchParams } = new URL(req.url);
-    const secret = searchParams.get('secret');
+    // Vercel Cron sends: Authorization: Bearer <CRON_SECRET>
+    const authHeader = req.headers.get('authorization');
+    const expectedToken = `Bearer ${process.env.CRON_SECRET}`;
 
-    if (!secret || secret !== process.env.CRON_SECRET) {
+    if (!authHeader || authHeader !== expectedToken) {
+      console.warn('[Cron] Unauthorized attempt to call trial-reminders');
       return NextResponse.json({ error: 'Unauthorized' }, { status: 401 });
     }
 
     const now = new Date();
+    console.log(`[Cron] trial-reminders started at ${now.toISOString()}`);
 
-    // Find users whose trial ends tomorrow (within 24-48 hours)
-    const tomorrowStart = new Date(now.getTime() + 24 * 60 * 60 * 1000);
-    const tomorrowEnd = new Date(now.getTime() + 48 * 60 * 60 * 1000);
+    // "Trial ends today"     → expires in 0–24 hours from now
+    const todayWindowStart = now;
+    const todayWindowEnd   = new Date(now.getTime() + 24 * 60 * 60 * 1000);
 
-    const trialEndsTomorrow = await findUsersWithExpiringTrials(tomorrowStart, tomorrowEnd);
+    // "Trial ends tomorrow"  → expires in 24–48 hours from now (no overlap with today)
+    const tomorrowWindowStart = new Date(now.getTime() + 24 * 60 * 60 * 1000);
+    const tomorrowWindowEnd   = new Date(now.getTime() + 48 * 60 * 60 * 1000);
 
-    // Find users whose trial ends today (within 0-24 hours)
-    const todayEnd = new Date(now.getTime() + 24 * 60 * 60 * 1000);
+    const [trialEndsToday, trialEndsTomorrow] = await Promise.all([
+      findUsersWithExpiringTrials(todayWindowStart, todayWindowEnd),
+      findUsersWithExpiringTrials(tomorrowWindowStart, tomorrowWindowEnd),
+    ]);
 
-    const trialEndsToday = await findUsersWithExpiringTrials(now, todayEnd);
+    console.log(`[Cron] Found ${trialEndsToday.length} expiring today, ${trialEndsTomorrow.length} expiring tomorrow`);
 
     let sentCount = 0;
-
-    // Send "trial ends tomorrow" emails
-    for (const user of trialEndsTomorrow) {
-      try {
-        await sendTrialEndingReminderEmail(user.email, user.freeTrialPlan!, 1);
-        sentCount++;
-        console.log(`[Cron] Sent "trial ends tomorrow" email to ${user.email}`);
-      } catch (err) {
-        console.error(`[Cron] Failed to send reminder to ${user.email}:`, err);
-      }
-    }
 
     // Send "trial ends today" emails
     for (const user of trialEndsToday) {
       try {
         await sendTrialEndingReminderEmail(user.email, user.freeTrialPlan!, 0);
         sentCount++;
-        console.log(`[Cron] Sent "trial ends today" email to ${user.email}`);
+        console.log(`[Cron] ✓ "ends today" email sent → ${user.email}`);
       } catch (err) {
-        console.error(`[Cron] Failed to send reminder to ${user.email}:`, err);
+        console.error(`[Cron] ✗ Failed to send "ends today" to ${user.email}:`, err);
       }
     }
 
+    // Send "trial ends tomorrow" emails
+    for (const user of trialEndsTomorrow) {
+      try {
+        await sendTrialEndingReminderEmail(user.email, user.freeTrialPlan!, 1);
+        sentCount++;
+        console.log(`[Cron] ✓ "ends tomorrow" email sent → ${user.email}`);
+      } catch (err) {
+        console.error(`[Cron] ✗ Failed to send "ends tomorrow" to ${user.email}:`, err);
+      }
+    }
+
+    console.log(`[Cron] trial-reminders done. Total emails sent: ${sentCount}`);
+
     return NextResponse.json({
       status: 'ok',
-      tomorrowCount: trialEndsTomorrow.length,
+      ranAt: now.toISOString(),
       todayCount: trialEndsToday.length,
+      tomorrowCount: trialEndsTomorrow.length,
       totalSent: sentCount,
     }, { status: 200 });
 
   } catch (error) {
-    console.error('Cron Trial Reminder Error:', error);
+    console.error('[Cron] trial-reminders fatal error:', error);
     return NextResponse.json({ error: 'Internal Server Error' }, { status: 500 });
   }
 }
+
