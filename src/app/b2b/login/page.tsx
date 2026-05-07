@@ -145,7 +145,7 @@ export default function B2BLogin() {
                   type="text"
                   value={orgCode}
                   onChange={(e) => setOrgCode(e.target.value)}
-                  className="w-full pl-12 pr-4 py-3 bg-white border border-gray-200 rounded-2xl focus:ring-4 focus:ring-teal-500/10 focus:border-teal-500 outline-none transition-all placeholder:text-gray-400"
+                  className="w-full pl-12 pr-4 py-3 bg-white text-gray-900 border border-gray-200 rounded-2xl focus:ring-4 focus:ring-teal-500/10 focus:border-teal-500 outline-none transition-all placeholder:text-gray-400"
                   placeholder="e.g., GOOG-123"
                 />
               </div>
@@ -168,7 +168,7 @@ export default function B2BLogin() {
                   type="password"
                   value={password}
                   onChange={(e) => setPassword(e.target.value)}
-                  className="w-full px-4 py-3 bg-white border border-gray-200 rounded-2xl focus:ring-4 focus:ring-teal-500/10 focus:border-teal-500 outline-none transition-all placeholder:text-gray-400"
+                  className="w-full px-4 py-3 bg-white text-gray-900 border border-gray-200 rounded-2xl focus:ring-4 focus:ring-teal-500/10 focus:border-teal-500 outline-none transition-all placeholder:text-gray-400"
                   placeholder="Enter your password"
                 />
               </div>
@@ -201,7 +201,7 @@ export default function B2BLogin() {
                     value={orgCode}
                     onChange={(e) => setOrgCode(e.target.value)}
                     disabled={otpSent}
-                    className="w-full pl-12 pr-4 py-3 bg-white border border-gray-200 rounded-2xl focus:ring-4 focus:ring-teal-500/10 focus:border-teal-500 outline-none transition-all placeholder:text-gray-400 disabled:bg-gray-50 disabled:text-gray-500"
+                    className="w-full pl-12 pr-4 py-3 bg-white text-gray-900 border border-gray-200 rounded-2xl focus:ring-4 focus:ring-teal-500/10 focus:border-teal-500 outline-none transition-all placeholder:text-gray-400 disabled:bg-gray-50 disabled:text-gray-500"
                     placeholder="e.g., GOOG-123"
                   />
                 </div>
@@ -217,7 +217,7 @@ export default function B2BLogin() {
                       maxLength={6}
                       value={otp}
                       onChange={(e) => setOtp(e.target.value)}
-                      className="w-full px-4 py-3 bg-white border border-gray-200 rounded-2xl focus:ring-4 focus:ring-teal-500/10 focus:border-teal-500 outline-none transition-all placeholder:text-gray-400 tracking-widest text-center"
+                      className="w-full px-4 py-3 bg-white text-gray-900 border border-gray-200 rounded-2xl focus:ring-4 focus:ring-teal-500/10 focus:border-teal-500 outline-none transition-all placeholder:text-gray-400 tracking-widest text-center"
                       placeholder="123456"
                     />
                   </div>
@@ -228,7 +228,7 @@ export default function B2BLogin() {
                       type="password"
                       value={newPassword}
                       onChange={(e) => setNewPassword(e.target.value)}
-                      className="w-full px-4 py-3 bg-white border border-gray-200 rounded-2xl focus:ring-4 focus:ring-teal-500/10 focus:border-teal-500 outline-none transition-all placeholder:text-gray-400"
+                      className="w-full px-4 py-3 bg-white text-gray-900 border border-gray-200 rounded-2xl focus:ring-4 focus:ring-teal-500/10 focus:border-teal-500 outline-none transition-all placeholder:text-gray-400"
                       placeholder="Enter new password"
                     />
                   </div>
