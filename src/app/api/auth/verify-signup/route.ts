@@ -6,6 +6,7 @@ import * as redisService from '@/lib/redisService';
 import { signToken } from '@/lib/auth';
 import { cookies } from 'next/headers';
 import { z } from 'zod';
+import { supabase } from '@/lib/supabaseService';
 import { getClientIp, pushIp } from '@/lib/ipHelper';
 import { withRateLimit } from '@/lib/withRateLimit';
 
@@ -52,6 +53,15 @@ async function verifySignupHandler(req: Request): Promise<Response> {
 
     // Delete OTP from Redis now that it's used
     await redisService.deleteOTP(email);
+
+    // If B2B user, mark their invite as used
+    if (user.isB2bUser && user.orgId) {
+      await supabase
+        .from('b2b_invites')
+        .update({ is_used: true })
+        .eq('email', email)
+        .eq('org_id', user.orgId);
+    }
 
     // Issue JWT
     const token = signToken({

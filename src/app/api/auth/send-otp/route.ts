@@ -2,7 +2,7 @@ import { NextResponse } from 'next/server';
 import crypto from 'crypto';
 import bcrypt from 'bcrypt';
 
-import { findUserByEmail, createUser, updateUser } from '@/lib/supabaseService';
+import { findUserByEmail, createUser, updateUser, supabase } from '@/lib/supabaseService';
 import * as redisService from '@/lib/redisService';
 import { sendOTPEmail } from '@/lib/mailer';
 import { withRateLimit } from '@/lib/withRateLimit';
@@ -19,6 +19,7 @@ const signupSchema = z.object({
   gender: z.enum(['male', 'female', 'other'], {
     message: 'Invalid gender'
   }),
+  b2bInviteCode: z.string().optional(),
 });
 
 async function sendOtpHandler(req: Request): Promise<Response> {
@@ -31,7 +32,7 @@ async function sendOtpHandler(req: Request): Promise<Response> {
       return NextResponse.json({ error: parsed.error.issues[0].message }, { status: 400 });
     }
 
-    const { name, email, dob, password, gender } = parsed.data;
+    const { name, email, dob, password, gender, b2bInviteCode } = parsed.data;
     const countryHeader = req.headers.get('x-vercel-ip-country') || req.headers.get('cf-ipcountry') || '';
     let country = countryHeader === 'IN' ? 'India' : 'Other';
 
@@ -81,29 +82,84 @@ async function sendOtpHandler(req: Request): Promise<Response> {
       hashedPassword = await bcrypt.hash(password, salt);
     }
 
-    if (!user) {
-      user = await createUser({
-        name: name || email.split('@')[0],
-        email,
-        age: calculatedAge,
-        gender: gender || undefined,
-        country,
-        password: hashedPassword,
-        otp: hashedOtp,
-        isVerified: false
-      });
-    } else {
-      const updates: any = {
-        age: calculatedAge,
-        isVerified: false
-      };
-      if (name) updates.name = name;
-      if (gender) updates.gender = gender;
-      if (country) updates.country = country;
-      if (hashedPassword) updates.password = hashedPassword;
+    // Validate B2B invite code if present
+    let isB2bUser = false;
+    let orgId = undefined;
+    
+    if (b2bInviteCode) {
+      const { data: invite, error: inviteError } = await supabase
+        .from('b2b_invites')
+        .select('*, organizations(subscription_tier)')
+        .eq('email', email)
+        .eq('secret_code', b2bInviteCode)
+        .eq('is_used', false)
+        .single();
+        
+      if (inviteError || !invite) {
+        return NextResponse.json({ error: 'Invalid or expired invite code' }, { status: 400 });
+      }
       
-      user = await updateUser(user._id, updates);
-      await redisService.setOTP(email, hashedOtp);
+      isB2bUser = true;
+      orgId = invite.org_id;
+      // Get the plan attached to the organization (e.g. CORE or PRO)
+      const orgPlan = invite.organizations?.subscription_tier;
+
+      if (!user) {
+        user = await createUser({
+          name: name || email.split('@')[0],
+          email,
+          age: calculatedAge,
+          gender: gender || undefined,
+          country,
+          password: hashedPassword,
+          otp: hashedOtp,
+          isVerified: false,
+          isB2bUser: isB2bUser,
+          orgId: orgId,
+          plan: orgPlan
+        });
+      } else {
+        const updates: any = {
+          age: calculatedAge,
+          isVerified: false,
+          isB2bUser: isB2bUser,
+          orgId: orgId,
+          plan: orgPlan
+        };
+        if (name) updates.name = name;
+        if (gender) updates.gender = gender;
+        if (country) updates.country = country;
+        if (hashedPassword) updates.password = hashedPassword;
+        
+        user = await updateUser(user._id, updates);
+        await redisService.setOTP(email, hashedOtp);
+      }
+    } else {
+      // Standard B2C flow
+      if (!user) {
+        user = await createUser({
+          name: name || email.split('@')[0],
+          email,
+          age: calculatedAge,
+          gender: gender || undefined,
+          country,
+          password: hashedPassword,
+          otp: hashedOtp,
+          isVerified: false,
+        });
+      } else {
+        const updates: any = {
+          age: calculatedAge,
+          isVerified: false
+        };
+        if (name) updates.name = name;
+        if (gender) updates.gender = gender;
+        if (country) updates.country = country;
+        if (hashedPassword) updates.password = hashedPassword;
+        
+        user = await updateUser(user._id, updates);
+        await redisService.setOTP(email, hashedOtp);
+      }
     }
 
     // Send email specifying signup type

@@ -18,10 +18,10 @@ export async function GET() {
     return NextResponse.json({ error: 'Invalid session' }, { status: 401 });
   }
 
-  // Fetch the org type to ensure it's HR
+  // Fetch the org type and info
   const { data: org, error } = await supabase
     .from('organizations')
-    .select('type')
+    .select('id, type, name, logo_url')
     .eq('id', payload.userId)
     .single();
 
@@ -29,26 +29,29 @@ export async function GET() {
     return NextResponse.json({ error: 'Invalid portal access' }, { status: 403 });
   }
 
-  // --- MOCK MVP DATA FOR HR DASHBOARD ---
-  // In a real scenario, this would query the mood_entries and users table filtered by org_id
-  const mockData = {
-    moodTrend: [
-      { week: 'Week 1', score: 7.2 },
-      { week: 'Week 2', score: 6.8 },
-      { week: 'Week 3', score: 7.5 },
-      { week: 'Week 4', score: 8.1 },
-    ],
-    usageStats: {
-      activeEmployees: 145,
-      totalEmployees: 200,
-      sessionsPerWeek: 420,
+  // Fetch real onboarding stats
+  const { data: invites } = await supabase
+    .from('b2b_invites')
+    .select('is_used')
+    .eq('org_id', payload.userId);
+
+  const totalEmployees = invites ? invites.length : 0;
+  const activeEmployees = invites ? invites.filter(i => i.is_used).length : 0;
+
+  // Real data structure
+  const realData = {
+    org: {
+      name: org.name,
+      logoUrl: org.logo_url
     },
-    burnoutRisk: {
-      high: 12,    // Red zone
-      medium: 35,  // Yellow zone
-      low: 53,     // Green zone (Percentages)
-    }
+    moodTrend: [], // No real data yet
+    usageStats: {
+      activeEmployees,
+      totalEmployees,
+      sessionsPerWeek: 0, // Placeholder as session tracking is not fully aggregated yet
+    },
+    burnoutRisk: null // No real data yet
   };
 
-  return NextResponse.json(mockData);
+  return NextResponse.json(realData);
 }

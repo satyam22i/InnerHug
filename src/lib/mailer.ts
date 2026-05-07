@@ -717,3 +717,85 @@ export async function sendTrialCancelledEmail(email: string) {
     return { success: false, error };
   }
 }
+
+// ─── B2B Invite Email ───────────────────────────────────────────────────────
+export async function sendB2BInviteEmail(
+  email: string,
+  orgName: string,
+  orgSlug: string,
+  secretCode: string
+) {
+  try {
+    const html = `
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Your invitation to InnerHug via ${orgName}</title>
+</head>
+<body style="margin:0;padding:0;background-color:#FDFDFD;font-family:'Helvetica Neue',Helvetica,Arial,sans-serif;">
+  <table width="100%" cellpadding="0" cellspacing="0" style="background-color:#FDFDFD;padding:40px 0;">
+    <tr><td align="center">
+      <table width="560" cellpadding="0" cellspacing="0" style="max-width:560px;width:100%;background:#ffffff;border-radius:20px;overflow:hidden;box-shadow:0 4px 32px rgba(0,0,0,0.05);border:1px solid #f3f4f6;">
+        <tr>
+          <td style="background:linear-gradient(135deg,#0d9488 0%,#0f766e 100%);padding:36px 40px 32px;text-align:center;">
+            <div style="display:inline-block;background:rgba(255,255,255,0.15);border-radius:16px;padding:10px 18px;margin-bottom:14px;">
+              <img src="https://www.innerhug.in/logo.png" alt="InnerHug" width="130" style="display:block;height:auto;border:0;" />
+            </div>
+            <p style="margin:0;font-size:13px;color:rgba(255,255,255,0.9);letter-spacing:0.5px;text-transform:uppercase;">Partner Wellness Portal</p>
+          </td>
+        </tr>
+        <tr>
+          <td style="padding:40px 40px 32px;">
+            <h2 style="margin:0 0 20px;font-size:24px;color:#111827;">You've been invited by ${orgName}</h2>
+            <p style="margin:0 0 20px;font-size:15px;color:#4b5563;line-height:1.7;">
+              ${orgName} has partnered with InnerHug to provide you with premium, 100% anonymous mental wellness support. Your privacy is fully guaranteed—your employer or institution will never see your personal reflections.
+            </p>
+            <table width="100%" cellpadding="0" cellspacing="0" style="margin:28px 0;">
+              <tr><td align="center">
+                <p style="margin:0 0 10px;font-size:13px;color:#6b7280;text-transform:uppercase;letter-spacing:0.5px;">Your Secure Access Code</p>
+                <div style="display:inline-block;background:linear-gradient(135deg,#f0fdfa,#ccfbf1);border:2px solid #99f6e4;border-radius:16px;padding:22px 40px;">
+                  <span style="font-size:42px;font-weight:900;letter-spacing:14px;color:#0f766e;font-family:'Courier New',Courier,monospace;">${secretCode}</span>
+                </div>
+              </td></tr>
+            </table>
+            <table width="100%" cellpadding="0" cellspacing="0">
+              <tr>
+                <td style="background:#f0fdfa;border-left:3px solid #0d9488;border-radius:0 8px 8px 0;padding:16px;">
+                  <p style="margin:0;font-size:14px;color:#0f766e;line-height:1.6;">
+                    <strong>Next Steps:</strong><br/>
+                    1. Go to your portal: <a href="https://innerhug.in/org/${orgSlug}" style="color:#0d9488;font-weight:bold;text-decoration:none;">innerhug.in/org/${orgSlug}</a><br/>
+                    2. Enter your email and the secret code above.<br/>
+                    3. Complete your onboarding anonymously.
+                  </p>
+                </td>
+              </tr>
+            </table>
+          </td>
+        </tr>
+        <tr><td style="padding:0 40px;"><div style="height:1px;background:#f3f4f6;"></div></td></tr>
+        <tr>
+          <td style="padding:24px 40px 32px;text-align:center;">
+            <p style="margin:0 0 6px;font-size:12px;color:#9ca3af;">Didn't expect this? You can safely ignore this email.</p>
+            <p style="margin:0;font-size:12px;color:#d1d5db;">© ${new Date().getFullYear()} InnerHug · Powered by your organization</p>
+          </td>
+        </tr>
+      </table>
+    </td></tr>
+  </table>
+</body>
+</html>`;
+
+    await createTransporter().sendMail({
+      from: `"InnerHug B2B" <${process.env.EMAIL_USER}>`,
+      to: email,
+      subject: `Your invitation to InnerHug via ${orgName}`,
+      html,
+    });
+    return { success: true };
+  } catch (error) {
+    console.error('Error sending B2B invite email:', error);
+    return { success: false, error };
+  }
+}

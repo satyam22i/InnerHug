@@ -5,7 +5,8 @@ import { useRouter } from "next/navigation";
 import { 
   Building2, Plus, Users, Calendar, 
   ShieldCheck, Loader2, Search, MoreVertical, 
-  X, UploadCloud, CheckCircle2, Building 
+  X, UploadCloud, CheckCircle2, Building,
+  Edit2, Trash2
 } from "lucide-react";
 
 export default function B2bAdminPanel() {
@@ -14,6 +15,8 @@ export default function B2bAdminPanel() {
   const [loading, setLoading] = useState(true);
   const [searchTerm, setSearchTerm] = useState("");
   const [isModalOpen, setIsModalOpen] = useState(false);
+  const [openDropdownId, setOpenDropdownId] = useState<string | null>(null);
+  const [editingOrgId, setEditingOrgId] = useState<string | null>(null);
 
   // Form State
   const [submitting, setSubmitting] = useState(false);
@@ -27,23 +30,35 @@ export default function B2bAdminPanel() {
     type: "HR",
     logo_url: "",
     org_code: "",
+    admin_email: "",
     admin_password: "",
     subscription_tier: "CORE",
   });
 
   useEffect(() => {
     fetchOrgs();
+
+    const handleClickOutside = (e: MouseEvent) => {
+      if (!(e.target as Element).closest('.action-dropdown')) {
+        setOpenDropdownId(null);
+      }
+    };
+    document.addEventListener('click', handleClickOutside);
+    return () => document.removeEventListener('click', handleClickOutside);
   }, []);
 
   const fetchOrgs = async () => {
     try {
       const res = await fetch("/api/admin/b2b");
       if (res.status === 401) {
-        router.push("/admin");
+        router.push("/admin?redirect=/admin/b2b");
         return;
       }
+      if (!res.ok) {
+        throw new Error(`API returned status: ${res.status}`);
+      }
       const data = await res.json();
-      if (res.ok) {
+      if (data && data.organizations) {
         setOrganizations(data.organizations || []);
       }
     } catch (err) {
@@ -88,15 +103,17 @@ export default function B2bAdminPanel() {
     setError("");
 
     try {
-      const res = await fetch("/api/admin/b2b", {
-        method: "POST",
+      const url = editingOrgId ? `/api/admin/b2b/${editingOrgId}` : "/api/admin/b2b";
+      const method = editingOrgId ? "PUT" : "POST";
+      const res = await fetch(url, {
+        method,
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify(formData),
       });
 
       const data = await res.json();
       if (!res.ok) {
-        throw new Error(data.error || "Failed to create organization");
+        throw new Error(data.error || (editingOrgId ? "Failed to update organization" : "Failed to create organization"));
       }
 
       setFormData({
@@ -105,16 +122,67 @@ export default function B2bAdminPanel() {
         type: "HR",
         logo_url: "",
         org_code: "",
+        admin_email: "",
         admin_password: "",
         subscription_tier: "CORE",
       });
       setIsModalOpen(false);
+      setEditingOrgId(null);
       fetchOrgs();
     } catch (err: any) {
       setError(err.message);
     } finally {
       setSubmitting(false);
     }
+  };
+
+  const handleDelete = async (id: string) => {
+    if (!confirm("Are you sure you want to delete this organization? This action cannot be undone.")) return;
+    
+    setOpenDropdownId(null);
+    try {
+      const res = await fetch(`/api/admin/b2b/${id}`, {
+        method: "DELETE",
+      });
+      if (!res.ok) {
+        const data = await res.json();
+        throw new Error(data.error || "Failed to delete organization");
+      }
+      fetchOrgs();
+    } catch (err: any) {
+      alert(err.message);
+    }
+  };
+
+  const handleEditClick = (org: any) => {
+    setEditingOrgId(org.id);
+    setFormData({
+      name: org.name,
+      slug: org.slug,
+      type: org.type,
+      logo_url: org.logo_url || "",
+      org_code: org.org_code,
+      admin_email: org.admin_email || "",
+      admin_password: "",
+      subscription_tier: org.subscription_tier || "CORE",
+    });
+    setIsModalOpen(true);
+    setOpenDropdownId(null);
+  };
+  
+  const handleAddNew = () => {
+    setEditingOrgId(null);
+    setFormData({
+      name: "",
+      slug: "",
+      type: "HR",
+      logo_url: "",
+      org_code: "",
+      admin_email: "",
+      admin_password: "",
+      subscription_tier: "CORE",
+    });
+    setIsModalOpen(true);
   };
 
   const filteredOrgs = organizations.filter(org => 
@@ -144,7 +212,7 @@ export default function B2bAdminPanel() {
         </div>
         <div className="flex items-center space-x-4">
           <button 
-            onClick={() => setIsModalOpen(true)}
+            onClick={handleAddNew}
             className="bg-indigo-600 hover:bg-indigo-700 text-white px-4 py-2 rounded-lg text-sm font-semibold flex items-center space-x-2 transition-colors shadow-sm"
           >
             <Plus className="w-4 h-4" />
@@ -267,10 +335,29 @@ export default function B2bAdminPanel() {
                           <span>{new Date(org.created_at).toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' })}</span>
                         </div>
                       </td>
-                      <td className="px-6 py-4 text-right">
-                        <button className="text-gray-400 hover:text-gray-900 p-1 rounded-md hover:bg-gray-100 transition-colors">
+                      <td className="px-6 py-4 text-right relative action-dropdown">
+                        <button 
+                          onClick={() => setOpenDropdownId(openDropdownId === org.id ? null : org.id)}
+                          className="text-gray-400 hover:text-gray-900 p-1 rounded-md hover:bg-gray-100 transition-colors"
+                        >
                           <MoreVertical className="w-5 h-5" />
                         </button>
+                        {openDropdownId === org.id && (
+                          <div className="absolute right-6 top-10 w-48 bg-white border border-gray-100 rounded-xl shadow-lg z-20 py-1 overflow-hidden animate-in fade-in zoom-in-95 duration-100">
+                            <button 
+                              onClick={() => handleEditClick(org)}
+                              className="w-full text-left px-4 py-2.5 text-sm text-gray-700 hover:bg-indigo-50 hover:text-indigo-700 flex items-center gap-2 transition-colors"
+                            >
+                              <Edit2 className="w-4 h-4" /> Edit Details
+                            </button>
+                            <button 
+                              onClick={() => handleDelete(org.id)}
+                              className="w-full text-left px-4 py-2.5 text-sm text-red-600 hover:bg-red-50 flex items-center gap-2 transition-colors"
+                            >
+                              <Trash2 className="w-4 h-4" /> Delete Organization
+                            </button>
+                          </div>
+                        )}
                       </td>
                     </tr>
                   ))
@@ -286,7 +373,9 @@ export default function B2bAdminPanel() {
         <div className="fixed inset-0 bg-gray-900/50 backdrop-blur-sm z-50 flex items-center justify-center p-4">
           <div className="bg-white rounded-2xl shadow-xl w-full max-w-xl overflow-hidden animate-in fade-in zoom-in-95 duration-200">
             <div className="px-6 py-4 border-b border-gray-100 flex justify-between items-center bg-gray-50/50">
-              <h2 className="text-lg font-bold text-gray-900">Add New Organization</h2>
+              <h2 className="text-lg font-bold text-gray-900">
+                {editingOrgId ? "Edit Organization" : "Add New Organization"}
+              </h2>
               <button onClick={() => setIsModalOpen(false)} className="text-gray-400 hover:text-gray-700 bg-white hover:bg-gray-100 p-1.5 rounded-lg transition-colors border border-gray-200">
                 <X className="w-4 h-4" />
               </button>
@@ -312,6 +401,14 @@ export default function B2bAdminPanel() {
                   <select name="type" value={formData.type} onChange={handleChange} className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500 outline-none text-sm bg-white">
                     <option value="HR">Corporate / HR</option>
                     <option value="COLLEGE">Educational / College</option>
+                  </select>
+                </div>
+
+                <div>
+                  <label className="block text-sm font-semibold text-gray-700 mb-1.5">Employee Subscription Plan</label>
+                  <select name="subscription_tier" value={formData.subscription_tier} onChange={handleChange} className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500 outline-none text-sm bg-white">
+                    <option value="CORE">Core (Standard)</option>
+                    <option value="PRO">Pro (Premium)</option>
                   </select>
                 </div>
 
@@ -353,9 +450,16 @@ export default function B2bAdminPanel() {
                     <input required name="org_code" value={formData.org_code} onChange={handleChange} className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500 outline-none text-sm transition-shadow font-mono" placeholder="ACME-123" />
                   </div>
                   <div>
-                    <label className="block text-sm font-semibold text-gray-700 mb-1.5">Admin Password</label>
-                    <input required type="password" name="admin_password" value={formData.admin_password} onChange={handleChange} className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500 outline-none text-sm transition-shadow" placeholder="••••••••" />
+                    <label className="block text-sm font-semibold text-gray-700 mb-1.5">Admin Recovery Email</label>
+                    <input required type="email" name="admin_email" value={formData.admin_email} onChange={handleChange} className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500 outline-none text-sm transition-shadow" placeholder="hr@acme.com" />
                   </div>
+                </div>
+
+                <div>
+                  <label className="block text-sm font-semibold text-gray-700 mb-1.5">
+                    Admin Password {editingOrgId && <span className="text-gray-400 font-normal">(Leave blank to keep unchanged)</span>}
+                  </label>
+                  <input required={!editingOrgId} type="password" name="admin_password" value={formData.admin_password} onChange={handleChange} className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500 outline-none text-sm transition-shadow" placeholder={editingOrgId ? "Unchanged" : "••••••••"} />
                 </div>
               </div>
 

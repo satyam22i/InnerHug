@@ -13,8 +13,8 @@ export interface IPost extends Document {
   encryptedContent: string;        // AES-256-GCM encrypted content (required for new posts)
   mediaUrl?: string;
   mediaType?: 'image' | 'video';
-  likes: Types.ObjectId[];
-  upvotes: Types.ObjectId[];
+  likes: string[];
+  upvotes: string[];
   comments: IComment[];
   createdAt: Date;
   updatedAt: Date;
@@ -35,8 +35,8 @@ const postSchema = new Schema<IPost>(
     encryptedContent: { type: String, required: true },            // AES-256-GCM ciphertext
     mediaUrl:         { type: String },
     mediaType:        { type: String, enum: ['image', 'video'] },
-    likes:            [{ type: Schema.Types.ObjectId, ref: 'User' }],
-    upvotes:          [{ type: Schema.Types.ObjectId, ref: 'User' }],
+    likes:            [{ type: String, ref: 'User' }],
+    upvotes:          [{ type: String, ref: 'User' }],
     comments:         [commentSchema],
   },
   { timestamps: true }

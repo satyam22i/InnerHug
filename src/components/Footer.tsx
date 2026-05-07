@@ -15,6 +15,7 @@ const productLinks = [
 const companyLinks = [
   { label: "About Us", href: "/about" },
   { label: "Contact", href: "/contact-us" },
+  { label: "Partner Login", href: "/b2b/login" },
 ];
 
 const legalLinks = [

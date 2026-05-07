@@ -13,7 +13,7 @@ interface IMessage {
 }
 
 export interface IChatSession extends Document {
-  userId: mongoose.Types.ObjectId;
+  userId: String;
   persona: PersonaType;
   messages: IMessage[];
   createdAt: Date;
@@ -28,7 +28,7 @@ const messageSchema = new Schema<IMessage>({
 
 const chatSessionSchema = new Schema<IChatSession>(
   {
-    userId: { type: Schema.Types.ObjectId, ref: 'User', required: true },
+    userId: { type: String, required: true },
     persona: { type: String, enum: Object.values(PersonaType), required: true },
     messages: [messageSchema],
   },

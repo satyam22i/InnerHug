@@ -63,9 +63,9 @@ export async function POST(req: Request) {
 
   try {
     const body = await req.json();
-    const { name, slug, type, logo_url, org_code, admin_password, subscription_tier } = body;
+    const { name, slug, type, logo_url, org_code, admin_password, subscription_tier, admin_email } = body;
 
-    if (!name || !slug || !type || !org_code || !admin_password) {
+    if (!name || !slug || !type || !org_code || !admin_password || !admin_email) {
       return NextResponse.json({ error: 'Missing required fields' }, { status: 400 });
     }
 
@@ -82,6 +82,7 @@ export async function POST(req: Request) {
           logo_url,
           org_code,
           admin_password_hash,
+          admin_email,
           subscription_tier: subscription_tier || 'TRIAL'
         }
       ])

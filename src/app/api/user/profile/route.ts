@@ -64,7 +64,16 @@ export async function GET(req: Request) {
     }
 
     // Return only whitelisted safe fields — never raw DB row
-    return NextResponse.json(buildSafeProfile(user), { status: 200 });
+    const safeProfile = buildSafeProfile(user);
+    
+    // Check for org deleted alert
+    const { hasOrgDeletedAlert } = await import('@/lib/redisService');
+    const orgDeletedAlert = await hasOrgDeletedAlert(userId);
+    if (orgDeletedAlert) {
+      (safeProfile as any).orgDeletedAlert = true;
+    }
+
+    return NextResponse.json(safeProfile, { status: 200 });
   } catch (error) {
     console.error('Fetch Profile Error:', error);
     return NextResponse.json({ error: 'Internal Server Error' }, { status: 500 });

@@ -2,6 +2,7 @@ import { notFound } from "next/navigation";
 import Image from "next/image";
 import Link from "next/link";
 import { ArrowRight } from "lucide-react";
+import B2BOnboardForm from "@/components/B2BOnboardForm";
 
 import { supabase } from "@/lib/supabaseService";
 
@@ -68,13 +69,10 @@ export default async function BrandedOrgPage({ params }: { params: { slug: strin
         </p>
 
         <div className="space-y-4">
-          <Link href={`/login?org=${org.slug}`} className="block w-full bg-gray-900 text-white py-4 rounded-2xl font-semibold hover:bg-gray-800 transition-all flex items-center justify-center space-x-2 group">
-            <span>Continue to Login</span>
-            <ArrowRight className="w-4 h-4 group-hover:translate-x-1 transition-transform" />
-          </Link>
+          <B2BOnboardForm orgSlug={org.slug} />
           
-          <div className="text-sm text-gray-400 mt-4">
-            New here? Check your {isCollege ? 'student' : 'work'} email for an invite link.
+          <div className="text-sm text-gray-400 mt-6">
+            Already have an account? <Link href={`/login?org=${org.slug}`} className="text-gray-900 font-medium hover:underline">Log in</Link>
           </div>
         </div>
       </div>

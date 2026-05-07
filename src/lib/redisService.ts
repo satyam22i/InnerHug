@@ -138,3 +138,19 @@ export async function setOnline(userId: string) {
 export async function isOnline(userId: string): Promise<boolean> {
   return (await redis.get(`online:${userId}`)) === 'true';
 }
+
+// ==========================================
+// ORG DELETED ALERT (One-time popup)
+// ==========================================
+export async function setOrgDeletedAlert(userId: string) {
+  await redis.set(`org_deleted_alert:${userId}`, 'true'); // No expiration, must be manually dismissed
+}
+
+export async function hasOrgDeletedAlert(userId: string): Promise<boolean> {
+  const val = await redis.get(`org_deleted_alert:${userId}`);
+  return val === 'true';
+}
+
+export async function clearOrgDeletedAlert(userId: string) {
+  await redis.del(`org_deleted_alert:${userId}`);
+}

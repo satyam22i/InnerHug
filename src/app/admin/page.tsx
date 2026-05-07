@@ -26,7 +26,13 @@ export default function AdminLoginPage() {
       });
 
       if (res.ok) {
-        router.push('/admin/blog');
+        const urlParams = new URLSearchParams(window.location.search);
+        const redirectUrl = urlParams.get('redirect');
+        if (redirectUrl) {
+          router.push(redirectUrl);
+        } else {
+          router.push('/admin/blog');
+        }
       } else {
         const data = await res.json();
         setError(data.error || 'Incorrect password');

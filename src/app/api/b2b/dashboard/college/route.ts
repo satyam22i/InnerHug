@@ -18,10 +18,10 @@ export async function GET() {
     return NextResponse.json({ error: 'Invalid session' }, { status: 401 });
   }
 
-  // Fetch the org type to ensure it's COLLEGE
+  // Fetch the org type and info
   const { data: org, error } = await supabase
     .from('organizations')
-    .select('type')
+    .select('id, type, name, logo_url')
     .eq('id', payload.userId)
     .single();
 
@@ -29,23 +29,31 @@ export async function GET() {
     return NextResponse.json({ error: 'Invalid portal access' }, { status: 403 });
   }
 
-  // --- MOCK MVP DATA FOR COLLEGE DASHBOARD ---
-  const mockData = {
-    stressByDepartment: [
-      { name: 'Computer Science', stressLevel: 8.2 },
-      { name: 'Engineering', stressLevel: 7.5 },
-      { name: 'Arts', stressLevel: 5.1 },
-      { name: 'Business', stressLevel: 6.8 },
-    ],
+  // Fetch real onboarding stats
+  const { data: invites } = await supabase
+    .from('b2b_invites')
+    .select('is_used')
+    .eq('org_id', payload.userId);
+
+  const totalStudents = invites ? invites.length : 0;
+  const registeredStudents = invites ? invites.filter(i => i.is_used).length : 0;
+
+  // Real data structure
+  const realData = {
+    org: {
+      name: org.name,
+      logoUrl: org.logo_url
+    },
+    stressByDepartment: [], // No real data yet
     heatmap: {
-      examSeason: true,
-      highDistressAlerts: 3, // Auto-notify counselor
+      examSeason: false, // Could be calculated based on activity spikes later
+      highDistressAlerts: 0, 
     },
     onboardingStats: {
-      registeredStudents: 850,
-      totalStudents: 1200
+      registeredStudents,
+      totalStudents
     }
   };
 
-  return NextResponse.json(mockData);
+  return NextResponse.json(realData);
 }

@@ -8,6 +8,7 @@ import Image from 'next/image';
 import OnboardingModal from '@/components/OnboardingModal';
 import ProfileHeader from '@/components/ProfileHeader';
 import FreeTrialAdvisoryModal from '@/components/FreeTrialAdvisoryModal';
+import OrgDeletedAlertModal from '@/components/OrgDeletedAlertModal';
 
 export default function Dashboard() {
   const [showOnboarding, setShowOnboarding] = useState(false);
@@ -20,6 +21,7 @@ export default function Dashboard() {
   const [freeTrialEndsAt, setFreeTrialEndsAt] = useState<string | null>(null);
   const [userOrg, setUserOrg] = useState<any>(null);
   const [loading, setLoading] = useState(true);
+  const [showOrgAlert, setShowOrgAlert] = useState(false);
 
   useEffect(() => {
     // Clear legacy MongoDB object from localStorage if present
@@ -59,6 +61,7 @@ export default function Dashboard() {
           if (userData.freeTrialPlan) setFreeTrialPlan(userData.freeTrialPlan);
           if (userData.freeTrialEndsAt) setFreeTrialEndsAt(userData.freeTrialEndsAt);
           if (userData.organization) setUserOrg(userData.organization);
+          if (userData.orgDeletedAlert) setShowOrgAlert(true);
         }
         if (moodData && moodData.moodEntries) {
           setMoods(moodData.moodEntries);
@@ -439,7 +442,10 @@ export default function Dashboard() {
       </AnimatePresence>
 
       {/* Show Free Trial Advisory for Free Plan users who never had a trial */}
-      {!showOnboarding && <FreeTrialAdvisoryModal />}
+      {!showOnboarding && !showOrgAlert && <FreeTrialAdvisoryModal />}
+      
+      {/* Show Org Deleted Alert Modal */}
+      <OrgDeletedAlertModal isOpen={showOrgAlert} onClose={() => setShowOrgAlert(false)} />
     </div>
   );
 }
