@@ -49,6 +49,21 @@ export default function RootLayout({
 }>) {
   return (
     <html lang="en">
+      <head>
+        {/* Google Analytics GA4 */}
+        <Script
+          src="https://www.googletagmanager.com/gtag/js?id=G-W2CGYTHS44"
+          strategy="afterInteractive"
+        />
+        <Script id="google-analytics" strategy="afterInteractive">
+          {`
+            window.dataLayer = window.dataLayer || [];
+            function gtag(){dataLayer.push(arguments);}
+            gtag('js', new Date());
+            gtag('config', 'G-W2CGYTHS44');
+          `}
+        </Script>
+      </head>
       <body className={`${inter.variable} ${playfair.variable} ${caveat.variable} font-sans bg-[#0a0710] text-gray-100 antialiased selection:bg-purple-500/30 min-h-screen flex flex-col overflow-x-hidden w-full`}>
         <main className="flex-grow flex flex-col w-full relative overflow-x-hidden">
           {children}
@@ -56,8 +71,7 @@ export default function RootLayout({
         <Footer />
 
         {/* Clear old MongoDB user cache from localStorage */}
-        <Script id="clear-stale-user-cache" strategy="beforeInteractive">
-          {`
+        <script dangerouslySetInnerHTML={{ __html: `
             try {
               var staleUser = localStorage.getItem('user');
               if (staleUser) {
@@ -67,10 +81,9 @@ export default function RootLayout({
                 }
               }
             } catch(e) {}
-          `}
-        </Script>
-        <Script id="console-warning" strategy="afterInteractive">
-          {`
+          `}} 
+        />
+        <script dangerouslySetInnerHTML={{ __html: `
     setTimeout(function() {
       console.log(
         "%c Hey, Stop",
@@ -93,8 +106,8 @@ export default function RootLayout({
         "font-size: 13px; font-family: sans-serif; color: #9ca3af; font-style: italic;"
       );
     }, 800);
-  `}
-        </Script>
+  `}}
+        />
       </body>
     </html>
   );

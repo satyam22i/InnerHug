@@ -56,6 +56,8 @@ function transformToDB(updates: any) {
     razorpaySubscriptionId: 'razorpay_subscription_id',
     subscriptionEndsAt: 'subscription_ends_at',
     maxChats: 'max_chats',
+    isB2bUser: 'is_b2b_user',
+    orgId: 'org_id',
   };
 
   const ignoredFields = ['otp', 'otpExpiry', '_id', 'mongoId', 'createdAt', 'updatedAt', 'save', '__v'];
@@ -71,6 +73,7 @@ function transformToDB(updates: any) {
     // 'free_trial_duration',  // Uncomment after running supabase_migration_v2.sql
     'razorpay_subscription_id', 'subscription_ends_at',
     'max_chats', 'created_at', 'updated_at',
+    'org_id', 'is_b2b_user'
   ]);
 
   const dbUpdates: any = {};
@@ -117,6 +120,12 @@ function formatUser(row: any) {
     freeTrialUsed: row.free_trial_used ?? false,
     freeTrialDuration: row.free_trial_duration,
     razorpaySubscriptionId: row.razorpay_subscription_id,
+    isB2bUser: row.is_b2b_user,
+    orgId: row.org_id,
+    organization: row.organizations ? {
+      name: row.organizations.name,
+      logoUrl: row.organizations.logo_url
+    } : undefined,
     createdAt: row.created_at ? new Date(row.created_at) : undefined,
     updatedAt: row.updated_at ? new Date(row.updated_at) : undefined,
     async save() {
@@ -146,7 +155,7 @@ function formatUser(row: any) {
 }
 
 export async function findUserByEmail(email: string) {
-  const { data, error } = await supabase.from('users').select('*').eq('email', email).single();
+  const { data, error } = await supabase.from('users').select('*, organizations(id, name, logo_url)').eq('email', email).single();
   if (error && error.code !== 'PGRST116') { // PGRST116 means no rows found
     console.error('findUserByEmail error:', error);
   }
@@ -165,7 +174,7 @@ export async function findUserByEmail(email: string) {
 export async function findUserById(id: string) {
   // If `id` is still a MongoDB string (24 hex characters), search by mongo_id
   // Otherwise assume it's the new Supabase UUID
-  let query = supabase.from('users').select('*').eq('id', id);
+  let query = supabase.from('users').select('*, organizations(id, name, logo_url)').eq('id', id);
 
   const { data, error } = await query.single();
 
@@ -176,7 +185,7 @@ export async function findUserById(id: string) {
 }
 
 export async function findUserByGoogleId(googleId: string) {
-  const { data, error } = await supabase.from('users').select('*').eq('google_id', googleId).single();
+  const { data, error } = await supabase.from('users').select('*, organizations(id, name, logo_url)').eq('google_id', googleId).single();
   if (error && error.code !== 'PGRST116') {
     console.error('findUserByGoogleId error:', error);
   }

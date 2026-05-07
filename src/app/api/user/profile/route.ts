@@ -29,6 +29,9 @@ const SAFE_PROFILE_FIELDS = [
   'freeTrialStartedAt',
   'freeTrialEndsAt',
   'freeTrialUsed',
+  'isB2bUser',
+  'orgId',
+  'organization',
 ] as const;
 
 type SafeProfile = Pick<Record<string, any>, (typeof SAFE_PROFILE_FIELDS)[number]>;

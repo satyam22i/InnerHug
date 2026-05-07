@@ -18,6 +18,7 @@ export default function Dashboard() {
   const [dailyMessages, setDailyMessages] = useState<number>(0);
   const [freeTrialPlan, setFreeTrialPlan] = useState<string | null>(null);
   const [freeTrialEndsAt, setFreeTrialEndsAt] = useState<string | null>(null);
+  const [userOrg, setUserOrg] = useState<any>(null);
   const [loading, setLoading] = useState(true);
 
   useEffect(() => {
@@ -57,6 +58,7 @@ export default function Dashboard() {
           if (userData.dailyMessagesCount !== undefined) setDailyMessages(userData.dailyMessagesCount);
           if (userData.freeTrialPlan) setFreeTrialPlan(userData.freeTrialPlan);
           if (userData.freeTrialEndsAt) setFreeTrialEndsAt(userData.freeTrialEndsAt);
+          if (userData.organization) setUserOrg(userData.organization);
         }
         if (moodData && moodData.moodEntries) {
           setMoods(moodData.moodEntries);
@@ -88,7 +90,24 @@ export default function Dashboard() {
       <header className="relative z-50 border-b border-white/5 bg-white/[0.01] backdrop-blur-3xl shadow-sm">
         <div className="max-w-7xl mx-auto px-6 lg:px-8 h-20 flex items-center justify-between">
           <Link href="/" className="flex items-center gap-3 group">
-            <img src="/logo.png" alt="InnerHug Logo" className="h-8 md:h-10 w-auto object-contain drop-shadow-md group-hover:scale-105 transition-transform duration-500" />
+            {userOrg ? (
+              <div className="flex items-center gap-3">
+                {userOrg.logoUrl ? (
+                  <img src={userOrg.logoUrl} alt={userOrg.name} className="h-8 md:h-10 w-auto max-w-[120px] object-contain drop-shadow-md group-hover:scale-105 transition-transform duration-500 bg-white p-1.5 rounded-lg" />
+                ) : (
+                  <span className="text-xl font-bold text-white tracking-tight">{userOrg.name}</span>
+                )}
+                <div className="flex flex-col justify-center border-l border-white/10 pl-3">
+                  <span className="text-[8px] md:text-[9px] uppercase tracking-widest text-gray-400 font-bold leading-tight">Partnered with</span>
+                  <div className="flex items-center gap-1 mt-0.5">
+                    <img src="/icon.png" alt="InnerHug" className="h-3 md:h-4 w-auto object-contain opacity-90" />
+                    <span className="text-xs font-bold text-white">InnerHug</span>
+                  </div>
+                </div>
+              </div>
+            ) : (
+              <img src="/logo.png" alt="InnerHug Logo" className="h-8 md:h-10 w-auto object-contain drop-shadow-md group-hover:scale-105 transition-transform duration-500" />
+            )}
             {!loading && userPlan === 'PRO' && (
               <span style={{
                 fontSize: '10px',
