@@ -18,11 +18,6 @@ async function isAdmin(): Promise<boolean> {
   return session === getExpectedToken();
 }
 
-// Allow up to 5MB file uploads
-export const config = {
-  api: { bodyParser: { sizeLimit: '5mb' } },
-};
-
 export async function POST(req: Request) {
   if (!(await isAdmin())) {
     return NextResponse.json({ error: 'Unauthorized' }, { status: 401 });
