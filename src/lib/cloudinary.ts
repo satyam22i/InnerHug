@@ -147,3 +147,36 @@ export async function uploadAvatar(
   });
 }
 
+/**
+ * Upload a logo image Buffer to Cloudinary.
+ * Designed for B2B organization logos.
+ */
+export async function uploadLogo(
+  buffer: Buffer,
+  filename: string
+): Promise<{ url: string }> {
+  return new Promise((resolve, reject) => {
+    getCloudinary().uploader
+      .upload_stream(
+        {
+          resource_type: 'image',
+          folder: 'innerhug_b2b_logos',
+          public_id: `logo_${Date.now()}_${filename.replace(/[^a-z0-9]/gi, '_')}`,
+          overwrite: false,
+          quality: 'auto',
+          fetch_format: 'auto',
+          width: 500,
+          crop: 'limit',
+        },
+        (error, result) => {
+          if (error || !result) {
+            reject(error || new Error('Cloudinary logo upload failed'));
+            return;
+          }
+          resolve({ url: result.secure_url });
+        }
+      )
+      .end(buffer);
+  });
+}
+

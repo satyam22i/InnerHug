@@ -1,7 +1,7 @@
 import { NextResponse } from 'next/server';
 import { cookies } from 'next/headers';
 import { createHmac } from 'crypto';
-import { uploadCompressedImage } from '@/lib/cloudinary';
+import { uploadLogo } from '@/lib/cloudinary';
 
 const COOKIE_NAME = 'ih_admin_session';
 
@@ -17,6 +17,11 @@ async function isAdmin(): Promise<boolean> {
   const session = cookieStore.get(COOKIE_NAME)?.value;
   return session === getExpectedToken();
 }
+
+// Allow up to 5MB file uploads
+export const config = {
+  api: { bodyParser: { sizeLimit: '5mb' } },
+};
 
 export async function POST(req: Request) {
   if (!(await isAdmin())) {
@@ -36,11 +41,11 @@ export async function POST(req: Request) {
     const buffer = Buffer.from(bytes);
     
     // Upload with compression to Cloudinary
-    const result = await uploadCompressedImage(buffer, file.name || 'image');
+    const result = await uploadLogo(buffer, file.name || 'logo');
     
     return NextResponse.json({ url: result.url });
   } catch (err: any) {
-    console.error('POST /api/admin/upload error:', err);
-    return NextResponse.json({ error: 'Failed to upload image' }, { status: 500 });
+    console.error('POST /api/admin/upload error details:', err?.message || err);
+    return NextResponse.json({ error: err?.message || 'Failed to upload image' }, { status: 500 });
   }
 }

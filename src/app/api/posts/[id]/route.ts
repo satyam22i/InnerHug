@@ -46,7 +46,7 @@ export async function DELETE(
       return NextResponse.json({ error: 'Post not found' }, { status: 404 });
     }
 
-    if (!post.authorId.equals(new mongoose.Types.ObjectId(userId))) {
+    if (post.authorId !== userId) {
       return NextResponse.json({ error: 'Forbidden' }, { status: 403 });
     }
 
@@ -95,12 +95,12 @@ export async function PATCH(
       return NextResponse.json({ error: 'Post not found' }, { status: 404 });
     }
 
-    const uid = new mongoose.Types.ObjectId(userId);
+    const uidStr = userId.toString();
     const field = action === 'like' ? 'likes' : 'upvotes';
-    const idx = post[field].findIndex((oid: mongoose.Types.ObjectId) => oid.equals(uid));
+    const idx = post[field].indexOf(uidStr);
 
     if (idx === -1) {
-      post[field].push(uid);   // add
+      post[field].push(uidStr);   // add
     } else {
       post[field].splice(idx, 1); // remove (toggle off)
     }
@@ -111,8 +111,8 @@ export async function PATCH(
       _id: post._id,
       likeCount: post.likes.length,
       upvoteCount: post.upvotes.length,
-      likedByMe: post.likes.some((oid: mongoose.Types.ObjectId) => oid.equals(uid)),
-      upvotedByMe: post.upvotes.some((oid: mongoose.Types.ObjectId) => oid.equals(uid)),
+      likedByMe: post.likes.includes(uidStr),
+      upvotedByMe: post.upvotes.includes(uidStr),
     };
 
     // Real-time emit
