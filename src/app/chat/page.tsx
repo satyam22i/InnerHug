@@ -361,7 +361,7 @@ export default function ChatPage() {
   };
 
   return (
-    <div className="flex h-screen bg-[#0a0710] text-[#f3f4f6] overflow-hidden font-sans selection:bg-purple-500/30">
+    <div className="flex h-screen bg-[#0a0710] text-[#f3f4f6] overflow-hidden font-sans selection:bg-purple-500/30" style={{WebkitOverflowScrolling:'touch'}}>
 
       {/* Sidebar for Personas (Desktop Only) */}
       <div className="hidden md:flex w-72 border-r border-white/5 bg-white/[0.02] backdrop-blur-3xl flex-col justify-between p-4 z-20 shadow-2xl">
@@ -465,7 +465,7 @@ export default function ChatPage() {
       </div>
 
       {/* Main Chat Area */}
-      <div className="flex-1 flex flex-col relative bg-[#0a0710]">
+      <div className="flex-1 flex flex-col relative bg-[#0a0710] min-h-0 overflow-hidden">
 
         {/* Soft Ambient Background Elements */}
         <div className="absolute inset-0 pointer-events-none overflow-hidden opacity-40 z-0">
@@ -527,6 +527,35 @@ export default function ChatPage() {
               <span className="text-[10px] font-medium tracking-wide text-gray-300">{p.name}</span>
             </button>
           ))}
+
+          {/* Mobile Family Mode Toggle */}
+          <button
+            onClick={() => {
+              if (!familyMode) {
+                setIsSituationSelectorOpen(true);
+              } else {
+                setFamilyMode(false);
+                setFamilySituation('');
+              }
+            }}
+            className={`flex flex-col items-center gap-1 ${familyMode ? 'opacity-100 scale-105 transition-transform' : 'opacity-50 hover:opacity-80 transition-opacity'}`}
+          >
+            <div className={`relative w-10 h-10 rounded-full overflow-hidden bg-gradient-to-br from-blue-500/40 to-indigo-500/20 border-2 ${familyMode ? 'border-indigo-400/60 shadow-[0_0_15px_rgba(99,102,241,0.2)]' : 'border-transparent'}`}>
+              <Image
+                src="/Family.png"
+                alt="Family Mode"
+                fill
+                sizes="40px"
+                className="object-cover opacity-90"
+              />
+            </div>
+            <div className="flex flex-col items-center leading-none">
+              <span className="text-[10px] font-medium tracking-wide text-gray-300">Family</span>
+              {userPlan === 'FREE' && (
+                <span className="text-[7px] bg-purple-500/30 text-purple-200 px-1 rounded-sm uppercase font-bold mt-0.5">Pro</span>
+              )}
+            </div>
+          </button>
         </div>
 
         {/* Error Alert */}
@@ -547,7 +576,7 @@ export default function ChatPage() {
         </AnimatePresence>
 
         {/* Messages */}
-        <div className="flex-1 overflow-y-auto p-4 md:p-8 space-y-6 md:space-y-8 z-10 custom-scrollbar scroll-smooth">
+        <div className="flex-1 min-h-0 overflow-y-auto p-4 md:p-8 space-y-6 md:space-y-8 z-10 custom-scrollbar scroll-smooth">
           {initialLoading ? (
             <div className="flex h-full items-center justify-center">
               <Loader2 className="w-8 h-8 animate-spin text-purple-500/50" />
@@ -581,12 +610,12 @@ export default function ChatPage() {
                   })()}
 
                   <div
-                    className={`max-w-[90%] md:max-w-[70%] rounded-[1.2rem] md:rounded-[1.5rem] px-5 py-3.5 md:px-6 md:py-4 shadow-sm ${m.role === 'user'
+                    className={`max-w-[92%] sm:max-w-[85%] md:max-w-[75%] lg:max-w-[70%] rounded-[1.2rem] md:rounded-[1.5rem] px-4 py-3 md:px-6 md:py-4 shadow-sm ${m.role === 'user'
                       ? 'bg-gradient-to-br from-purple-600 to-indigo-600 text-white rounded-br-sm shadow-purple-900/20'
                       : 'bg-white/[0.04] border border-white/[0.05] text-gray-200 rounded-tl-sm backdrop-blur-md hover:bg-white/[0.06] transition-colors'
                       }`}
                   >
-                    <p className="whitespace-pre-wrap leading-relaxed text-[15px] md:text-base font-light tracking-wide">
+                    <p className="whitespace-pre-wrap leading-relaxed text-sm sm:text-[15px] md:text-base font-light tracking-wide">
                       {m.content}
                     </p>
                   </div>
@@ -627,44 +656,44 @@ export default function ChatPage() {
           )}
         </div>
 
-        {/* Input Area */}
+        {/* Family Mode Banner + Quick Actions (shown above input when active) */}
         {familyMode && (
-          <div className="shrink-0 z-10">
+          <div className="shrink-0 z-10 px-0">
             {/* Active situation banner */}
-            <div className="mx-4 md:mx-8 mb-2 flex items-center gap-2.5 px-4 py-2.5 bg-indigo-950/60 border border-indigo-500/25 rounded-2xl backdrop-blur-sm">
-              <span className="text-lg">{familySituations.find(s => s.id === familySituation)?.emoji || '💜'}</span>
+            <div className="mx-3 sm:mx-4 md:mx-8 mb-1.5 flex items-center gap-2 px-3 py-2 bg-indigo-950/60 border border-indigo-500/25 rounded-xl backdrop-blur-sm">
+              <span className="text-base shrink-0">{familySituations.find(s => s.id === familySituation)?.emoji || '💜'}</span>
               <div className="flex-1 min-w-0">
-                <p className="text-xs font-semibold text-indigo-200 tracking-wide">
+                <p className="text-xs sm:text-sm font-bold text-indigo-100 tracking-wide leading-tight truncate">
                   Family Mode: {familySituations.find(s => s.id === familySituation)?.label}
                 </p>
-                <p className="text-[10px] text-indigo-400/60 truncate">
+                <p className="text-[10px] text-indigo-300/70 truncate leading-tight">
                   {familySituations.find(s => s.id === familySituation)?.desc}
                 </p>
               </div>
               <button
                 onClick={() => { setFamilyMode(false); setFamilySituation(''); }}
-                className="text-indigo-400/40 hover:text-indigo-300 transition-colors p-1"
+                className="text-indigo-400/40 hover:text-indigo-300 transition-colors p-1 shrink-0"
                 title="Disable Family Mode"
               >
                 <X className="w-3.5 h-3.5" />
               </button>
             </div>
-            {/* Situation-specific quick actions */}
-            <div className="flex gap-2 px-4 md:px-8 pb-2 overflow-x-auto custom-scrollbar pt-1">
+            {/* Situation-specific quick actions — horizontally scrollable strip */}
+            <div className="flex gap-2 px-3 sm:px-4 md:px-8 pb-1.5 overflow-x-auto custom-scrollbar">
               {(() => {
                 const actions = getFamilyQuickActions(familySituation);
                 return [
-                  { text: actions.q1, icon: <HeartHandshake className="w-3.5 h-3.5" />, color: 'indigo' },
-                  { text: actions.q2, icon: <HelpCircle className="w-3.5 h-3.5" />, color: 'pink' },
-                  ...(actions.q3 ? [{ text: actions.q3, icon: <Users className="w-3.5 h-3.5" />, color: 'purple' }] : [])
+                  { text: actions.q1, icon: <HeartHandshake className="w-3 h-3 sm:w-3.5 sm:h-3.5 shrink-0" />, color: 'indigo' },
+                  { text: actions.q2, icon: <HelpCircle className="w-3 h-3 sm:w-3.5 sm:h-3.5 shrink-0" />, color: 'pink' },
+                  ...(actions.q3 ? [{ text: actions.q3, icon: <Users className="w-3 h-3 sm:w-3.5 sm:h-3.5 shrink-0" />, color: 'purple' }] : [])
                 ].map((action, i) => (
                   <button
                     key={i}
                     onClick={() => handleQuickAction(action.text)}
-                    className={`whitespace-nowrap px-4 py-2 bg-${action.color}-500/10 hover:bg-${action.color}-500/20 text-${action.color}-300 border border-${action.color}-500/20 rounded-full text-xs font-medium tracking-wide flex items-center gap-1.5 transition-colors shrink-0`}
+                    className={`whitespace-nowrap px-3 sm:px-4 py-1.5 sm:py-2 bg-${action.color}-500/10 hover:bg-${action.color}-500/20 text-${action.color}-300 border border-${action.color}-500/20 rounded-full text-xs sm:text-sm font-medium tracking-wide flex items-center gap-1.5 transition-colors shrink-0`}
                   >
                     {action.icon}
-                    <span className="max-w-[180px] truncate">{action.text.length > 35 ? action.text.substring(0, 35) + '…' : action.text}</span>
+                    <span className="max-w-[160px] sm:max-w-[200px] md:max-w-xs truncate">{action.text}</span>
                   </button>
                 ));
               })()}
@@ -672,7 +701,7 @@ export default function ChatPage() {
           </div>
         )}
 
-        <div className="p-4 safe-area-bottom md:px-8 md:pb-8 bg-gradient-to-t from-[#0a0710] via-[#0a0710] to-transparent z-10 pt-6 shrink-0 relative">
+        <div className="px-3 pb-3 pt-2 sm:p-4 safe-area-bottom md:px-8 md:pb-8 bg-gradient-to-t from-[#0a0710] via-[#0a0710] to-transparent z-10 shrink-0 relative">
           <form
             onSubmit={handleSend}
             className="flex items-center gap-2 md:gap-3 max-w-4xl mx-auto relative bg-white/[0.04] backdrop-blur-3xl border border-white/10 rounded-[1.5rem] md:rounded-[2rem] p-1.5 md:p-2 pl-4 md:pl-6 focus-within:border-purple-500/50 focus-within:bg-white/[0.08] transition-all duration-300 shadow-2xl shadow-black/80 h-[4.5rem]"
