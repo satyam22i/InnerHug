@@ -3,7 +3,7 @@ import type { Metadata } from 'next';
 export const metadata: Metadata = {
     title: 'Refund & Cancellation Policy | InnerHug',
     description:
-        'InnerHug offers a 7-day no-questions-asked refund policy on direct purchases and a 7-day free trial. Learn about cancellations, refund eligibility, and processing timelines.',
+        'All purchases made on InnerHug are final. Learn about cancellations, double transaction refunds, and processing timelines.',
     alternates: { canonical: '/refund-cancellation' },
 };
 
@@ -72,63 +72,41 @@ export default function RefundCancellationPolicy() {
                             <span>
                                 <strong className="text-white">No Prorated Refunds on Cancellation.</strong> We
                                 do not provide prorated refunds or credits for any remaining unused portion of a
-                                subscription period following a cancellation, except as expressly provided under
-                                Section 2 of this Policy.
+                                subscription period following a cancellation.
                             </span>
                         </li>
                     </ul>
                 </section>
 
-                {/* Section 2 — Refund Policy (Direct Subscription) */}
+                {/* Section 2 — Refund Policy */}
                 <section>
                     <h2 className="text-xl font-semibold text-white mb-3 border-b border-white/10 pb-2">
-                        2. Refund Policy — Direct Subscription Purchases
+                        2. Refund Policy — All Purchases Are Final
                     </h2>
                     <p className="text-gray-400 mb-3">
-                        Subject to the exclusions set forth herein, InnerHug offers a seven (7) day
-                        no-questions-asked refund on direct subscription purchases. The following conditions
-                        govern refund eligibility:
+                        Every purchase or subscription made on InnerHug is final. We do not offer or initiate refunds in any case, except in the event of a double transaction. The following conditions govern refund eligibility:
                     </p>
                     <ul className="space-y-3 text-gray-400">
                         <li className="flex gap-3">
                             <span className="text-purple-400 mt-0.5 shrink-0">2.1</span>
                             <span>
-                                <strong className="text-white">Eligibility Window.</strong> To be eligible for a
-                                refund, you must submit a refund request within seven (7) calendar days of your
-                                initial direct subscription purchase. Requests made after this period will not be
-                                considered under this Policy.
+                                <strong className="text-white">Strict No Refund Policy.</strong> Subscriptions, renewals, and direct purchases are strictly non-refundable. Please ensure that you wish to commit to the subscription before making a payment.
                             </span>
                         </li>
                         <li className="flex gap-3">
                             <span className="text-purple-400 mt-0.5 shrink-0">2.2</span>
                             <span>
-                                <strong className="text-white">Scope of Policy.</strong> This refund policy
-                                applies only to the first charge on a new, directly purchased subscription. It
-                                does not apply to: (a) subscription renewals; (b) charges arising from Free Trial
-                                auto-renewals; or (c) any purchase made outside the 7-day eligibility window,
-                                unless the charge resulted from a verified technical error attributable to
-                                InnerHug.
+                                <strong className="text-white">Double Transactions.</strong> The only exception to our strict no-refund policy is if you have been charged twice for the same purchase (double transaction). Such requests will be reviewed on a case-by-case basis.
                             </span>
                         </li>
                         <li className="flex gap-3">
                             <span className="text-purple-400 mt-0.5 shrink-0">2.3</span>
                             <span>
-                                <strong className="text-white">How to Request a Refund.</strong> To initiate a
-                                refund, please contact our support team at{' '}
+                                <strong className="text-white">How to Request a Refund.</strong> If you believe you were charged due to a double transaction, please contact our support team at{' '}
                                 <a href="mailto:support@innerhug.in" className="text-purple-400 hover:underline">
                                     support@innerhug.in
                                 </a>{' '}
-                                within the eligible 7-day period, including your registered email address and
-                                transaction reference number.
-                            </span>
-                        </li>
-                        <li className="flex gap-3">
-                            <span className="text-purple-400 mt-0.5 shrink-0">2.4</span>
-                            <span>
-                                <strong className="text-white">Technical Errors.</strong> If you have been
-                                charged due to a technical error or system malfunction attributable to InnerHug,
-                                you may request a refund regardless of the 7-day window. Such requests will be
-                                reviewed on a case-by-case basis.
+                                immediately, including your registered email address and transaction reference number.
                             </span>
                         </li>
                     </ul>
@@ -186,7 +164,7 @@ export default function RefundCancellationPolicy() {
                             your selected subscription plan will be{' '}
                             <strong className="text-white">automatically charged on the 8th day</strong>. Payments
                             made following the free trial auto-renewal are{' '}
-                            <strong className="text-white">not eligible</strong> for a refund under Section 2 of
+                            <strong className="text-white">strictly non-refundable</strong> as per Section 2 of
                             this Policy.
                         </p>
                     </div>
@@ -236,10 +214,9 @@ export default function RefundCancellationPolicy() {
                             <span>
                                 <strong className="text-white">Non-Refundability of Trial Auto-Charges.</strong>{' '}
                                 Any payment processed as a result of the automatic renewal upon expiry of the Free
-                                Trial is <strong className="text-white">not eligible for a refund</strong> under
-                                Section 2 of this Policy. The 7-day no-questions-asked refund policy applies
-                                exclusively to direct subscription purchases and does not extend to charges arising
-                                from Free Trial auto-renewals.
+                                Trial is <strong className="text-white">strictly non-refundable</strong>. 
+                                Our no-refund policy applies exclusively to all subscription purchases, renewals, 
+                                and trial auto-renewals alike.
                             </span>
                         </li>
                         <li className="flex gap-3">
