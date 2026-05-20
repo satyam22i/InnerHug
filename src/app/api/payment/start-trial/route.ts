@@ -53,7 +53,9 @@ export async function POST(req: Request) {
     }
 
     // Check if user is already on a paid plan (not a cancelled trial)
-    if (user.plan !== 'FREE') {
+    // Treat null/undefined/empty as 'FREE' to match client-side normalisation
+    const effectivePlan = user.plan || 'FREE';
+    if (effectivePlan !== 'FREE') {
       return NextResponse.json({ error: 'You are already on a paid plan' }, { status: 400 });
     }
 
