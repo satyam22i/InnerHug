@@ -245,6 +245,34 @@ export default function PricingPage() {
 
   // ─── Trial button + disclaimer for a specific plan card ───────────────────
   const renderTrialButton = (plan: 'CORE' | 'PRO') => {
+    // International users: free trial not available — show message with discount coupon
+    if (currency === 'USD') {
+      return (
+        <div className="flex flex-col gap-2 w-full">
+          <div className="w-full rounded-xl border border-amber-500/30 bg-amber-500/8 px-4 py-3 flex flex-col gap-1.5">
+            <p className="text-amber-300 text-[12px] font-semibold flex items-center gap-1.5">
+              <span>⚠️</span> Free trial not available in your country
+            </p>
+            <p className="text-gray-400 text-[11px] leading-snug">
+              Purchase directly and use coupon{' '}
+              <button
+                onClick={() => {
+                  navigator.clipboard?.writeText('EARLY30');
+                  setShowCouponInputFor(plan);
+                  setCouponInput('EARLY30');
+                }}
+                className="font-mono font-bold text-emerald-400 bg-emerald-500/15 px-1.5 py-0.5 rounded hover:bg-emerald-500/25 transition-colors cursor-pointer"
+                title="Click to copy"
+              >
+                EARLY30
+              </button>{' '}
+              for <span className="text-emerald-400 font-semibold">30% off</span> your first purchase.
+            </p>
+          </div>
+        </div>
+      );
+    }
+
     if (canResumeTrial && freeTrialPlan === plan) {
       return (
         <div className="flex flex-col gap-1">
@@ -281,6 +309,7 @@ export default function PricingPage() {
     }
     return null;
   };
+
 
   return (
     <div className="min-h-screen bg-[#0a0612] text-white py-12 px-4 sm:px-6 lg:px-8 relative overflow-hidden">
@@ -395,8 +424,8 @@ export default function PricingPage() {
                 <span className="text-4xl font-extrabold text-white">{calculatePrice(199, 5.99, 'CORE')}</span>
                 <span className="text-purple-300">/{isAnnual ? 'yr' : 'mo'}</span>
 
-                {/* 7-day free trial small badge */}
-                {(canStartNewTrial || (canResumeTrial && freeTrialPlan === 'CORE')) && (
+                {/* 7-day free trial small badge — India only */}
+                {currency === 'INR' && (canStartNewTrial || (canResumeTrial && freeTrialPlan === 'CORE')) && (
                   <span className="ml-2 text-[10px] font-semibold text-emerald-400/80 bg-emerald-500/10 px-2 py-0.5 rounded-md align-middle">
                     {canResumeTrial ? `${trialDaysLeft}d trial left` : '7-day free trial'}
                   </span>
@@ -490,8 +519,8 @@ export default function PricingPage() {
               <span className="text-4xl font-extrabold text-white">{calculatePrice(399, 9.99, 'PRO')}</span>
               <span className="text-gray-400">/{isAnnual ? 'yr' : 'mo'}</span>
 
-              {/* 7-day free trial small badge */}
-              {(canStartNewTrial || (canResumeTrial && freeTrialPlan === 'PRO')) && (
+              {/* 7-day free trial small badge — India only */}
+              {currency === 'INR' && (canStartNewTrial || (canResumeTrial && freeTrialPlan === 'PRO')) && (
                 <span className="ml-2 text-[10px] font-semibold text-emerald-400/80 bg-emerald-500/10 px-2 py-0.5 rounded-md align-middle">
                   {canResumeTrial ? `${trialDaysLeft}d trial left` : '7-day free trial'}
                 </span>
