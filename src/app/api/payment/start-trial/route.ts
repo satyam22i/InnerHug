@@ -97,9 +97,9 @@ export async function POST(req: Request) {
       start_at: startAtTimestamp,
       customer_notify: 1,
       notes: {
-        userId: userId,
-        plan: plan,
-        duration: duration,
+        userId: String(userId),
+        plan: String(plan),
+        duration: String(duration),
         type: isResume ? 'trial_resume' : 'free_trial',
       },
     });
@@ -123,7 +123,13 @@ export async function POST(req: Request) {
     }, { status: 200 });
 
   } catch (error: any) {
-    console.error('Start Trial Error:', error);
-    return NextResponse.json({ error: error.message || 'Internal Server Error' }, { status: 500 });
+    // Razorpay SDK throws non-standard errors: { statusCode, error: { description } }
+    const message =
+      error?.message ||
+      error?.error?.description ||
+      error?.description ||
+      (typeof error === 'object' ? JSON.stringify(error) : 'Internal Server Error');
+    console.error('Start Trial Error:', JSON.stringify(error));
+    return NextResponse.json({ error: message }, { status: 500 });
   }
 }
