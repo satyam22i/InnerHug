@@ -117,7 +117,7 @@ export default function PricingPage() {
   const handleStartTrial = async (plan: 'CORE' | 'PRO', isResume: boolean = false) => {
     setTrialLoading(plan);
     try {
-      // Step 1: Create subscription on server (does NOT upgrade user for India)
+      // Step 1: Create subscription on server (does NOT upgrade user)
       const res = await fetch('/api/payment/start-trial', {
         method: 'POST',
         credentials: 'include',
@@ -127,13 +127,7 @@ export default function PricingPage() {
       const data = await res.json();
       if (!res.ok) throw new Error(data.error);
 
-      // International users: trial already activated on server — go directly to dashboard
-      if (data.directTrial) {
-        window.location.href = '/dashboard';
-        return;
-      }
-
-      // Step 2 (India): Open Razorpay checkout for mandate authentication
+      // Step 2: Open Razorpay checkout for mandate authentication
       const options = {
         key: process.env.NEXT_PUBLIC_RAZORPAY_KEY_ID,
         subscription_id: data.subscriptionId,
