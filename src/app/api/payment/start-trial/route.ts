@@ -9,14 +9,26 @@ const razorpay = new Razorpay({
 });
 
 // Map plan + duration to Razorpay plan IDs
-function getRazorpayPlanId(plan: 'CORE' | 'PRO', duration: 'monthly' | 'annual'): string {
-  const map: Record<string, string> = {
-    'CORE_monthly': process.env.RAZORPAY_PLAN_CORE_MONTHLY || '',
-    'CORE_annual': process.env.RAZORPAY_PLAN_CORE_ANNUAL || '',
-    'PRO_monthly': process.env.RAZORPAY_PLAN_PRO_MONTHLY || '',
-    'PRO_annual': process.env.RAZORPAY_PLAN_PRO_ANNUAL || '',
-  };
-  return map[`${plan}_${duration}`] || '';
+// isIndia: true → INR plans (India), false → USD plans (international)
+function getRazorpayPlanId(plan: 'CORE' | 'PRO', duration: 'monthly' | 'annual', isIndia: boolean): string {
+  if (isIndia) {
+    const map: Record<string, string> = {
+      'CORE_monthly': process.env.RAZORPAY_PLAN_CORE_MONTHLY || '',
+      'CORE_annual': process.env.RAZORPAY_PLAN_CORE_ANNUAL || '',
+      'PRO_monthly': process.env.RAZORPAY_PLAN_PRO_MONTHLY || '',
+      'PRO_annual': process.env.RAZORPAY_PLAN_PRO_ANNUAL || '',
+    };
+    return map[`${plan}_${duration}`] || '';
+  } else {
+    // International (non-India) — USD pricing plans
+    const map: Record<string, string> = {
+      'CORE_monthly': process.env.RAZORPAY_PLAN_CORE_MONTHLY_INTL || '',
+      'CORE_annual': process.env.RAZORPAY_PLAN_CORE_ANNUAL_INTL || '',
+      'PRO_monthly': process.env.RAZORPAY_PLAN_PRO_MONTHLY_INTL || '',
+      'PRO_annual': process.env.RAZORPAY_PLAN_PRO_ANNUAL_INTL || '',
+    };
+    return map[`${plan}_${duration}`] || '';
+  }
 }
 
 export async function POST(req: Request) {
@@ -57,7 +69,8 @@ export async function POST(req: Request) {
       }
     }
 
-    const razorpayPlanId = getRazorpayPlanId(plan, duration);
+    const isIndia = (user.country || '').toLowerCase() === 'india';
+    const razorpayPlanId = getRazorpayPlanId(plan, duration, isIndia);
     if (!razorpayPlanId) {
       return NextResponse.json({ error: 'Plan configuration missing' }, { status: 500 });
     }
