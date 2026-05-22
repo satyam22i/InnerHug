@@ -1,11 +1,12 @@
 'use client';
 
-import { useState, useRef, useEffect } from 'react';
+import { useState, useRef, useEffect, Suspense } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
 import { Send, Loader2, ArrowLeft, ShieldAlert, Trash2, Users, HeartHandshake, HelpCircle, X } from 'lucide-react';
 import Link from 'next/link';
 import Image from 'next/image';
 import ProfileHeader from '@/components/ProfileHeader';
+import { useSearchParams, useRouter } from 'next/navigation';
 
 type Message = {
   role: 'user' | 'assistant';
@@ -115,6 +116,14 @@ const getFamilyWelcomeMessage = (situation: string, persona: string): string => 
 };
 
 export default function ChatPage() {
+  return (
+    <Suspense fallback={<div className="flex h-screen bg-[#0a0710] items-center justify-center"><div className="w-8 h-8 border-2 border-purple-500/30 border-t-purple-500 rounded-full animate-spin" /></div>}>
+      <ChatPageInner />
+    </Suspense>
+  );
+}
+
+function ChatPageInner() {
   const getInitialMessage = (personaId: string) => {
     return personaId === 'BUDDY' ? "Hey! I'm Buddy. I'm here for you, let's talk about whatever is on your mind."
       : personaId === 'SAGE' ? "Welcome. I am Sage. Peace be upon you."
@@ -139,6 +148,9 @@ export default function ChatPage() {
   const [familyMode, setFamilyMode] = useState(false);
   const [familySituation, setFamilySituation] = useState('');
   const [isSituationSelectorOpen, setIsSituationSelectorOpen] = useState(false);
+
+  const searchParams = useSearchParams();
+  const router = useRouter();
 
   const handleFamilySituationSelect = async (sitId: string) => {
     if (userPlan === 'FREE') {
@@ -193,14 +205,19 @@ export default function ChatPage() {
       if (data.messages && data.messages.length > 0) {
         setMessages(data.messages);
       } else {
-        setMessages([
-          {
-            role: 'assistant',
-            content: personaId === 'BUDDY' ? "Hey! I'm Buddy. I'm here for you."
-              : personaId === 'SAGE' ? "Welcome. I am Sage. Peace be upon you."
-                : "Hello dear, I'm here for you now. Take a deep breath."
-          }
-        ]);
+        // New user check — show special welcome message only once
+        const welcomed = typeof window !== 'undefined' && localStorage.getItem('buddyWelcomed');
+        const welcomeMsg = (!welcomed && personaId === 'BUDDY')
+          ? "Hey! 👋 Welcome to InnerHug! I'm Buddy — your safe space to talk freely.\n\nHow are you feeling today? You can share anything here — I'm all ears. 💚"
+          : personaId === 'BUDDY' ? "Hey! I'm Buddy. I'm here for you."
+          : personaId === 'SAGE' ? "Welcome. I am Sage. Peace be upon you."
+          : "Hello dear, I'm here for you now. Take a deep breath.";
+
+        if (!welcomed && personaId === 'BUDDY') {
+          localStorage.setItem('buddyWelcomed', 'true');
+        }
+
+        setMessages([{ role: 'assistant', content: welcomeMsg }]);
       }
 
       if (data.timeUsed !== undefined) setTimeUsed(data.timeUsed);
@@ -223,6 +240,27 @@ export default function ChatPage() {
       })
       .catch(console.error);
   }, [activePersona]);
+
+  // Auto-send message from URL param (coming from Dashboard quick-send)
+  useEffect(() => {
+    const msgParam = searchParams?.get('msg');
+    if (!msgParam || initialLoading) return;
+
+    const decoded = decodeURIComponent(msgParam);
+    // Remove the param from URL so refresh doesn't re-send
+    router.replace('/chat');
+
+    // Small delay to let chat history load first
+    const timer = setTimeout(() => {
+      setInput(decoded);
+      setTimeout(() => {
+        handleSend({ preventDefault: () => {} } as any);
+      }, 100);
+    }, 800);
+
+    return () => clearTimeout(timer);
+  // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [initialLoading, searchParams]);
 
   // Heartbeat tracking for CORE plan time limit or Family Mode usage
   useEffect(() => {

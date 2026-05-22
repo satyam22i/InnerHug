@@ -2,13 +2,14 @@
 
 import { useEffect, useState } from 'react';
 import { AnimatePresence, motion } from 'framer-motion';
-import { MessageSquare, Calendar, Activity, Zap, Sparkles, Heart, Ghost, Gift } from 'lucide-react';
+import { MessageSquare, Calendar, Activity, Zap, Sparkles, Heart, Ghost, Gift, Send } from 'lucide-react';
 import Link from 'next/link';
 import Image from 'next/image';
 import OnboardingModal from '@/components/OnboardingModal';
 import ProfileHeader from '@/components/ProfileHeader';
 import FreeTrialAdvisoryModal from '@/components/FreeTrialAdvisoryModal';
 import OrgDeletedAlertModal from '@/components/OrgDeletedAlertModal';
+import { useRouter } from 'next/navigation';
 
 export default function Dashboard() {
   const [showOnboarding, setShowOnboarding] = useState(false);
@@ -22,6 +23,8 @@ export default function Dashboard() {
   const [userOrg, setUserOrg] = useState<any>(null);
   const [loading, setLoading] = useState(true);
   const [showOrgAlert, setShowOrgAlert] = useState(false);
+  const [sanctuaryInput, setSanctuaryInput] = useState('');
+  const router = useRouter();
 
   useEffect(() => {
     // Clear legacy MongoDB object from localStorage if present
@@ -190,16 +193,16 @@ export default function Dashboard() {
 
             {/* Hub Destinations - CLEARLY SEPARATED */}
             <div className="flex flex-col lg:flex-row gap-5 sm:gap-6 mb-12 sm:mb-16">
-              {/* AI Chat Card */}
+              {/* AI Chat Card — Interactive */}
               <motion.div initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.5, delay: 0.1 }} className="flex-1">
-                <Link href="/chat" className="block h-full p-6 sm:p-8 md:p-10 rounded-[2rem] sm:rounded-[2.5rem] bg-gradient-to-br from-purple-900/40 via-purple-600/10 to-[#0a0710] border border-purple-500/20 hover:border-purple-400/50 hover:bg-purple-900/50 transition-all duration-500 group shadow-lg hover:shadow-[0_0_50px_rgba(147,51,234,0.2)] relative overflow-hidden active:scale-[0.98]">
+                <div className="block h-full p-6 sm:p-8 md:p-10 rounded-[2rem] sm:rounded-[2.5rem] bg-gradient-to-br from-purple-900/40 via-purple-600/10 to-[#0a0710] border border-purple-500/20 hover:border-purple-400/50 transition-all duration-500 group shadow-lg hover:shadow-[0_0_50px_rgba(147,51,234,0.2)] relative overflow-hidden">
                   
                   {/* Decorative Background */}
                   <div className="absolute top-0 right-0 w-[150%] h-[150%] bg-[radial-gradient(ellipse_at_top_right,rgba(147,51,234,0.15),transparent_50%)] pointer-events-none transition-opacity duration-700 opacity-50 group-hover:opacity-100" />
                   <div className="absolute -top-24 -right-24 w-64 h-64 bg-purple-500/10 blur-[60px] rounded-full group-hover:bg-purple-500/20 transition-colors duration-700 pointer-events-none" />
                   
                   <div className="relative z-10 flex flex-col h-full">
-                    <div className="flex justify-between items-start mb-6 sm:mb-8">
+                    <div className="flex justify-between items-start mb-5 sm:mb-6">
                       <div className="inline-flex items-center gap-2 px-3 sm:px-4 py-1.5 sm:py-2 rounded-full bg-purple-500/10 text-purple-300 text-[10px] sm:text-xs font-bold uppercase tracking-widest border border-purple-500/20 backdrop-blur-md">
                         <span className="w-1.5 h-1.5 sm:w-2 sm:h-2 rounded-full bg-purple-400 animate-pulse shadow-[0_0_8px_rgba(192,132,252,0.8)]" /> PRIVATE AI CHAT
                       </div>
@@ -208,18 +211,48 @@ export default function Dashboard() {
                       </div>
                     </div>
                     
-                    <h2 className="text-3xl sm:text-4xl font-serif font-bold text-white mb-3 sm:mb-4 drop-shadow-sm group-hover:text-purple-50 transition-colors">AI Sanctuary</h2>
-                    <p className="text-purple-200/70 text-base sm:text-lg font-light leading-relaxed mb-6 sm:mb-8 max-w-md group-hover:text-purple-100 transition-colors">
-                      Talk intimately with your AI companions. A 100% private, judgment-free zone just for you and your AI.
+                    <h2 className="text-2xl sm:text-3xl font-serif font-bold text-white mb-2 drop-shadow-sm">
+                      Hey {userName}! 👋
+                    </h2>
+                    <p className="text-purple-200/70 text-sm sm:text-base font-light leading-relaxed mb-5 max-w-md">
+                      How are you feeling today? Want to share something?
                     </p>
                     
-                    <div className="mt-auto pt-2">
-                      <span className="flex items-center justify-center sm:inline-flex sm:justify-start gap-3 px-6 sm:px-8 py-3.5 sm:py-4 w-full sm:w-auto rounded-xl sm:rounded-2xl bg-gradient-to-r from-purple-600 to-indigo-600 text-white font-bold text-base sm:text-lg shadow-[0_0_20px_rgba(168,85,247,0.3)] group-hover:from-purple-500 group-hover:to-indigo-500 group-hover:shadow-[0_0_30px_rgba(168,85,247,0.5)] transition-all transform group-hover:-translate-y-1">
-                        Enter Sanctuary <MessageSquare className="w-5 h-5" />
-                      </span>
+                    {/* Quick-send input */}
+                    <div className="mt-auto flex items-center gap-2">
+                      <input
+                        type="text"
+                        value={sanctuaryInput}
+                        onChange={(e) => setSanctuaryInput(e.target.value)}
+                        onKeyDown={(e) => {
+                          if (e.key === 'Enter') {
+                            if (sanctuaryInput.trim()) {
+                              router.push(`/chat?persona=BUDDY&msg=${encodeURIComponent(sanctuaryInput.trim())}`);
+                            } else {
+                              router.push('/chat?persona=BUDDY');
+                            }
+                          }
+                        }}
+                        placeholder="What's on your mind..."
+                        className="flex-1 bg-white/[0.06] border border-purple-500/25 focus:border-purple-400/60 rounded-xl px-4 py-3 text-white placeholder-purple-300/30 focus:outline-none text-sm font-light transition-all backdrop-blur-sm"
+                        onClick={(e) => e.stopPropagation()}
+                      />
+                      <button
+                        onClick={() => {
+                          if (sanctuaryInput.trim()) {
+                            router.push(`/chat?persona=BUDDY&msg=${encodeURIComponent(sanctuaryInput.trim())}`);
+                          } else {
+                            router.push('/chat?persona=BUDDY');
+                          }
+                        }}
+                        className="flex-shrink-0 p-3 bg-gradient-to-r from-purple-600 to-indigo-600 hover:from-purple-500 hover:to-indigo-500 text-white rounded-xl shadow-[0_0_15px_rgba(168,85,247,0.3)] hover:shadow-[0_0_25px_rgba(168,85,247,0.5)] transition-all"
+                        title="Enter Sanctuary"
+                      >
+                        <Send className="w-5 h-5" />
+                      </button>
                     </div>
                   </div>
-                </Link>
+                </div>
               </motion.div>
 
               {/* Community Card */}

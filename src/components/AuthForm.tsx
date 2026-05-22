@@ -131,7 +131,7 @@ export default function AuthForm() {
       const data = await res.json();
       if (!res.ok) throw new Error(data.error);
 
-      const redirect = searchParams?.get('redirect') || '/dashboard';
+      const redirect = searchParams?.get('redirect') || '/chat';
       window.location.href = redirect;
     } catch (err: any) {
       setError(err.message || 'Failed to verify OTP');
@@ -208,7 +208,7 @@ export default function AuthForm() {
       const data = await res.json();
       if (!res.ok) throw new Error(data.error);
 
-      const redirect = searchParams?.get('redirect') || '/dashboard';
+      const redirect = searchParams?.get('redirect') || '/chat';
       window.location.href = redirect;
     } catch (err: any) {
       setError(err.message || 'Failed to complete profile.');
