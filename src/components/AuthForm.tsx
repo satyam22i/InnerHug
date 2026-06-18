@@ -109,6 +109,17 @@ export default function AuthForm() {
       const data = await res.json();
       if (!res.ok) throw new Error(data.error);
 
+      // Record consent (date + time + IP stored server-side)
+      fetch('/api/consent', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          email,
+          policyVersion: '2026-06-18',
+          consentType: 'signup_checkbox',
+        }),
+      }).catch(() => {}); // fire-and-forget
+
       setSuccessMsg('OTP sent to your email.');
       setStep('otp');
     } catch (err: any) {
@@ -207,6 +218,17 @@ export default function AuthForm() {
       });
       const data = await res.json();
       if (!res.ok) throw new Error(data.error);
+
+      // Record consent for Google signup (user is now logged in)
+      fetch('/api/consent', {
+        method: 'POST',
+        credentials: 'include',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          policyVersion: '2026-06-18',
+          consentType: 'google_signup',
+        }),
+      }).catch(() => {}); // fire-and-forget
 
       const redirect = searchParams?.get('redirect') || '/chat';
       window.location.href = redirect;

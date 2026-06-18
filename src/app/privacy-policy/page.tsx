@@ -12,7 +12,7 @@ export default function PrivacyPolicy() {
         <h1 className="text-4xl font-bold bg-clip-text text-transparent bg-gradient-to-r from-purple-400 to-pink-400 mb-2 font-playfair">
           Privacy Policy
         </h1>
-        <p className="text-white/30 text-sm mb-10"><strong className="text-white/50">Last Updated:</strong> 16 March 2025</p>
+        <p className="text-white/30 text-sm mb-10"><strong className="text-white/50">Last Updated:</strong> 18 June 2026</p>
 
         <div className="space-y-10 text-sm leading-relaxed">
 
@@ -94,12 +94,119 @@ export default function PrivacyPolicy() {
           <section>
             <h2 className="text-2xl font-semibold text-white mt-8 mb-4">6. Third-Party Services</h2>
             <p>
-              We use third-party services such as Razorpay (payments), Google (OAuth / AI), and Cloudinary (media storage). These providers have access to your information only to perform tasks on our behalf and are obligated not to disclose or misuse it. Third-party services never have access to your encrypted chat content or your identity behind anonymous posts.
+              We use third-party services such as Razorpay (payments), Google (OAuth / AI / Analytics / AdSense), Cloudinary (media storage), and Supabase (authentication). These providers have access to your information only to perform tasks on our behalf and are obligated not to disclose or misuse it. Full details of advertising and tracking technologies are in <strong>Section 7</strong> below. Third-party services never have access to your encrypted chat content or your identity behind anonymous posts.
             </p>
           </section>
 
+          {/* 7 — Advertising & Tracking */}
           <section>
-            <h2 className="text-2xl font-semibold text-white mt-8 mb-4">7. Your Rights</h2>
+            <h2 className="text-2xl font-semibold text-white mt-8 mb-4">7. Advertising, Analytics &amp; Tracking Technologies</h2>
+            <p className="mb-4">
+              InnerHug uses third-party advertising and analytics technologies to improve our services, measure traffic,
+              and display relevant advertisements. This section explains every technology we use, what data it collects,
+              and how you can opt out.
+            </p>
+
+            {/* Google Analytics GA4 */}
+            <div className="mt-6 p-5 rounded-2xl border border-blue-500/20 bg-blue-500/5">
+              <p className="font-bold text-blue-300 mb-2">📊 Google Analytics 4 (GA4)</p>
+              <p className="mb-3">
+                We use <strong className="text-white">Google Analytics 4</strong> (provided by Google LLC, USA) on all pages of innerhug.in
+                to collect anonymised usage data. This helps us understand how visitors interact with our platform.
+              </p>
+              <ul className="list-disc pl-5 space-y-2">
+                <li><strong>Data collected:</strong> Pages visited, session duration, browser type, operating system, approximate geographic location (country/city level), referral source, and device type.</li>
+                <li><strong>What it does NOT collect:</strong> Your name, email address, or any personally identifiable information from InnerHug&apos;s own systems.</li>
+                <li><strong>Data transfer:</strong> Analytics data is sent to Google&apos;s servers, which may be located outside India, including in the United States. Google processes this data under its own Privacy Policy.</li>
+                <li><strong>IP Anonymisation:</strong> We have enabled IP anonymisation in GA4 so your full IP address is never stored by Google Analytics.</li>
+                <li><strong>Retention:</strong> Analytics data is retained for 14 months by default within Google Analytics.</li>
+                <li><strong>Legal basis:</strong> Legitimate interest in understanding how users interact with our platform to improve it.</li>
+              </ul>
+              <p className="mt-3 text-white/50 text-xs">
+                Google Analytics Privacy Policy:{' '}
+                <a href="https://policies.google.com/privacy" target="_blank" rel="noopener noreferrer" className="text-blue-400 hover:underline">policies.google.com/privacy</a>
+              </p>
+            </div>
+
+            {/* Google AdSense */}
+            <div className="mt-5 p-5 rounded-2xl border border-yellow-500/20 bg-yellow-500/5">
+              <p className="font-bold text-yellow-300 mb-2">💰 Google AdSense</p>
+              <p className="mb-3">
+                InnerHug displays advertisements provided by <strong className="text-white">Google AdSense</strong> (Google LLC, USA)
+                exclusively on our <strong className="text-white">/blog</strong> pages (e.g., innerhug.in/blog and
+                innerhug.in/blog/article-title). Ads are <strong className="text-white">not shown</strong> on any other
+                part of the platform including the chat interface, dashboard, pricing, or login pages.
+              </p>
+              <ul className="list-disc pl-5 space-y-2">
+                <li><strong>How it works:</strong> Google AdSense uses cookies and similar tracking technologies to serve ads that are relevant to you based on your browsing activity across the web.</li>
+                <li><strong>Data collected by Google:</strong> Browsing behaviour, interests, demographic information, and ad interaction data. This data is collected by Google, not by InnerHug directly.</li>
+                <li><strong>Personalised ads:</strong> Google may use your browsing history to display personalised advertisements. You can opt out of personalised ads at any time (see Opt-Out section below).</li>
+                <li><strong>Publisher ID:</strong> ca-pub-6160667261336701</li>
+                <li><strong>Cookies set:</strong> Google AdSense sets cookies such as <code className="text-yellow-300 bg-yellow-400/10 px-1 rounded">__gads</code>, <code className="text-yellow-300 bg-yellow-400/10 px-1 rounded">__gpi</code>, and others for ad targeting and frequency capping.</li>
+                <li><strong>Revenue:</strong> InnerHug earns revenue when you view or interact with ads displayed on our blog pages. This revenue helps us keep the platform free and running.</li>
+              </ul>
+              <p className="mt-3 text-white/50 text-xs">
+                Google AdSense &amp; Advertising Privacy Policy:{' '}
+                <a href="https://policies.google.com/technologies/ads" target="_blank" rel="noopener noreferrer" className="text-yellow-400 hover:underline">policies.google.com/technologies/ads</a>
+              </p>
+            </div>
+
+
+            {/* Cookies Table */}
+            <div className="mt-5 p-5 rounded-2xl border border-purple-500/20 bg-purple-500/5">
+              <p className="font-bold text-purple-300 mb-3">🍪 Cookies &amp; Similar Tracking Technologies</p>
+              <p className="mb-3">
+                InnerHug and its third-party partners use cookies, web beacons, pixels, and similar technologies
+                to operate our platform, measure performance, and serve advertisements.
+              </p>
+              <div className="overflow-x-auto mt-3">
+                <table className="w-full text-xs border-collapse">
+                  <thead>
+                    <tr className="border-b border-white/10">
+                      <th className="text-left py-2 pr-4 text-white/70 font-semibold">Cookie / Technology</th>
+                      <th className="text-left py-2 pr-4 text-white/70 font-semibold">Set By</th>
+                      <th className="text-left py-2 pr-4 text-white/70 font-semibold">Purpose</th>
+                      <th className="text-left py-2 text-white/70 font-semibold">Type</th>
+                    </tr>
+                  </thead>
+                  <tbody className="text-white/50">
+                    <tr className="border-b border-white/[0.05]"><td className="py-2 pr-4 font-mono text-purple-300">_ga, _ga_*</td><td className="pr-4">Google Analytics</td><td className="pr-4">Session tracking &amp; analytics</td><td>Analytics</td></tr>
+                    <tr className="border-b border-white/[0.05]"><td className="py-2 pr-4 font-mono text-yellow-300">__gads, __gpi</td><td className="pr-4">Google AdSense</td><td className="pr-4">Ad targeting &amp; frequency capping</td><td>Advertising</td></tr>
+                    <tr className="border-b border-white/[0.05]"><td className="py-2 pr-4 font-mono text-green-300">sb-* (Supabase)</td><td className="pr-4">InnerHug</td><td className="pr-4">Authentication &amp; session</td><td>Essential</td></tr>
+                    <tr><td className="py-2 pr-4 font-mono text-white/40">localStorage</td><td className="pr-4">InnerHug</td><td className="pr-4">User preferences &amp; settings</td><td>Essential</td></tr>
+                  </tbody>
+                </table>
+              </div>
+            </div>
+
+            {/* Opt-Out */}
+            <div className="mt-5 p-5 rounded-2xl border border-green-500/20 bg-green-500/5">
+              <p className="font-bold text-green-300 mb-3">✅ Your Opt-Out Rights</p>
+              <p className="mb-3">You have the right to opt out of personalised advertising and analytics tracking at any time:</p>
+              <ul className="list-disc pl-5 space-y-3">
+                <li>
+                  <strong className="text-white">Google Analytics Opt-Out:</strong> Install the{' '}
+                  <a href="https://tools.google.com/dlpage/gaoptout" target="_blank" rel="noopener noreferrer" className="text-green-400 hover:underline">Google Analytics Opt-out Browser Add-on</a>.
+                </li>
+                <li>
+                  <strong className="text-white">Google Personalised Ads Opt-Out:</strong> Visit{' '}
+                  <a href="https://adssettings.google.com" target="_blank" rel="noopener noreferrer" className="text-green-400 hover:underline">Google Ad Settings</a>{' '}
+                  or{' '}
+                  <a href="https://optout.networkadvertising.org/" target="_blank" rel="noopener noreferrer" className="text-green-400 hover:underline">NAI Opt-Out</a>.
+                </li>
+                <li>
+                  <strong className="text-white">Browser-Level:</strong> You can disable cookies in your browser settings. Note that disabling essential cookies may affect InnerHug&apos;s functionality.
+                </li>
+                <li>
+                  <strong className="text-white">GDPR / CCPA (International users):</strong> If you are located in the European Union or California, you have additional rights under GDPR and CCPA respectively, including the right to request erasure of data held about you by third-party processors.
+                </li>
+              </ul>
+            </div>
+          </section>
+
+          {/* 8 */}
+          <section>
+            <h2 className="text-2xl font-semibold text-white mt-8 mb-4">8. Your Rights</h2>
             <p>
               Depending on your location, you may have the right to access, update, or delete the information we hold about you. You can delete your own anonymous posts at any time from within the Community feed. To request full account deletion, contact us. Because chat messages are encrypted at rest, we cannot access or provide copies of your conversation history.
             </p>
@@ -108,9 +215,9 @@ export default function PrivacyPolicy() {
             </p>
           </section>
 
-          {/* 8 */}
+          {/* 9 */}
           <section>
-            <h2 className="text-2xl font-semibold text-white mt-8 mb-4">8. Contact Us</h2>
+            <h2 className="text-2xl font-semibold text-white mt-8 mb-4">9. Contact Us</h2>
             <p>
               If you have any questions about this Privacy Policy, please contact us at{' '}
               <a href="mailto:support@innerhug.in" className="text-purple-400 hover:underline">support@innerhug.in</a>.

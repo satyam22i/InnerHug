@@ -73,7 +73,8 @@ function transformToDB(updates: any) {
     // 'free_trial_duration',  // Uncomment after running supabase_migration_v2.sql
     'razorpay_subscription_id', 'subscription_ends_at',
     'max_chats', 'created_at', 'updated_at',
-    'org_id', 'is_b2b_user'
+    'org_id', 'is_b2b_user',
+    'consent_accepted_at', 'consent_ip', 'consent_version',
   ]);
 
   const dbUpdates: any = {};

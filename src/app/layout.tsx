@@ -41,6 +41,7 @@ export const metadata: Metadata = {
 };
 
 import Footer from '@/components/Footer';
+import ConsentPopup from '@/components/ConsentPopup';
 
 export default function RootLayout({
   children,
@@ -83,6 +84,9 @@ export default function RootLayout({
             } catch(e) {}
           `}} 
         />
+
+        {/* Consent Popup — existing users see this once after policy update */}
+        <ConsentPopup />
         <script dangerouslySetInnerHTML={{ __html: `
     setTimeout(function() {
       console.log(

@@ -13,7 +13,7 @@ export default function TermsConditions() {
                     Terms and Conditions
                 </h1>
                 <p className="text-white/30 text-sm mb-10">
-                    <strong className="text-white/50">Last Updated:</strong> 22 March 2025
+                    <strong className="text-white/50">Last Updated:</strong> 18 June 2026
                 </p>
 
                 <div className="space-y-10 text-sm leading-relaxed">
@@ -211,10 +211,20 @@ export default function TermsConditions() {
                     <section>
                         <h2 className="text-2xl font-semibold text-white mt-8 mb-4">7. Third-Party Services</h2>
                         <p>
-                            InnerHug integrates with third-party services including Razorpay (payments), Google
-                            (OAuth / AI), and Cloudinary (media storage). These providers have access to your
-                            information only to perform tasks on our behalf and are obligated not to disclose or
-                            misuse it. Third-party services never have access to your encrypted chat content or
+                            InnerHug integrates with the following third-party services. Each provider has access
+                            to your information only to perform tasks on our behalf and is obligated not to disclose
+                            or misuse it.
+                        </p>
+                        <ul className="list-disc pl-5 mt-3 space-y-2">
+                            <li><strong>Razorpay</strong> — Payment processing. Governed by <a href="https://razorpay.com/privacy/" target="_blank" rel="noopener noreferrer" className="text-purple-400 hover:underline">Razorpay Privacy Policy</a>.</li>
+                            <li><strong>Google (OAuth &amp; Gemini AI)</strong> — Authentication and AI responses. Governed by <a href="https://policies.google.com/privacy" target="_blank" rel="noopener noreferrer" className="text-purple-400 hover:underline">Google Privacy Policy</a>.</li>
+                            <li><strong>Google Analytics 4 (GA4)</strong> — Website usage analytics on all pages. See Section 13A below.</li>
+                            <li><strong>Google AdSense</strong> — Display advertising on /blog pages only. See Section 13A below.</li>
+                            <li><strong>Cloudinary</strong> — Media storage for user-uploaded profile images.</li>
+                            <li><strong>Supabase</strong> — Authentication and session management.</li>
+                        </ul>
+                        <p className="mt-3">
+                            Third-party services never have access to your encrypted chat content or
                             your identity behind anonymous posts.
                         </p>
                     </section>
@@ -361,6 +371,82 @@ export default function TermsConditions() {
                             All blog content is the intellectual property of InnerHug and may not be reproduced
                             or distributed without prior written permission.
                         </p>
+                    </section>
+
+                    {/* 13A — Advertising & Tracking */}
+                    <section>
+                        <h2 className="text-2xl font-semibold text-white mt-8 mb-4">13A. Advertising, Analytics &amp; Tracking Technologies</h2>
+                        <p className="mb-4">
+                            By using any part of innerhug.in, you acknowledge that InnerHug uses the following
+                            third-party technologies to analyse website traffic, measure conversions, and serve
+                            advertisements. Our full disclosure of these technologies is also available in our{' '}
+                            <a href="/privacy-policy#advertising" className="text-purple-400 hover:underline">Privacy Policy — Section 7</a>.
+                        </p>
+
+                        {/* GA4 */}
+                        <div className="mt-5 p-5 rounded-2xl border border-blue-500/20 bg-blue-500/5">
+                            <p className="font-bold text-blue-300 mb-2">📊 Google Analytics 4 (GA4) — All Pages</p>
+                            <p>
+                                Google Analytics 4 is active on all pages of innerhug.in. It collects anonymised
+                                data about your visit including pages viewed, session duration, browser type, and
+                                approximate location. No personally identifiable information from InnerHug&apos;s
+                                systems is shared with Google Analytics. IP addresses are anonymised before storage.
+                                By using InnerHug, you consent to this anonymised analytics collection.
+                            </p>
+                            <p className="mt-2 text-white/50 text-xs">
+                                Measurement ID: G-W2CGYTHS44 &nbsp;|&nbsp;
+                                <a href="https://policies.google.com/privacy" target="_blank" rel="noopener noreferrer" className="text-blue-400 hover:underline">Google Privacy Policy</a> &nbsp;|&nbsp;
+                                Opt-out: <a href="https://tools.google.com/dlpage/gaoptout" target="_blank" rel="noopener noreferrer" className="text-blue-400 hover:underline">GA Opt-out Add-on</a>
+                            </p>
+                        </div>
+
+                        {/* AdSense */}
+                        <div className="mt-5 p-5 rounded-2xl border border-yellow-500/20 bg-yellow-500/5">
+                            <p className="font-bold text-yellow-300 mb-2">💰 Google AdSense — Blog Pages Only (/blog/*)</p>
+                            <p className="mb-3">
+                                InnerHug displays third-party advertisements provided by Google AdSense
+                                (Google LLC, USA) <strong className="text-white">exclusively on blog pages</strong>{' '}
+                                (URLs matching innerhug.in/blog and innerhug.in/blog/*).
+                                Advertisements are <strong className="text-white">strictly not displayed</strong> on
+                                any other area of innerhug.in, including the chat, dashboard, login, community,
+                                pricing, or any user account area.
+                            </p>
+                            <ul className="list-disc pl-5 space-y-1 text-xs">
+                                <li>Publisher ID: <code className="text-yellow-300 bg-yellow-400/10 px-1 rounded">ca-pub-6160667261336701</code></li>
+
+                                <li>Cookies set by Google: <code className="text-yellow-300 bg-yellow-400/10 px-1 rounded">__gads</code>, <code className="text-yellow-300 bg-yellow-400/10 px-1 rounded">__gpi</code></li>
+                            </ul>
+                            <p className="mt-3">
+                                Google uses cookies to serve personalised ads based on your browsing history
+                                across the web. InnerHug does not control which specific ads are shown — this is
+                                determined solely by Google&apos;s ad-matching algorithms.
+                            </p>
+                            <p className="mt-2">
+                                Revenue earned from these advertisements is used exclusively to fund platform
+                                operations and keep InnerHug available to users.
+                            </p>
+                            <p className="mt-2 text-white/50 text-xs">
+                                <a href="https://policies.google.com/technologies/ads" target="_blank" rel="noopener noreferrer" className="text-yellow-400 hover:underline">Google Advertising Policy</a> &nbsp;|&nbsp;
+                                Opt-out: <a href="https://adssettings.google.com" target="_blank" rel="noopener noreferrer" className="text-yellow-400 hover:underline">Google Ad Settings</a>
+                            </p>
+                        </div>
+
+
+                        {/* User Consent & Rights */}
+                        <div className="mt-5 p-5 rounded-2xl border border-green-500/20 bg-green-500/5">
+                            <p className="font-bold text-green-300 mb-2">✅ User Consent &amp; Rights Regarding Advertising</p>
+                            <p className="mb-3">
+                                By continuing to use innerhug.in, you acknowledge and agree to the use of the
+                                above tracking technologies. You have the right to:
+                            </p>
+                            <ul className="list-disc pl-5 space-y-2">
+                                <li>Opt out of personalised advertising from Google at <a href="https://adssettings.google.com" target="_blank" rel="noopener noreferrer" className="text-green-400 hover:underline">adssettings.google.com</a>.</li>
+                                <li>Install the <a href="https://tools.google.com/dlpage/gaoptout" target="_blank" rel="noopener noreferrer" className="text-green-400 hover:underline">Google Analytics Opt-out Add-on</a> to prevent analytics data collection.</li>
+                                <li>Disable cookies in your browser. Note that this may affect essential platform features.</li>
+                                <li>If you are in the EU, exercise your rights under GDPR by contacting us at <a href="mailto:support@innerhug.in" className="text-green-400 hover:underline">support@innerhug.in</a>.</li>
+                                <li>If you are in California (USA), exercise your rights under CCPA by contacting us at <a href="mailto:support@innerhug.in" className="text-green-400 hover:underline">support@innerhug.in</a>.</li>
+                            </ul>
+                        </div>
                     </section>
 
 
