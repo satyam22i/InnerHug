@@ -121,10 +121,7 @@ export default function ConsentPopup() {
                 {/* What changed */}
                 <div className="bg-white/[0.04] border border-white/[0.07] rounded-2xl p-4 mb-5 space-y-2 text-sm text-white/65 leading-relaxed">
                   <p className="font-semibold text-white/80 text-xs uppercase tracking-wider mb-2">What&apos;s new in this update</p>
-                  <div className="flex items-start gap-2">
-                    <span className="text-purple-400 mt-0.5 shrink-0">▸</span>
-                    <span>Added full disclosure of <strong className="text-white/80">Google AdSense</strong> advertising on blog pages.</span>
-                  </div>
+
                   <div className="flex items-start gap-2">
                     <span className="text-purple-400 mt-0.5 shrink-0">▸</span>
                     <span>Detailed <strong className="text-white/80">Google Analytics 4 (GA4)</strong> data collection practices.</span>
@@ -181,7 +178,7 @@ export default function ConsentPopup() {
                     <Link href="/privacy-policy" target="_blank" className="text-purple-400 hover:text-purple-300 underline">Privacy Policy</Link>
                     {' '}and{' '}
                     <Link href="/terms-conditions" target="_blank" className="text-purple-400 hover:text-purple-300 underline">Terms &amp; Conditions</Link>
-                    , including the use of Google AdSense, GA4, and Meta Pixel on blog pages.
+                    , including the use of GA4 and Meta Pixel.
                   </span>
                 </label>
 

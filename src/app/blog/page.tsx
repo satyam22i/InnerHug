@@ -2,7 +2,7 @@ import type { Metadata } from 'next';
 import dbConnect from '@/lib/mongodb';
 import Blog from '@/models/Blog';
 import Link from 'next/link';
-import GoogleAdSense from '@/components/GoogleAdSense';
+
 
 export const revalidate = 60;
 
@@ -86,15 +86,7 @@ export default async function BlogListPage() {
         </div>
       </div>
 
-      {/* ── AdSense: Banner below hero — blog listing ── */}
-      <div className="max-w-5xl mx-auto px-6 pt-8 pb-2">
-        <GoogleAdSense
-          adSlot="9566853076"
-          adFormat="auto"
-          fullWidthResponsive
-          style={{ minHeight: 90 }}
-        />
-      </div>
+
 
       {/* Post Grid */}
       <div className="max-w-5xl mx-auto px-6 py-16">
@@ -155,15 +147,7 @@ export default async function BlogListPage() {
           </div>
         )}
 
-        {/* ── AdSense: Horizontal ad below post grid ── */}
-        <div className="mt-10 mb-4">
-          <GoogleAdSense
-            adSlot="3015058020"
-            adFormat="auto"
-            fullWidthResponsive
-            style={{ minHeight: 90 }}
-          />
-        </div>
+
       </div>
     </div>
   );

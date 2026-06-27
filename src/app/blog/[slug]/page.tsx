@@ -5,7 +5,7 @@ import Blog from '@/models/Blog';
 import Link from 'next/link';
 import Image from 'next/image';
 import { ViewTracker } from '@/components/ViewTracker';
-import GoogleAdSense from '@/components/GoogleAdSense';
+
 
 export const revalidate = 60;
 
@@ -186,15 +186,7 @@ export default async function BlogPostPage({ params }: PageProps) {
           {/* Divider */}
           <div className="w-full h-px bg-gradient-to-r from-transparent via-white/10 to-transparent mb-10 sm:mb-14" />
 
-          {/* ── AdSense: Top-of-article banner ── */}
-          <div className="mb-10">
-            <GoogleAdSense
-              adSlot="9566853076"
-              adFormat="auto"
-              fullWidthResponsive
-              style={{ minHeight: 90 }}
-            />
-          </div>
+
 
           <article>
             <div
@@ -227,15 +219,7 @@ export default async function BlogPostPage({ params }: PageProps) {
             />
           </article>
 
-          {/* ── AdSense: After article body ── */}
-          <div className="my-10">
-            <GoogleAdSense
-              adSlot="8062199718"
-              adFormat="auto"
-              fullWidthResponsive
-              style={{ minHeight: 250 }}
-            />
-          </div>
+
 
           {/* ── Tags footer ── */}
           {post.tags?.length > 0 && (
@@ -252,15 +236,7 @@ export default async function BlogPostPage({ params }: PageProps) {
             </div>
           )}
 
-          {/* ── AdSense: Above CTA block ── */}
-          <div className="mb-8">
-            <GoogleAdSense
-              adSlot="3015058020"
-              adFormat="auto"
-              fullWidthResponsive
-              style={{ minHeight: 90 }}
-            />
-          </div>
+
 
           {/* ── CTA ── */}
           <div className="my-16 relative overflow-hidden rounded-3xl">
