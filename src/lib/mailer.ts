@@ -168,7 +168,7 @@ export async function sendSubscriptionSuccessEmail(
         <tr>
           <td style="padding:24px 40px 32px;text-align:center;">
             <p style="margin:0 0 10px;font-size:12px;color:#9ca3af;">
-              For any support, reach us at <a href="mailto:support@innerhug.in" style="color:#a855f7;text-decoration:none;">support@innerhug.in</a>
+              For any support, reach us at <a href="mailto:innerhug15@gmail.com" style="color:#a855f7;text-decoration:none;">innerhug15@gmail.com</a>
             </p>
             <p style="margin:0;font-size:12px;color:#6b7280;">© ${new Date().getFullYear()} InnerHug · A sanctuary for your peace of mind</p>
           </td>
@@ -239,7 +239,7 @@ export async function sendRefundProcessedEmail(email: string) {
         <tr>
           <td style="padding:24px 40px 32px;text-align:center;">
             <p style="margin:0 0 10px;font-size:12px;color:#9ca3af;">
-              For payment inquiries, reach us at <a href="mailto:support@innerhug.in" style="color:#a855f7;text-decoration:none;">support@innerhug.in</a>
+              For payment inquiries, reach us at <a href="mailto:innerhug15@gmail.com" style="color:#a855f7;text-decoration:none;">innerhug15@gmail.com</a>
             </p>
             <p style="margin:0;font-size:12px;color:#6b7280;">© ${new Date().getFullYear()} InnerHug · A sanctuary for your peace of mind</p>
           </td>
@@ -356,7 +356,7 @@ export async function sendMidnightWallWelcomeEmail(email: string) {
         <tr>
           <td style="padding:24px 40px 32px;text-align:center;">
             <p style="margin:0 0 6px;font-size:12px;color:#9ca3af;">
-              Questions? <a href="mailto:support@innerhug.in" style="color:#a855f7;text-decoration:none;">support@innerhug.in</a>
+              Questions? <a href="mailto:innerhug15@gmail.com" style="color:#a855f7;text-decoration:none;">innerhug15@gmail.com</a>
             </p>
             <p style="margin:0;font-size:12px;color:#6b7280;">© ${new Date().getFullYear()} InnerHug · A sanctuary for your peace of mind</p>
           </td>
@@ -442,7 +442,7 @@ export async function sendMidnightWallLimitEmail(email: string) {
         <tr>
           <td style="padding:24px 40px 32px;text-align:center;">
             <p style="margin:0 0 6px;font-size:12px;color:#9ca3af;">
-              Support: <a href="mailto:support@innerhug.in" style="color:#a855f7;text-decoration:none;">support@innerhug.in</a>
+              Support: <a href="mailto:innerhug15@gmail.com" style="color:#a855f7;text-decoration:none;">innerhug15@gmail.com</a>
             </p>
             <p style="margin:0;font-size:12px;color:#6b7280;">© ${new Date().getFullYear()} InnerHug · A sanctuary for your peace of mind</p>
           </td>
@@ -530,7 +530,7 @@ export async function sendFreeTrialStartEmail(
         <tr>
           <td style="padding:24px 40px 32px;text-align:center;">
             <p style="margin:0 0 10px;font-size:12px;color:#9ca3af;">
-              For any support, reach us at <a href="mailto:support@innerhug.in" style="color:#a855f7;text-decoration:none;">support@innerhug.in</a>
+              For any support, reach us at <a href="mailto:innerhug15@gmail.com" style="color:#a855f7;text-decoration:none;">innerhug15@gmail.com</a>
             </p>
             <p style="margin:0;font-size:12px;color:#6b7280;">© ${new Date().getFullYear()} InnerHug · A sanctuary for your peace of mind</p>
           </td>
@@ -621,7 +621,7 @@ export async function sendTrialEndingReminderEmail(
         <tr>
           <td style="padding:24px 40px 32px;text-align:center;">
             <p style="margin:0 0 10px;font-size:12px;color:#9ca3af;">
-              For any support, reach us at <a href="mailto:support@innerhug.in" style="color:#a855f7;text-decoration:none;">support@innerhug.in</a>
+              For any support, reach us at <a href="mailto:innerhug15@gmail.com" style="color:#a855f7;text-decoration:none;">innerhug15@gmail.com</a>
             </p>
             <p style="margin:0;font-size:12px;color:#6b7280;">© ${new Date().getFullYear()} InnerHug · A sanctuary for your peace of mind</p>
           </td>
@@ -694,7 +694,7 @@ export async function sendTrialCancelledEmail(email: string) {
         <tr>
           <td style="padding:24px 40px 32px;text-align:center;">
             <p style="margin:0 0 10px;font-size:12px;color:#9ca3af;">
-              For any support, reach us at <a href="mailto:support@innerhug.in" style="color:#a855f7;text-decoration:none;">support@innerhug.in</a>
+              For any support, reach us at <a href="mailto:innerhug15@gmail.com" style="color:#a855f7;text-decoration:none;">innerhug15@gmail.com</a>
             </p>
             <p style="margin:0;font-size:12px;color:#6b7280;">© ${new Date().getFullYear()} InnerHug · A sanctuary for your peace of mind</p>
           </td>

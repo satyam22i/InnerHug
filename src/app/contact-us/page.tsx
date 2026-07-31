@@ -89,8 +89,8 @@ export default function ContactUs() {
                 </div>
                 <div>
                   <h3 className="text-white font-bold mb-1 text-lg">Email</h3>
-                  <a href="mailto:support@innerhug.in" className="text-gray-400 hover:text-purple-400 transition-colors">
-                    support@innerhug.in
+                  <a href="mailto:innerhug15@gmail.com" className="text-gray-400 hover:text-purple-400 transition-colors">
+                    innerhug15@gmail.com
                   </a>
                 </div>
               </div>

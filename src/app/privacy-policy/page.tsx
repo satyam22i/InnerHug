@@ -193,7 +193,7 @@ export default function PrivacyPolicy() {
             <h2 className="text-2xl font-semibold text-white mt-8 mb-4">9. Contact Us</h2>
             <p>
               If you have any questions about this Privacy Policy, please contact us at{' '}
-              <a href="mailto:support@innerhug.in" className="text-purple-400 hover:underline">support@innerhug.in</a>.
+              <a href="mailto:innerhug15@gmail.com" className="text-purple-400 hover:underline">innerhug15@gmail.com</a>.
             </p>
           </section>
 

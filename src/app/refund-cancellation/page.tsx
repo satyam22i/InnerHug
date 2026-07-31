@@ -103,8 +103,8 @@ export default function RefundCancellationPolicy() {
                             <span className="text-purple-400 mt-0.5 shrink-0">2.3</span>
                             <span>
                                 <strong className="text-white">How to Request a Refund.</strong> If you believe you were charged due to a double transaction, please contact our support team at{' '}
-                                <a href="mailto:support@innerhug.in" className="text-purple-400 hover:underline">
-                                    support@innerhug.in
+                                <a href="mailto:innerhug15@gmail.com" className="text-purple-400 hover:underline">
+                                    innerhug15@gmail.com
                                 </a>{' '}
                                 immediately, including your registered email address and transaction reference number.
                             </span>
@@ -272,8 +272,8 @@ export default function RefundCancellationPolicy() {
                         <p className="text-white font-medium">InnerHug Support</p>
                         <p className="text-gray-400">
                             Email:{' '}
-                            <a href="mailto:support@innerhug.in" className="text-purple-400 hover:underline">
-                                support@innerhug.in
+                            <a href="mailto:innerhug15@gmail.com" className="text-purple-400 hover:underline">
+                                innerhug15@gmail.com
                             </a>
                         </p>
                     </div>

@@ -141,8 +141,8 @@ export default function TermsConditions() {
                             <ul className="mt-3 space-y-1">
                                 <li><strong className="text-white/70">Name:</strong> Satyam Srivastav</li>
                                 <li><strong className="text-white/70">Email:</strong>{' '}
-                                    <a href="mailto:support@innerhug.in" className="text-purple-400 hover:underline">
-                                        support@innerhug.in
+                                    <a href="mailto:innerhug15@gmail.com" className="text-purple-400 hover:underline">
+                                        innerhug15@gmail.com
                                     </a>
                                 </li>
                                 <li><strong className="text-white/70">Response Time:</strong> Within 24 hours of receipt</li>
@@ -283,8 +283,8 @@ export default function TermsConditions() {
                             You have the right to request permanent deletion of your InnerHug account and all
                             associated data at any time. To initiate an account deletion request, please contact
                             us at{' '}
-                            <a href="mailto:support@innerhug.in" className="text-purple-400 hover:underline">
-                                support@innerhug.in
+                            <a href="mailto:innerhug15@gmail.com" className="text-purple-400 hover:underline">
+                                innerhug15@gmail.com
                             </a>.
                         </p>
                         <p className="mt-2">
@@ -337,8 +337,8 @@ export default function TermsConditions() {
                             <p className="mt-2">
                                 If you are a parent or guardian and believe your child has accessed InnerHug,
                                 please contact us immediately at{' '}
-                                <a href="mailto:support@innerhug.in" className="text-purple-400 hover:underline">
-                                    support@innerhug.in
+                                <a href="mailto:innerhug15@gmail.com" className="text-purple-400 hover:underline">
+                                    innerhug15@gmail.com
                                 </a>{' '}
                                 and we will take prompt action.
                             </p>
@@ -413,8 +413,8 @@ export default function TermsConditions() {
                             <ul className="list-disc pl-5 space-y-2">
                                 <li>Install the <a href="https://tools.google.com/dlpage/gaoptout" target="_blank" rel="noopener noreferrer" className="text-green-400 hover:underline">Google Analytics Opt-out Add-on</a> to prevent analytics data collection.</li>
                                 <li>Disable cookies in your browser. Note that this may affect essential platform features.</li>
-                                <li>If you are in the EU, exercise your rights under GDPR by contacting us at <a href="mailto:support@innerhug.in" className="text-green-400 hover:underline">support@innerhug.in</a>.</li>
-                                <li>If you are in California (USA), exercise your rights under CCPA by contacting us at <a href="mailto:support@innerhug.in" className="text-green-400 hover:underline">support@innerhug.in</a>.</li>
+                                <li>If you are in the EU, exercise your rights under GDPR by contacting us at <a href="mailto:innerhug15@gmail.com" className="text-green-400 hover:underline">innerhug15@gmail.com</a>.</li>
+                                <li>If you are in California (USA), exercise your rights under CCPA by contacting us at <a href="mailto:innerhug15@gmail.com" className="text-green-400 hover:underline">innerhug15@gmail.com</a>.</li>
                             </ul>
                         </div>
                     </section>
@@ -533,7 +533,7 @@ export default function TermsConditions() {
                                 </div>
                                 <p className="text-gray-400 pl-4">
                                     InnerHug does not knowingly collect personal data from individuals under the age of 18. For users in the United States, we additionally comply with the Children's Online Privacy Protection Act (COPPA) and do not intentionally collect data from children under the age of 13. Parents or guardians who believe their child has submitted data to InnerHug may contact us at{' '}
-                                    <a href="mailto:support@innerhug.in" className="text-purple-400 hover:underline">support@innerhug.in</a>.
+                                    <a href="mailto:innerhug15@gmail.com" className="text-purple-400 hover:underline">innerhug15@gmail.com</a>.
                                 </p>
                             </div>
 
@@ -562,8 +562,8 @@ export default function TermsConditions() {
                         <h2 className="text-2xl font-semibold text-white mt-8 mb-4">16. Contact Us</h2>
                         <p>
                             If you have any questions about these Terms and Conditions, please contact us at{' '}
-                            <a href="mailto:support@innerhug.in" className="text-purple-400 hover:underline">
-                                support@innerhug.in
+                            <a href="mailto:innerhug15@gmail.com" className="text-purple-400 hover:underline">
+                                innerhug15@gmail.com
                             </a>.
                         </p>
                     </section>

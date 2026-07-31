@@ -89,9 +89,9 @@ export default function Footer() {
                 </motion.a>
               ))}
             </div>
-            <a href="mailto:support@innerhug.in"
+            <a href="mailto:innerhug15@gmail.com"
               className="inline-flex items-center gap-1.5 text-white/30 hover:text-purple-300 text-xs transition-colors">
-              <Mail className="w-3.5 h-3.5" /> support@innerhug.in
+              <Mail className="w-3.5 h-3.5" /> innerhug15@gmail.com
             </a>
           </div>
         </div>
@@ -116,9 +116,9 @@ export default function Footer() {
                 </motion.a>
               ))}
             </div>
-            <a href="mailto:support@innerhug.in"
+            <a href="mailto:innerhug15@gmail.com"
               className="inline-flex items-center gap-1.5 text-white/30 hover:text-purple-300 text-xs transition-colors">
-              <Mail className="w-3.5 h-3.5" /> support@innerhug.in
+              <Mail className="w-3.5 h-3.5" /> innerhug15@gmail.com
             </a>
           </div>
 
